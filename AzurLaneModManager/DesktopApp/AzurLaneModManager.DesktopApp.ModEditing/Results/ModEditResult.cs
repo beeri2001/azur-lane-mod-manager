@@ -1,4 +1,5 @@
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Groups;
 
 namespace AzurLaneModManager.DesktopApp.ModEditing.Results;
 
@@ -14,9 +15,23 @@ public sealed class ModEditResult
     /// </summary>
     public Mod? EditedMod { get; }
 
+    /// <summary>
+    /// The mods that would have to leave each group; only filled for <see cref="ModEditOutcome.OverlapsInGroup"/>.
+    /// </summary>
+    public IReadOnlyList<ModGroupOverlap> GroupOverlaps { get; }
+
     public ModEditResult(ModEditOutcome outcome, Mod? editedMod)
     {
         Outcome = outcome;
         EditedMod = editedMod;
+
+        GroupOverlaps = [];
+    }
+
+    public ModEditResult(IReadOnlyList<ModGroupOverlap> groupOverlaps)
+    {
+        GroupOverlaps = groupOverlaps;
+
+        Outcome = ModEditOutcome.OverlapsInGroup;
     }
 }

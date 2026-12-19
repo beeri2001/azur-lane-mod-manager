@@ -202,7 +202,7 @@ public sealed class InstallTests
         FakeGameFileSystem.OperationHold hold = fixture.GameFiles.HoldNextWriteTo(ModInstallerFixture.GamePath(SecondPath));
         using CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 
-        Task install = fixture.ModInstaller.InstallAsync(await fixture.GetModAsync(mod.Id), false, cancellation.Token);
+        Task install = fixture.ModInstaller.InstallAsync(await fixture.GetModAsync(mod.Id), ModInstallReplacement.Nothing, cancellation.Token);
         await hold.Reached;
         await cancellation.CancelAsync();
 

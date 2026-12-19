@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The heart that says whether a mod is a favourite: filled when it is, an outline when it is not.
+     Over a picture it has a soft shadow, and the outline a dark see-through filling, so it can be seen on any preview.
+     The code-behind fades the two hearts in and out, and into each other. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views"
+             x:Class="AzurLaneModManager.Ui.Views.FavouriteHeartView"
+             x:Name="Heart">
+    <Grid x:Name="Hearts"
+          BindingContext="{x:Reference Heart}"
+          x:DataType="views:FavouriteHeartView">
+        <Grid.Triggers>
+            <DataTrigger TargetType="Grid"
+                         Binding="{Binding IsOverPicture}"
+                         Value="True">
+                <Setter Property="Shadow">
+                    <Shadow Brush="{x:Static theme:AppColors.FavouriteShadow}"
+                            Offset="0,1"
+                            Radius="4"
+                            Opacity="{x:Static theme:AppColors.FavouriteShadowOpacity}" />
+                </Setter>
+            </DataTrigger>
+        </Grid.Triggers>
+        <!-- Both have the shape of Lucide's heart; the icon font has only its outline, not a filled one. -->
+        <Path x:Name="EmptyHeart"
+              Data="M2 9.5 A5.5 5.5 0 0 1 11.591 5.824 A0.56 0.56 0 0 0 12.409 5.824 A5.49 5.49 0 0 1 22 9.5 C22 11.79 20.5 13.5 19 15 L13.508 20.313 A2 2 0 0 1 10.508 20.332 L5 15 C3.5 13.5 2 11.8 2 9.5 Z"
+              Aspect="Uniform"
+              WidthRequest="{Binding HeartSize}"
+              HeightRequest="{Binding HeartSize}"
+              HorizontalOptions="Center"
+              VerticalOptions="Center"
+              StrokeThickness="1.8"
+              StrokeLineJoin="Round"
+              Stroke="{Binding EmptyColor}"
+              Fill="Transparent">
+            <Path.Triggers>
+                <DataTrigger TargetType="Path"
+                             Binding="{Binding IsOverPicture}"
+                             Value="True">
+                    <Setter Property="Fill" Value="{x:Static theme:AppColors.FavouriteHeartEmptyFill}" />
+                </DataTrigger>
+            </Path.Triggers>
+        </Path>
+        <Path x:Name="FilledHeart"
+              Data="M2 9.5 A5.5 5.5 0 0 1 11.591 5.824 A0.56 0.56 0 0 0 12.409 5.824 A5.49 5.49 0 0 1 22 9.5 C22 11.79 20.5 13.5 19 15 L13.508 20.313 A2 2 0 0 1 10.508 20.332 L5 15 C3.5 13.5 2 11.8 2 9.5 Z"
+              Aspect="Uniform"
+              WidthRequest="{Binding HeartSize}"
+              HeightRequest="{Binding HeartSize}"
+              HorizontalOptions="Center"
+              VerticalOptions="Center"
+              StrokeThickness="1.8"
+              StrokeLineJoin="Round"
+              Stroke="{x:Static theme:AppColors.FavouriteHeart}"
+              Fill="{x:Static theme:AppColors.FavouriteHeart}"
+              Opacity="0" />
+    </Grid>
+</ContentView>

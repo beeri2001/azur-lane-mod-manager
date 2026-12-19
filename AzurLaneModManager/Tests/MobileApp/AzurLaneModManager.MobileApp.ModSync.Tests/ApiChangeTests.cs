@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.Tests.Support;
+using AzurLaneModManager.ApiContract.Requests.ModGroups;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
 using AzurLaneModManager.Mods.Files;
@@ -196,14 +197,16 @@ public sealed class ApiChangeTests
         Assert.NotNull(fixture.LocalModStorage.FindPreview(mod));
     }
 
-    // The file and preview requests since the given point; the mod list is asked for on every sync.
+    // The file and preview requests since the given point; the mod list and the mod groups are asked for on every sync.
     private static List<string> DownloadsSince(ModSyncFixture fixture, int requestCount)
     {
         string modListPath = new GetModsRequest().Path;
+        string modGroupsPath = new GetModGroupsRequest().Path;
 
         IEnumerable<string> query =
             from path in fixture.Handler.RequestedPaths.Skip(requestCount)
             where path != modListPath
+            where path != modGroupsPath
             select path;
 
         return query.ToList();

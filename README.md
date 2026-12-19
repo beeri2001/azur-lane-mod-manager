@@ -24,6 +24,7 @@ JP, CN and other clients are not supported yet.
 - [Recognizing the ship and skin of each mod](Docs/Features/Desktop/recognizing-ships-and-skins.md).
 - [Reviewing mods before import](Docs/Features/Desktop/reviewing-mods-before-import.md).
 - [Searching and filtering the mod library](Docs/Features/Desktop/searching-and-filtering-the-mod-library.md).
+- [Marking mods as favourites](Docs/Features/Desktop/marking-mods-as-favourites.md).
 - Editing [mod details](Docs/Features/Desktop/editing-mod-details.md) and [previews](Docs/Features/Desktop/editing-mod-previews.md).
 - [Exporting mods and mod packs](Docs/Features/Desktop/exporting-mods-and-mod-packs.md).
 - [Updating the app and the mod server](Docs/Features/Desktop/updating-the-desktop-app-and-mod-server.md).
@@ -35,6 +36,7 @@ JP, CN and other clients are not supported yet.
 
 - [Syncing the mod library from the mod server](Docs/Features/Android/syncing-the-mod-library.md).
 - [Installing and uninstalling mods with one tap](Docs/Features/Android/installing-and-uninstalling-mods.md).
+- [Installing and uninstalling all favourites at once](Docs/Features/Android/installing-and-uninstalling-favourites.md).
 - [Finding mods already in Azur Lane](Docs/Features/Android/finding-mods-already-in-azur-lane.md).
 - [Installing without the mod server running](Docs/Features/Android/installing-without-the-mod-server.md).
 - [Guided Shizuku setup](Docs/Features/Android/setting-up-shizuku.md).

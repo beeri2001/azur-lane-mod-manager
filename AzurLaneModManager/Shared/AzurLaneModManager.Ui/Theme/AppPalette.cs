@@ -300,6 +300,20 @@ public static class AppPalette
         public const double UnselectedOpacity = 0.75;
     }
 
+    /// <summary>The heart of a favourite, and the filter that shows only those.</summary>
+    public static class Favourite
+    {
+        public const string Heart = "#F0436A";
+        /// <summary>The outline of a mod that is no favourite, over its preview.</summary>
+        public const string HeartEmpty = "#FFFFFF";
+        /// <summary>The filling of that outline, so it stands out on a light preview.</summary>
+        public const string HeartEmptyFill = "#40000000";
+        /// <summary>The shadow of a heart over a mod's preview.</summary>
+        public const string Shadow = "#000000";
+        /// <summary>How visible that shadow is (0 to 1).</summary>
+        public const float ShadowOpacity = 0.5f;
+    }
+
     public static class SecondaryButton
     {
         public const string BackgroundLight = "#E6EAF0";

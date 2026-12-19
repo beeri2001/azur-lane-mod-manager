@@ -77,7 +77,7 @@ public sealed class ModInstallActions
         return await RunAsync(InstallModAsync);
 
         Task InstallModAsync() =>
-            _modInstaller.InstallAsync(item.Mod, replaceConflicts: false);
+            _modInstaller.InstallAsync(item.Mod, ModInstallReplacement.Nothing);
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public sealed class ModInstallActions
         return RunAsync(InstallAsync);
 
         Task InstallAsync() =>
-            _modInstaller.InstallAsync(item.Mod, replaceConflicts: true);
+            _modInstaller.InstallAsync(item.Mod, ModInstallReplacement.InstalledModsAndUnknownModdedFiles);
     }
 
     private async Task<ModInstallResult> RunAsync(Func<Task> action)

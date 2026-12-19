@@ -28,6 +28,8 @@ public sealed class ProgressTexts : IProgressTexts
         [ModSyncProgressKind.Sync] = DisplayableText.Progress.SyncingLibrary,
         [ModInstallProgressKind.Install] = DisplayableText.Progress.InstallingMod,
         [ModInstallProgressKind.Uninstall] = DisplayableText.Progress.UninstallingMod,
+        [ModInstallProgressKind.InstallGroup] = DisplayableText.Progress.InstallingFavourites,
+        [ModInstallProgressKind.UninstallGroup] = DisplayableText.Progress.UninstallingFavourites,
         [ModInstallProgressKind.VerifyInstalled] = DisplayableText.Progress.FindingInstalledMods,
         [GameFileImportProgressKind.Scan] = DisplayableText.Progress.ScanningGameFiles,
         [GameFileImportProgressKind.Send] = DisplayableText.Progress.SendingGameFiles
@@ -45,6 +47,8 @@ public sealed class ProgressTexts : IProgressTexts
         // One step per file written or removed, also those of a replaced mod.
         [ModInstallProgressKind.Install] = DescribeFiles,
         [ModInstallProgressKind.Uninstall] = DescribeFiles,
+        [ModInstallProgressKind.InstallGroup] = DescribeMods,
+        [ModInstallProgressKind.UninstallGroup] = DescribeMods,
         [ModInstallProgressKind.VerifyInstalled] = DescribeMods,
         [GameFileImportProgressKind.Send] = DescribeFiles
     };
@@ -69,6 +73,8 @@ public sealed class ProgressTexts : IProgressTexts
             [ModSyncProgressKind.Downloads] = step => DescribeWithModName(step, DisplayableText.Progress.Downloading),
             [ModInstallProgressKind.Install] = step => DescribeWithFilePath(step, DisplayableText.Progress.Writing),
             [ModInstallProgressKind.Uninstall] = step => DescribeWithFilePath(step, DisplayableText.Progress.Removing),
+            [ModInstallProgressKind.InstallGroup] = step => DescribeWithModName(step, DisplayableText.Progress.Installing),
+            [ModInstallProgressKind.UninstallGroup] = step => DescribeWithModName(step, DisplayableText.Progress.Uninstalling),
             [ModInstallProgressKind.VerifyInstalled] = step => DescribeWithModName(step, DisplayableText.Progress.Checking),
             // The scan's first step lists the game's files and reads the hash lists; every other step reads one file.
             [GameFileImportProgressKind.Scan] = step => DescribeWithFilePath(step, DisplayableText.Progress.Reading) ?? DisplayableText.Progress.ListingGameFiles,

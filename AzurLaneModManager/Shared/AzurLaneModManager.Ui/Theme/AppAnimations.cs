@@ -23,6 +23,9 @@ public static class AppAnimations
     /// <summary>A popup over the page, with its dimmed backdrop, fading in as it opens and out as it closes.</summary>
     public static readonly TimeSpan Popup = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>A favourite's heart coming, going, or changing between empty and filled.</summary>
+    public static readonly TimeSpan HeartFade = TimeSpan.FromMilliseconds(160);
+
     /// <summary>How every animation speeds up and slows down.</summary>
     public static readonly Easing Easing = Easing.Linear;
 }

@@ -4,6 +4,7 @@ using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.ModGroups;
 using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
@@ -55,7 +56,8 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         ProgressService = new ProgressService(EventBus);
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, new FakeHttpClientFactory(_httpClient));
+        ModGroupService = new ModGroupService(new ModGroupClient(new FakeHttpClientFactory(_httpClient)), _phoneCatalog.ModGroupStore, Discovery, EventBus);
+        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, ModGroupService, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, new FakeHttpClientFactory(_httpClient));
     }
 
     public ApiTestHost Api { get; }
@@ -69,6 +71,11 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     public ProgressService ProgressService { get; }
 
     public ModSyncService ModSyncService { get; }
+
+    /// <summary>
+    /// The phone's copy of the mod groups.
+    /// </summary>
+    public ModGroupService ModGroupService { get; }
 
     /// <summary>
     /// The phone's catalog.

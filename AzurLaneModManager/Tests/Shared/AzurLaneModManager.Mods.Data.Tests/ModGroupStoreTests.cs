@@ -273,6 +273,55 @@ public sealed class ModGroupStoreTests
         Assert.Equal(new[] { mod.Id, otherMod.Id }.Order(), await GetMemberIdsAsync(fixture, favouritesId, cancellationToken));
     }
 
+    [Fact]
+    public async Task TheCopyFollowsTheApisGroupsAndLeavesOutModsItDoesNotHave()
+    {
+        await using ModCatalogFixture fixture = new ModCatalogFixture();
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+        Mod staysMember = await AddModAsync(fixture, "Stays a favourite", cancellationToken);
+        Mod leaves = await AddModAsync(fixture, "Leaves", cancellationToken);
+        Mod joins = await AddModAsync(fixture, "Joins", cancellationToken);
+        Guid favouritesId = await GetFavouritesIdAsync(fixture, cancellationToken);
+        Guid goneGroupId = await AddGroupAsync(fixture, "Gone group", cancellationToken);
+        await fixture.ModGroupStore.AddModsAsync(favouritesId, [staysMember.Id, leaves.Id], [], cancellationToken);
+        DateTime addedAt = new DateTime(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc);
+        ModGroup apiFavourites = new ModGroup
+        {
+            Id = favouritesId,
+            Name = "Renamed",
+            Kind = ModGroupKind.Favourites,
+            Members =
+            [
+                new ModGroupMember { GroupId = favouritesId, ModId = staysMember.Id, AddedAt = addedAt },
+                new ModGroupMember { GroupId = favouritesId, ModId = joins.Id, AddedAt = addedAt },
+                new ModGroupMember { GroupId = favouritesId, ModId = Guid.NewGuid(), AddedAt = addedAt }
+            ]
+        };
+        ModGroup newGroup = new ModGroup
+        {
+            Id = Guid.NewGuid(),
+            Name = "New group",
+            Kind = ModGroupKind.Custom,
+            AllowsOverlappingMods = true,
+            Members = []
+        };
+        newGroup.Members.Add(new ModGroupMember { GroupId = newGroup.Id, ModId = leaves.Id, AddedAt = addedAt });
+
+        await fixture.ModGroupStore.ReplaceGroupsAsync([apiFavourites, newGroup], cancellationToken);
+        await fixture.ModGroupStore.ReplaceGroupsAsync([apiFavourites, newGroup], cancellationToken);
+        IReadOnlyList<ModGroup> groups = await fixture.ModGroupStore.GetGroupsAsync(cancellationToken);
+
+        Assert.DoesNotContain(groups, group => group.Id == goneGroupId);
+        Assert.Equal(2, groups.Count);
+        ModGroup favourites = groups.Single(group => group.Id == favouritesId);
+        Assert.Equal("Renamed", favourites.Name);
+        Assert.Equal(new[] { staysMember.Id, joins.Id }.Order(), favourites.Members.Select(member => member.ModId).Order());
+        Assert.All(favourites.Members, member => Assert.Equal(addedAt, member.AddedAt));
+        ModGroup copiedNewGroup = groups.Single(group => group.Id == newGroup.Id);
+        Assert.True(copiedNewGroup.AllowsOverlappingMods);
+        Assert.Equal(leaves.Id, Assert.Single(copiedNewGroup.Members).ModId);
+    }
+
     private static async Task<Mod> AddModAsync(ModCatalogFixture fixture, string name, CancellationToken cancellationToken, params string[] targetPaths)
     {
         Mod mod = new Mod

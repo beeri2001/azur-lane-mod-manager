@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.Tests.Support;
+using AzurLaneModManager.ApiContract.Requests.ModGroups;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.MobileApp.ModSync.Tests.Support;
@@ -56,7 +57,7 @@ public sealed class NormalSyncTests
         ModSyncStatus status = await fixture.SyncAsync();
 
         SyncAssert.Counts(SyncAssert.Synced(status), modCount: 1, addedModCount: 0, changedModCount: 0, removedModCount: 0, downloadedFileCount: 0, failedFileCount: 0);
-        Assert.Equal([new GetModsRequest().Path], fixture.Handler.RequestedPaths.Skip(requestCountBefore));
+        Assert.Equal([new GetModsRequest().Path, new GetModGroupsRequest().Path], fixture.Handler.RequestedPaths.Skip(requestCountBefore));
     }
 
     [Fact]

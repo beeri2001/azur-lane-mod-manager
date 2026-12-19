@@ -17,4 +17,4 @@ Capital letters and accents do not matter.
 *Searching the mod library:*<br>
 <img src="../../Resources/Images/desktop-mod-library-search.png" alt="Mod library with a search for sunshine" width="640">
 
-Mods can also be filtered under **Type** and **Subtype**.
+Mods can also be filtered under **Type** and **Subtype**, and by [favourites](marking-mods-as-favourites.md).

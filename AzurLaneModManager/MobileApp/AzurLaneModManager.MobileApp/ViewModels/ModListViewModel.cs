@@ -5,6 +5,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
 using AzurLaneModManager.MobileApp.ModSync;
 using AzurLaneModManager.MobileApp.Services;
+using AzurLaneModManager.ModGroups;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mvvm;
@@ -16,15 +17,16 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
 /// <summary>
-/// The mod list: every mod in the local catalog with its install status, narrowed down by a text search and by state, type and subtype filters that apply as soon
+/// The mod list: every mod in the local catalog with its install status, narrowed down by a text search and by favourites, state, type and subtype filters that apply as soon
 ///  as they change.
-/// Each filter is a button that opens a popup with its options.
+/// Each filter but the favourites is a button that opens a popup with its options.
 /// </summary>
 public sealed class ModListViewModel : ViewModelBase
 {
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModInstaller _modInstaller;
     private readonly LocalModStorage _localModStorage;
+    private readonly ModGroupService _modGroupService;
     private readonly IGameLauncher _gameLauncher;
     private readonly ModInstallActions _modInstallActions;
     private readonly INavigationService _navigationService;
@@ -48,9 +50,14 @@ public sealed class ModListViewModel : ViewModelBase
     public ObservableCollection<ModListItem> Items => _filteredItems.Items;
 
     /// <summary>
-    /// The search and the type and subtype filters, with the popup the state filter shares.
+    /// The search, the favourites and the type and subtype filters, with the popup the state filter shares.
     /// </summary>
     public ModFilters Filters { get; }
+
+    /// <summary>
+    /// The cards' hearts, and what a change of the favourites has to say.
+    /// </summary>
+    public FavouritesViewModel Favourites { get; }
 
     /// <summary>
     /// "All states" followed by the statuses in alphabetical order, so a new status appears in it by itself.
@@ -74,11 +81,13 @@ public sealed class ModListViewModel : ViewModelBase
     /// </summary>
     public ICommand OpenCommand { get; }
 
-    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, InstalledModsCheckService installedModsCheckService, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModListViewModel(ModCatalogStore modCatalogStore, ModInstaller modInstaller, LocalModStorage localModStorage, ModGroupService modGroupService, FavouritesViewModel favourites, IGameLauncher gameLauncher, ModInstallActions modInstallActions, INavigationService navigationService, ModDetailsViewModel modDetailsViewModel, InstalledModsCheckService installedModsCheckService, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modCatalogStore = modCatalogStore;
         _modInstaller = modInstaller;
         _localModStorage = localModStorage;
+        _modGroupService = modGroupService;
+        Favourites = favourites;
         _gameLauncher = gameLauncher;
         _modInstallActions = modInstallActions;
         _navigationService = navigationService;
@@ -97,6 +106,9 @@ public sealed class ModListViewModel : ViewModelBase
         // An install that changed what a mod is shows at once, and while something is being done to a mod its card says what.
         eventBus.Subscribe<ModInstallStateChanged>(OnModInstallStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModInstallProgressChanged>(OnModInstallProgressChanged, EventDelivery.OnMainThread);
+
+        // A heart changed here or on another device.
+        eventBus.Subscribe<ModGroupsChanged>(OnModGroupsChanged, EventDelivery.OnMainThread);
 
         // The ships' names are on the cards and in what the search looks in.
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
@@ -168,10 +180,26 @@ public sealed class ModListViewModel : ViewModelBase
             select item.Card;
 
         Filters.ShowOptionsOf(cardQuery.ToList());
+        ShowFavourites();
         ApplyFilters();
 
         Task<IReadOnlyList<Mod>> GetModsAsync() =>
             _modCatalogStore.GetModsAsync();
+    }
+
+    // The cards' hearts and the filter's number, from the groups as the app read them last.
+    private void ShowFavourites()
+    {
+        foreach (ModListItem item in _allItems)
+            item.Card.IsFavourite = _modGroupService.IsFavourite(item.Id);
+
+        Filters.ShowFavourites(_modGroupService.Favourites);
+    }
+
+    private void OnModGroupsChanged(ModGroupsChanged change)
+    {
+        ShowFavourites();
+        ApplyFilters();
     }
 
     private void OnFiltersChanged(object? sender, EventArgs eventArgs) =>

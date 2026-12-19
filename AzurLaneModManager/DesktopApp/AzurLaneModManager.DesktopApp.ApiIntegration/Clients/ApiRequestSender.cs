@@ -64,12 +64,13 @@ public sealed class ApiRequestSender
         if (response.IsSuccessStatusCode)
             return response;
 
-        HttpStatusCode statusCode = response.StatusCode;
-        response.Dispose();
+        using (response)
+        {
+            HttpStatusCode statusCode = response.StatusCode;
+            if (RefusalsByStatusCode.TryGetValue(statusCode, out ModServerRefusal refusal))
+                throw new ModServerRefusedException(refusal, await response.Content.ReadAsStringAsync(cancellationToken));
 
-        if (RefusalsByStatusCode.TryGetValue(statusCode, out ModServerRefusal refusal))
-            throw new ModServerRefusedException(refusal);
-
-        throw new HttpRequestException($"The mod server answered {(int)statusCode}.", null, statusCode);
+            throw new HttpRequestException($"The mod server answered {(int)statusCode}.", null, statusCode);
+        }
     }
 }

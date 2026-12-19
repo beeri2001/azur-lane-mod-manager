@@ -115,7 +115,11 @@ public sealed class ModInstaller
     /// </summary>
     /// <exception cref="AzurLaneFileAccessUnavailableException">The game's files cannot be reached (Shizuku is not running or has not allowed the app).</exception>
     /// <exception cref="ModInstallFailedException">The game's files or hash lists could not be read for another reason.</exception>
-    public async Task<IReadOnlyList<string>> FindUnknownModdedFilesAsync(Mod mod, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<string>> FindUnknownModdedFilesAsync(Mod mod, CancellationToken cancellationToken = default) =>
+        CompareWithHashListAsync(mod, ReadHashListLazily(cancellationToken), cancellationToken);
+
+    // What FindUnknownModdedFilesAsync does, with hash lists that are only read once a file needs them, and then kept for the other mods of a group.
+    private async Task<IReadOnlyList<string>> CompareWithHashListAsync(Mod mod, Lazy<Task<GameHashList?>> lazyHashList, CancellationToken cancellationToken)
     {
         IReadOnlySet<string> heldPaths = await FindHeldTargetPathsAsync(cancellationToken);
 
@@ -138,7 +142,7 @@ public sealed class ModInstaller
             if (presentPaths.Count == 0)
                 return [];
 
-            GameHashList? hashList = await ReadHashListOrNoneAsync(cancellationToken);
+            GameHashList? hashList = await lazyHashList.Value;
             if (hashList is null)
                 return [];
 
@@ -157,8 +161,8 @@ public sealed class ModInstaller
 
     /// <summary>
     /// Install a mod.
-    /// What is in the way is replaced when <paramref name="replaceConflicts"/> is true: mods that replace one of the same game files are taken out first, and modded
-    ///  game files no library mod has (<see cref="FindUnknownModdedFilesAsync"/>) are overwritten.
+    /// What is in the way is replaced when <paramref name="replacement"/> allows it: mods that replace one of the same game files are taken out first, and modded game
+    ///  files no library mod has (<see cref="FindUnknownModdedFilesAsync"/>) are overwritten.
     /// A failed install deletes what it wrote.
     /// </summary>
     /// <exception cref="RequiresAzurLaneInstalledException">Azur Lane is not installed.</exception>
@@ -174,46 +178,21 @@ public sealed class ModInstaller
     /// The game's files cannot be reached (Shizuku is not running or has not allowed the app), before or during the install.
     /// What was written is deleted again where possible, as with any failed install.
     /// </exception>
-    public async Task InstallAsync(Mod mod, bool replaceConflicts, CancellationToken cancellationToken = default)
-    {
-        EnsureGameIsInstalled();
+    public Task InstallAsync(Mod mod, ModInstallReplacement replacement, CancellationToken cancellationToken = default) =>
+        RunInstallAsync(mod, replacement, ReadHashListLazily(cancellationToken), reportsProgress: true, cancellationToken);
 
-        try
-        {
-            await EnsureGameIsNotRunningAsync(cancellationToken);
-        }
-        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
-        {
-            throw new ModInstallFailedException(mod, exception);
-        }
+    /// <summary>
+    /// Install a mod as <see cref="InstallAsync"/> does, as one step of a larger progress operation (<see cref="ModGroupInstaller"/>): it starts none of its own.
+    /// The group's installs share <paramref name="lazyHashList"/> (<see cref="ReadHashListLazily"/>), as the game does not run, and so does not change it, meanwhile.
+    /// </summary>
+    internal Task InstallAsStepAsync(Mod mod, ModInstallReplacement replacement, Lazy<Task<GameHashList?>> lazyHashList, CancellationToken cancellationToken) =>
+        RunInstallAsync(mod, replacement, lazyHashList, reportsProgress: false, cancellationToken);
 
-        // Another install or uninstall can change what is in the way while this one waits for the gates, so the conflicts are looked up again once the gates are held, and
-        //  only that answer counts.
-        IReadOnlyList<Mod> possibleConflicts = await FindConflictsAsync(mod, cancellationToken);
-        List<Mod> modsToLock = [mod, .. possibleConflicts];
-        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modsToLock, cancellationToken);
-        try
-        {
-            IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
-            if (!replaceConflicts)
-            {
-                IReadOnlyList<string> unknownModdedFiles = await FindUnknownModdedFilesAsync(mod, cancellationToken);
-                if (conflicts.Count > 0 || unknownModdedFiles.Count > 0)
-                    throw new ModConflictException(mod, conflicts, unknownModdedFiles);
-            }
-
-            // A conflict that turned up while waiting is not locked, so it may be busy itself.
-            if (conflicts.Any(conflict => !modsToLock.Any(locked => locked.Id == conflict.Id)))
-                throw new ModBusyException(mod);
-
-            await InstallFilesAsync(mod, conflicts, cancellationToken);
-        }
-        finally
-        {
-            Report(mod.Id);
-            ReleaseAll(gates);
-        }
-    }
+    /// <summary>
+    /// The game's hash lists, read the first time something asks for them, and only then; null in it when the game has none.
+    /// </summary>
+    internal Lazy<Task<GameHashList?>> ReadHashListLazily(CancellationToken cancellationToken) =>
+        new Lazy<Task<GameHashList?>>(() => ReadHashListOrNoneAsync(cancellationToken));
 
     /// <summary>
     /// Remove a mod: delete its files from the game.
@@ -227,37 +206,14 @@ public sealed class ModInstaller
     /// The game's files cannot be reached (Shizuku is not running or has not allowed the app).
     /// When that happens partway, the mod is left as a broken install, as with any failed uninstall.
     /// </exception>
-    public async Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default)
-    {
-        EnsureGameIsInstalled();
+    public Task UninstallAsync(Mod mod, CancellationToken cancellationToken = default) =>
+        RunUninstallAsync(mod, reportsProgress: true, cancellationToken);
 
-        try
-        {
-            await EnsureGameIsNotRunningAsync(cancellationToken);
-        }
-        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
-        {
-            throw new ModUninstallFailedException(mod, exception);
-        }
-
-        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod], cancellationToken);
-        try
-        {
-            // What happened to the mod while this waited for its gate counts: an uninstall before this one may have removed it from the catalog already.
-            Mod? current = await _modCatalogStore.GetModAsync(mod.Id, cancellationToken);
-            if (current is null)
-                return;
-
-            // Ends on every path, before the gate is released.
-            using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.Uninstall, mod.Id);
-            await UninstallFilesAsync(current, operation, cancellationToken);
-        }
-        finally
-        {
-            Report(mod.Id);
-            ReleaseAll(gates);
-        }
-    }
+    /// <summary>
+    /// Remove a mod as <see cref="UninstallAsync"/> does, as one step of a larger progress operation (<see cref="ModGroupInstaller"/>): it starts none of its own.
+    /// </summary>
+    internal Task UninstallAsStepAsync(Mod mod, CancellationToken cancellationToken) =>
+        RunUninstallAsync(mod, reportsProgress: false, cancellationToken);
 
     /// <summary>
     /// Compare the game's files with what the installed mods should have put there, and find the mods that are in the game although the app did not install them.
@@ -367,14 +323,90 @@ public sealed class ModInstaller
             ReadHashListOrNoneAsync(CancellationToken.None);
     }
 
+    // What InstallAsync and InstallAsStepAsync do; reportsProgress says whether it is a progress operation of its own.
+    private async Task RunInstallAsync(Mod mod, ModInstallReplacement replacement, Lazy<Task<GameHashList?>> lazyHashList, bool reportsProgress, CancellationToken cancellationToken)
+    {
+        EnsureGameIsInstalled();
+
+        try
+        {
+            await EnsureGameIsNotRunningAsync(cancellationToken);
+        }
+        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
+        {
+            throw new ModInstallFailedException(mod, exception);
+        }
+
+        // Another install or uninstall can change what is in the way while this one waits for the gates, so the conflicts are looked up again once the gates are held, and
+        //  only that answer counts.
+        IReadOnlyList<Mod> possibleConflicts = await FindConflictsAsync(mod, cancellationToken);
+        List<Mod> modsToLock = [mod, .. possibleConflicts];
+        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync(modsToLock, cancellationToken);
+        try
+        {
+            IReadOnlyList<Mod> conflicts = await FindConflictsAsync(mod, cancellationToken);
+            if (replacement != ModInstallReplacement.InstalledModsAndUnknownModdedFiles)
+            {
+                IReadOnlyList<string> unknownModdedFiles = await CompareWithHashListAsync(mod, lazyHashList, cancellationToken);
+                bool isStoppedByMods = replacement == ModInstallReplacement.Nothing && conflicts.Count > 0;
+                if (isStoppedByMods || unknownModdedFiles.Count > 0)
+                    throw new ModConflictException(mod, conflicts, unknownModdedFiles);
+            }
+
+            // A conflict that turned up while waiting is not locked, so it may be busy itself.
+            if (conflicts.Any(conflict => !modsToLock.Any(locked => locked.Id == conflict.Id)))
+                throw new ModBusyException(mod);
+
+            await InstallFilesAsync(mod, conflicts, reportsProgress, cancellationToken);
+        }
+        finally
+        {
+            Report(mod.Id);
+            ReleaseAll(gates);
+        }
+    }
+
+    // What UninstallAsync and UninstallAsStepAsync do; reportsProgress says whether it is a progress operation of its own.
+    private async Task RunUninstallAsync(Mod mod, bool reportsProgress, CancellationToken cancellationToken)
+    {
+        EnsureGameIsInstalled();
+
+        try
+        {
+            await EnsureGameIsNotRunningAsync(cancellationToken);
+        }
+        catch (AzurLaneFileAccessException exception) when (exception is not AzurLaneFileAccessUnavailableException)
+        {
+            throw new ModUninstallFailedException(mod, exception);
+        }
+
+        IReadOnlyList<SemaphoreSlim> gates = await EnterExclusiveAsync([mod], cancellationToken);
+        try
+        {
+            // What happened to the mod while this waited for its gate counts: an uninstall before this one may have removed it from the catalog already.
+            Mod? current = await _modCatalogStore.GetModAsync(mod.Id, cancellationToken);
+            if (current is null)
+                return;
+
+            // Ends on every path, before the gate is released.
+            using ProgressOperation? operation = reportsProgress ? _progressService.StartOperation(ModInstallProgressKind.Uninstall, mod.Id) : null;
+            await UninstallFilesAsync(current, operation, cancellationToken);
+        }
+        finally
+        {
+            Report(mod.Id);
+            ReleaseAll(gates);
+        }
+    }
+
     // The actual install: no awareness of any gate at all, so it is safe to call directly (never through InstallAsync) while mod's and every one of conflicts' gates
     //  are already held.
-    // Its progress operation ends on every path; each conflict's uninstall is a nested group in it.
-    private async Task InstallFilesAsync(Mod mod, IReadOnlyList<Mod> conflicts, CancellationToken cancellationToken)
+    // Its progress operation, if it reports any, ends on every path; each conflict's uninstall is a nested group in it.
+    private async Task InstallFilesAsync(Mod mod, IReadOnlyList<Mod> conflicts, bool reportsProgress, CancellationToken cancellationToken)
     {
         EnsureFilesAreOnThePhone(mod);
 
-        using ProgressOperation operation = _progressService.StartOperation(ModInstallProgressKind.Install, mod.Id);
+        using ProgressOperation? operation = reportsProgress ? _progressService.StartOperation(ModInstallProgressKind.Install, mod.Id) : null;
 
         ModInstallStatus previousStatus = mod.InstallState?.Status ?? ModInstallStatus.NotInstalled;
         await SetStateAsync(mod.Id, ModInstallStatus.Installing);
@@ -382,7 +414,7 @@ public sealed class ModInstaller
         try
         {
             foreach (Mod conflict in conflicts)
-                await UninstallFilesAsync(conflict, operation.AddGroup(ModInstallProgressKind.Uninstall, conflict.Id), cancellationToken);
+                await UninstallFilesAsync(conflict, operation?.AddGroup(ModInstallProgressKind.Uninstall, conflict.Id), cancellationToken);
         }
         catch (Exception exception) when (exception is ModUninstallFailedException or AzurLaneFileAccessUnavailableException or OperationCanceledException)
         {
@@ -398,8 +430,8 @@ public sealed class ModInstaller
     // The actual uninstall: no awareness of any gate at all, so it is safe to call directly (never through UninstallAsync) while mod's gate is already held - which is
     //  exactly what InstallFilesAsync does, replacing a conflict.
     // It starts no progress operation of its own: progressGroup is the Uninstall operation of a plain uninstall, or the Uninstall group a replacing install adds for
-    //  this conflict.
-    private async Task UninstallFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
+    //  this conflict; without one, nothing is reported.
+    private async Task UninstallFilesAsync(Mod mod, ProgressGroup? progressGroup, CancellationToken cancellationToken)
     {
         // Nothing of a mod that is not installed is in the game, and the files at its paths are the game's own or another mod's.
         if (mod.InstallState is null || mod.InstallState.Status == ModInstallStatus.NotInstalled)
@@ -737,11 +769,12 @@ public sealed class ModInstaller
     }
 
     // A step per path in progressGroup, in their order, each with mod's id and the path in the game.
-    private static IReadOnlyList<ProgressStep> PlanFileSteps(ProgressGroup progressGroup, Guid modId, IEnumerable<string> targetPaths)
+    // Without a group the steps are null: nothing is reported.
+    private static IReadOnlyList<ProgressStep?> PlanFileSteps(ProgressGroup? progressGroup, Guid modId, IEnumerable<string> targetPaths)
     {
-        IEnumerable<ProgressStep> query =
+        IEnumerable<ProgressStep?> query =
             from targetPath in targetPaths
-            select progressGroup.AddStep(modId, targetPath);
+            select progressGroup?.AddStep(modId, targetPath);
 
         return query.ToList();
     }
@@ -857,9 +890,9 @@ public sealed class ModInstaller
     // Installed again over an earlier version (an edit since), the files that version wrote and this one no longer has are taken out first, and the game repairs them.
     // Until the install is done, the record holds what may be in the game: the earlier version's files and this one's, so a failure or a closed app leaves nothing an
     //  uninstall would not find.
-    private async Task WriteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
+    private async Task WriteFilesAsync(Mod mod, ProgressGroup? progressGroup, CancellationToken cancellationToken)
     {
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, mod.Files.Select(file => file.TargetPath));
+        IReadOnlyList<ProgressStep?> fileSteps = PlanFileSteps(progressGroup, mod.Id, mod.Files.Select(file => file.TargetPath));
         IReadOnlyList<InstalledModFile> earlierFiles = mod.InstallState?.Files ?? [];
         List<string> writtenPaths = [];
 
@@ -877,9 +910,9 @@ public sealed class ModInstaller
             foreach (string directory in directoryQuery.Distinct())
                 await _fileWriter.CreateDirectoryAsync(directory, cancellationToken);
 
-            foreach ((ModFile file, ProgressStep step) in mod.Files.Zip(fileSteps))
+            foreach ((ModFile file, ProgressStep? step) in mod.Files.Zip(fileSteps))
             {
-                step.Start();
+                step?.Start();
                 string gamePath = GetGamePath(file);
                 await using (FileStream source = File.OpenRead(_localModStorage.GetFilePath(mod, file)))
                     await _fileWriter.WriteAsync(gamePath, source, cancellationToken);
@@ -890,7 +923,7 @@ public sealed class ModInstaller
                 if (!HasHash(writtenHashes, gamePath, file.ContentHash))
                     throw new ModInstallFailedException(mod);
 
-                step.Finish();
+                step?.Finish();
             }
         }
         catch (Exception exception) when (exception is AzurLaneFileAccessException or IOException or ModInstallFailedException or OperationCanceledException)
@@ -929,7 +962,7 @@ public sealed class ModInstaller
     // A path another installed mod's files are at is left alone: after a game update replaced a file of this mod ("no longer applied"), another mod can be installed there.
     // A mod being installed right now does not count: it is the one this uninstall makes room for, and writes over these paths anyway.
     // Every file is planned as a step in progressGroup before the first one is deleted.
-    private async Task DeleteFilesAsync(Mod mod, ProgressGroup progressGroup, CancellationToken cancellationToken)
+    private async Task DeleteFilesAsync(Mod mod, ProgressGroup? progressGroup, CancellationToken cancellationToken)
     {
         IReadOnlyList<Mod> mods = await _modCatalogStore.GetModsAsync(cancellationToken);
         IEnumerable<string> otherPathQuery =
@@ -947,13 +980,13 @@ public sealed class ModInstaller
             select file;
 
         List<InstalledModFile> filesInGame = fileQuery.ToList();
-        IReadOnlyList<ProgressStep> fileSteps = PlanFileSteps(progressGroup, mod.Id, filesInGame.Select(file => file.TargetPath));
+        IReadOnlyList<ProgressStep?> fileSteps = PlanFileSteps(progressGroup, mod.Id, filesInGame.Select(file => file.TargetPath));
 
-        foreach ((InstalledModFile file, ProgressStep step) in filesInGame.Zip(fileSteps))
+        foreach ((InstalledModFile file, ProgressStep? step) in filesInGame.Zip(fileSteps))
         {
-            step.Start();
+            step?.Start();
             await _fileWriter.DeleteAsync(GetGamePath(file.TargetPath), cancellationToken: cancellationToken);
-            step.Finish();
+            step?.Finish();
         }
     }
 

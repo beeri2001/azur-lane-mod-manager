@@ -9,6 +9,7 @@ using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall;
+using AzurLaneModManager.ModGroups;
 using AzurLaneModManager.Mods.Directories;
 using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
@@ -59,6 +60,7 @@ public sealed class ModSyncService
 
     private readonly IApiDiscovery _apiDiscovery;
     private readonly ModCatalogStore _modCatalogStore;
+    private readonly ModGroupService _modGroupService;
     private readonly LocalModStorage _localModStorage;
     private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly IEventBus _eventBus;
@@ -69,6 +71,7 @@ public sealed class ModSyncService
 
     /// <param name="apiDiscovery">Finds the Api to sync with.</param>
     /// <param name="modCatalogStore">The phone's catalog.</param>
+    /// <param name="modGroupService">The phone's copy of the mod groups, which follows the Api's with each sync.</param>
     /// <param name="localModStorage">The phone's copy of the mods' files.</param>
     /// <param name="modDirectoryLayout">How a mod's directory is laid out, for the images' names.</param>
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
@@ -77,6 +80,7 @@ public sealed class ModSyncService
     public ModSyncService(
         IApiDiscovery apiDiscovery,
         ModCatalogStore modCatalogStore,
+        ModGroupService modGroupService,
         LocalModStorage localModStorage,
         ModDirectoryLayout modDirectoryLayout,
         IEventBus eventBus,
@@ -85,6 +89,7 @@ public sealed class ModSyncService
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
+        _modGroupService = modGroupService;
         _localModStorage = localModStorage;
         _modDirectoryLayout = modDirectoryLayout;
         _eventBus = eventBus;
@@ -167,7 +172,11 @@ public sealed class ModSyncService
             CatalogChanges changes = await UpdateLocalCatalogAsync(validMods, remoteIds);
             catalogStep.Finish();
 
-            DownloadResult downloads = await DownloadMissingFilesAsync(api, validMods, downloadsGroup);
+            // After the mods, as the phone's groups only hold mods it has, and next to the downloads: groups that cannot be read stop no download, but the sync still fails.
+            Task groupsRefresh = _modGroupService.RefreshAsync(api);
+            Task<DownloadResult> downloading = DownloadMissingFilesAsync(api, validMods, downloadsGroup);
+            await Task.WhenAll(downloading, groupsRefresh);
+            DownloadResult downloads = await downloading;
 
             ModSyncResult result = new ModSyncResult(validMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount, skippedModCount);
             if (skippedModCount > 0)

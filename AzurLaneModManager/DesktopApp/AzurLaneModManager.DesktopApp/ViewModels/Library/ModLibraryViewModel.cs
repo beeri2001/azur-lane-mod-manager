@@ -13,6 +13,7 @@ using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
+using AzurLaneModManager.ModGroups;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.ShipsAndCharacters;
@@ -23,10 +24,10 @@ using AzurLaneModManager.Ui.ViewModels;
 namespace AzurLaneModManager.DesktopApp.ViewModels.Library;
 
 /// <summary>
-/// The mod library: every mod on the mod server as a card, narrowed down by the search and the type and subtype filters.
+/// The mod library: every mod on the mod server as a card, narrowed down by the search, the favourites and the type and subtype filters.
 /// A click on a card opens the mod's details.
 /// Several mods can be selected (<see cref="ToggleCardCommand"/>, <see cref="SelectRangeCommand"/>, <see cref="SelectCardCommand"/>); while some are, a click adds
-///  or removes a card (<see cref="ClickCardCommand"/>), and a bar exports them (<see cref="ExportDialog"/>) or deletes them.
+///  or removes a card (<see cref="ClickCardCommand"/>), and a bar makes them favourites, exports them (<see cref="ExportDialog"/>) or deletes them.
 /// Only cards the search and the filters show stay selected.
 /// The library reads the mod server again each time it shows, and when the search for the mod server ends.
 /// </summary>
@@ -40,6 +41,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly ModDetailsViewModel _modDetailsViewModel;
     private readonly ModEditService _modEditService;
+    private readonly ModGroupService _modGroupService;
     private readonly IDialogService _dialogService;
     private readonly SemaphoreSlim _loadLock = new SemaphoreSlim(1, 1);
     private readonly FilteredItems<ModCard> _filteredCards = new FilteredItems<ModCard>();
@@ -79,6 +81,11 @@ public sealed class ModLibraryViewModel : ViewModelBase
     public ObservableCollection<ModCard> Cards => _filteredCards.Items;
 
     public ModFilters Filters { get; }
+
+    /// <summary>
+    /// The cards' hearts, and what a change of the favourites has to say.
+    /// </summary>
+    public FavouritesViewModel Favourites { get; }
 
     /// <summary>
     /// What to show instead of the cards when there are none: still loading, not connected, reading failed, no mods at all, or no mods matching the filters.
@@ -166,6 +173,21 @@ public sealed class ModLibraryViewModel : ViewModelBase
     /// </summary>
     public bool IsBarEnabled => !_isBusy;
 
+    /// <summary>
+    /// Whether every selected mod is a favourite, so <see cref="ChangeSelectedFavouritesCommand"/> takes them out instead of adding them.
+    /// </summary>
+    public bool AreSelectedFavourites => IsSelecting && Cards.All(card => card.IsFavourite || !card.IsSelected);
+
+    /// <summary>
+    /// "Add to Favourites", or "Remove from Favourites" when every selected mod is one.
+    /// </summary>
+    public string ChangeSelectedFavouritesText => AreSelectedFavourites ? Favourites.RemoveText : Favourites.AddText;
+
+    /// <summary>
+    /// Make the selected mods favourites, or take them all out when every one is a favourite already.
+    /// </summary>
+    public ICommand ChangeSelectedFavouritesCommand { get; }
+
     public ICommand SelectAllCommand { get; }
 
     public ICommand ClearSelectionCommand { get; }
@@ -195,6 +217,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         INavigationService navigationService,
         ModDetailsViewModel modDetailsViewModel,
         ModEditService modEditService,
+        ModGroupService modGroupService,
+        FavouritesViewModel favourites,
         ModExportDialogViewModel exportDialog,
         IDialogService dialogService,
         SectionNavigator sectionNavigator,
@@ -212,6 +236,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _navigationService = navigationService;
         _modDetailsViewModel = modDetailsViewModel;
         _modEditService = modEditService;
+        _modGroupService = modGroupService;
+        Favourites = favourites;
         ExportDialog = exportDialog;
         _dialogService = dialogService;
 
@@ -225,6 +251,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OpenImportCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenImport, () => sectionNavigator.ShowAsync(DesktopSection.Import));
         SelectAllCommand = CreateCommand(DisplayableText.Actions.ModLibrary.SelectAllShown, SelectAll);
         ClearSelectionCommand = CreateCommand(DisplayableText.Actions.ModLibrary.ClearSelection, ClearSelection);
+        ChangeSelectedFavouritesCommand = CreateAsyncCommand(DisplayableText.Actions.ModGroups.ChangeSelected, ChangeSelectedFavouritesAsync);
         DeleteSelectedCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.DeleteSelected, DeleteSelectedAsync);
         ExportSelectedCommand = CreateCommand(DisplayableText.Actions.ModLibrary.OpenExportOfSelected, ExportSelected);
         SearchAgainCommand = CreateAsyncCommand(DisplayableText.Actions.ModLibrary.SearchModServerAgain, _discovery.SearchAsync);
@@ -235,6 +262,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModCopied>(OnModCopied, EventDelivery.OnMainThread);
         eventBus.Subscribe<ModsDeleted>(OnModsDeleted, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModGroupsChanged>(OnModGroupsChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
     }
 
@@ -352,6 +380,15 @@ public sealed class ModLibraryViewModel : ViewModelBase
             return;
         }
 
+        try
+        {
+            await _modGroupService.RefreshAsync(api);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            // The mods were read, so they show, with the favourites as they were known before; the next load reads them again.
+        }
+
         ShowMods(mods, api);
     }
 
@@ -384,6 +421,7 @@ public sealed class ModLibraryViewModel : ViewModelBase
         _cardImageCache.DeleteAllBut(mods);
 
         Filters.ShowOptionsOf(_allCards);
+        ShowFavourites();
         ApplyFilters();
     }
 
@@ -462,6 +500,21 @@ public sealed class ModLibraryViewModel : ViewModelBase
     private bool IsShownPreview(ModCard card, Uri previewUri) =>
         _previewUrisById.TryGetValue(card.Id, out Uri? shownUri) && shownUri == previewUri;
 
+    // The cards' hearts and the filter's number, from the groups as the app read them last.
+    private void ShowFavourites()
+    {
+        foreach (ModCard card in _allCards)
+            card.IsFavourite = _modGroupService.IsFavourite(card.Id);
+
+        Filters.ShowFavourites(_modGroupService.Favourites);
+    }
+
+    private void OnModGroupsChanged(ModGroupsChanged change)
+    {
+        ShowFavourites();
+        ApplyFilters();
+    }
+
     private void OnFiltersChanged(object? sender, EventArgs eventArgs) =>
         ApplyFilters();
 
@@ -528,6 +581,8 @@ public sealed class ModLibraryViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSelecting));
         OnPropertyChanged(nameof(SelectedText));
         OnPropertyChanged(nameof(SelectAllText));
+        OnPropertyChanged(nameof(AreSelectedFavourites));
+        OnPropertyChanged(nameof(ChangeSelectedFavouritesText));
     }
 
     private void SelectAll()
@@ -561,6 +616,27 @@ public sealed class ModLibraryViewModel : ViewModelBase
             select card;
 
         return query.ToList();
+    }
+
+    // The selection stays, for what comes next.
+    private async Task ChangeSelectedFavouritesAsync()
+    {
+        List<ModCard> selectedCards = FindSelectedCards();
+        if (_isBusy || selectedCards.Count == 0)
+            return;
+
+        // Adding one that is a favourite already changes nothing, so it is left out of what the notice names.
+        bool removes = AreSelectedFavourites;
+        IEnumerable<Mod> modQuery =
+            from card in selectedCards
+            where card.IsFavourite == removes
+            select card.Mod;
+
+        List<Mod> mods = modQuery.ToList();
+        if (removes)
+            await Favourites.RemoveAsync(mods);
+        else
+            await Favourites.AddAsync(mods);
     }
 
     // After asking; the deleted mods' cards go with the reload that follows.

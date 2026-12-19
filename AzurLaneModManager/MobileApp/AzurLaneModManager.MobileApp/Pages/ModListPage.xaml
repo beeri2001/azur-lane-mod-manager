@@ -46,6 +46,37 @@
                                                            VerticalOptions="End" />
                             <!--#endregion -->
 
+                            <!--#region Favourite heart -->
+                            <!-- Only on favourites: a mod becomes one on its details page.
+                                 As for the details button, the see-through grid takes the tap, beyond the heart on every
+                                 side and as large as there: a miss would install or remove the mod. Without a heart the
+                                 tap is the card's. -->
+                            <Grid Padding="8"
+                                  Margin="4,4,0,0"
+                                  HorizontalOptions="Start"
+                                  VerticalOptions="Start"
+                                  BackgroundColor="Transparent"
+                                  InputTransparent="True"
+                                  IsVisible="{Binding Favourites.IsAvailable, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Favourites.ToggleCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}"
+                                                          CommandParameter="{Binding Card}" />
+                                </Grid.GestureRecognizers>
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid"
+                                                 Binding="{Binding Card.IsFavourite}"
+                                                 Value="True">
+                                        <Setter Property="InputTransparent" Value="False" />
+                                    </DataTrigger>
+                                </Grid.Triggers>
+                                <uiViews:FavouriteHeartView HeartSize="24"
+                                                            IsOverPicture="True"
+                                                            HidesWhileEmpty="True"
+                                                            IsFavourite="{Binding Card.IsFavourite}"
+                                                            RemoveText="{Binding Favourites.RemoveText, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}" />
+                            </Grid>
+                            <!--#endregion -->
+
                             <!--#region Details button -->
                             <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it.
                                  The see-through grid around the button takes the tap, a little beyond the circle on
@@ -94,7 +125,7 @@
           SizeChanged="OnPageGridSizeChanged">
         <Grid RowDefinitions="Auto,*">
             <!--#region Search box and filter bar -->
-            <!-- Not tall, so the height is for the cards: the search box above the filters in portrait, both in one row in
+            <!-- Not tall, so the height is for the cards: the search box and the favourites filter above the others in portrait, all in one row in
                  landscape (placed by the code-behind). The number of mods stands inside the search box. -->
             <Grid x:Name="HeaderGrid"
                   Grid.Row="0"
@@ -126,6 +157,11 @@
                                VerticalOptions="Center" />
                     </Grid>
                 </Border>
+
+                <!-- Next to the search box, so the other filters keep room for their names. -->
+                <uiViews:FavouritesFilterView x:Name="FavouritesFilter"
+                                              Grid.Column="1"
+                                              BindingContext="{Binding Filters}" />
 
                 <Grid x:Name="FilterBar"
                       ColumnDefinitions="*,*,*"
@@ -161,6 +197,13 @@
             <!--#endregion -->
         </Grid>
 
+        <!-- The page reaches under the system buttons, so this grid keeps the notice above them; taps beside the notice pass through it. -->
+        <Grid SafeAreaEdges="Container"
+              InputTransparent="True"
+              CascadeInputTransparent="False">
+            <uiViews:FavouritesNoticeView BindingContext="{Binding Favourites}"
+                                          Margin="16" />
+        </Grid>
         <uiViews:FilterChooserView BindingContext="{Binding Filters.Chooser}"
                                  SafeAreaEdges="None" />
     </Grid>

@@ -20,6 +20,8 @@ public static partial class DisplayableText
         public const string SyncingLibrary = "Syncing library";
         public const string InstallingMod = "Installing mod";
         public const string UninstallingMod = "Uninstalling mod";
+        public const string InstallingFavourites = "Installing mods";
+        public const string UninstallingFavourites = "Uninstalling mods";
         public const string FindingInstalledMods = "Finding installed mods";
         public const string ScanningGameFiles = "Scanning game files";
         public const string SendingGameFiles = "Sending game files";

@@ -35,7 +35,7 @@ public sealed class ModEditClientTests
         ModEditFile uploadedFile = await client.UploadFileAsync(api, mod.Id, replacedPath, new MemoryStream(newContent), cancellationToken);
         await client.UploadPreviewAsync(api, mod.Id, new MemoryStream(TestMod.PngImage), cancellationToken);
         await client.UploadCardImageAsync(api, mod.Id, new MemoryStream(TestMod.JpegImage), cancellationToken);
-        Mod editedMod = await client.CommitAsync(api, mod.Id, cancellationToken);
+        Mod editedMod = await client.CommitAsync(api, mod.Id, [], cancellationToken);
         Mod catalogMod = Assert.Single(await host.GetModsAsync());
 
         Assert.Equal(TestMod.HashOf(newContent), uploadedFile.ContentHash);
@@ -118,7 +118,7 @@ public sealed class ModEditClientTests
         await client.StartAsync(api, mod.Id, start, cancellationToken);
 
         ModServerRefusedException exception = await Assert.ThrowsAsync<ModServerRefusedException>(
-            () => client.CommitAsync(api, mod.Id, cancellationToken));
+            () => client.CommitAsync(api, mod.Id, [], cancellationToken));
 
         Assert.Equal(ModServerRefusal.Conflict, exception.Refusal);
     }

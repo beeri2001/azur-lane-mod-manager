@@ -13,7 +13,9 @@ using AzurLaneModManager.DesktopApp.ViewModels.ShipsAndCharacters;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
+using AzurLaneModManager.ModGroups;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods.Classification;
 using AzurLaneModManager.Mods.Validation;
 using AzurLaneModManager.Mvvm;
@@ -94,6 +96,8 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private readonly DesktopApiDiscovery _discovery;
     private readonly ModMetadataValidator _metadataValidator;
     private readonly ModEditService _modEditService;
+    private readonly ModGroupClient _modGroupClient;
+    private readonly ModGroupService _modGroupService;
     private readonly EditedModFileAdder _fileAdder;
     private readonly PathPicker _pathPicker;
     private readonly SkinAnimationClassifier _skinAnimationClassifier;
@@ -123,6 +127,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private bool _isSaving;
     private bool _isDeleting;
     private string? _saveFailure;
+    // The last save stopped because other mods of a group change the same game files: those mods, which the next save removes, and the text that asks for it.
+    // Any change to the details asks again.
+    private IReadOnlyList<ModGroupOverlap>? _groupOverlaps;
+    private string? _groupOverlapText;
     private string _gameFilesTitle = string.Empty;
     private IReadOnlyList<GameFileRow> _gameFiles = [];
     private string _unusedFilesTitle = string.Empty;
@@ -247,7 +255,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// <summary>
     /// "Unsaved changes: description, authors", or why the last save did not get through.
     /// </summary>
-    public string ChangesText => _saveFailure ?? DisplayableText.ModEditing.Changes(DescribeChanges());
+    public string ChangesText => _saveFailure ?? _groupOverlapText ?? DisplayableText.ModEditing.Changes(DescribeChanges());
 
     /// <summary>
     /// Whether the last save did not get through; the card then says why.
@@ -273,7 +281,12 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public bool IsEditable => !_isSaving && !_isDeleting;
 
-    public string SaveText => _isSaving ? DisplayableText.ModEditing.Saving : DisplayableText.ModEditing.Save;
+    public string SaveText => _isSaving ? DisplayableText.ModEditing.Saving : _groupOverlaps is null ? DisplayableText.ModEditing.Save : DisplayableText.ModGroups.Replace;
+
+    /// <summary>
+    /// The heart next to the name, and what a change of the favourites has to say.
+    /// </summary>
+    public FavouritesViewModel Favourites { get; }
 
     /// <summary>
     /// Whether Save would save now: there are changes, they are valid, and no save runs.
@@ -404,6 +417,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
         DesktopApiDiscovery discovery,
         ModMetadataValidator metadataValidator,
         ModEditService modEditService,
+        ModGroupClient modGroupClient,
+        ModGroupService modGroupService,
+        FavouritesViewModel favourites,
         EditedModFileAdder fileAdder,
         PathPicker pathPicker,
         SkinAnimationClassifier skinAnimationClassifier,
@@ -426,6 +442,9 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _discovery = discovery;
         _metadataValidator = metadataValidator;
         _modEditService = modEditService;
+        _modGroupClient = modGroupClient;
+        _modGroupService = modGroupService;
+        Favourites = favourites;
         _fileAdder = fileAdder;
         _pathPicker = pathPicker;
         _skinAnimationClassifier = skinAnimationClassifier;
@@ -454,6 +473,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         // The view model lives as long as the app, so the subscriptions are never removed.
         eventBus.Subscribe<ModEdited>(OnModEdited, EventDelivery.OnMainThread);
+        eventBus.Subscribe<ModGroupsChanged>(OnModGroupsChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ShipsAndCharactersChanged>(OnShipsAndCharactersChanged, EventDelivery.OnMainThread);
     }
 
@@ -526,7 +546,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         ShowKind();
         ShowFiles();
-        CheckDetails();
+        CheckChangedDetails();
     }
 
     /// <summary>
@@ -546,7 +566,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         _fileAdder.AddUnusedFiles(details, files);
         ShowUnusedFiles();
-        CheckDetails();
+        CheckChangedDetails();
     }
 
     // The catalog's details of the mod, without changes.
@@ -555,6 +575,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _details = new EditedModDetails(mod);
         Preview.Show(_details);
         _saveFailure = null;
+        ForgetGroupOverlaps();
         ShowSummary(mod);
         ShowDetails();
     }
@@ -610,7 +631,20 @@ public sealed class ModDetailsViewModel : ViewModelBase
             return;
 
         edit(_details);
+        CheckChangedDetails();
+    }
+
+    // After any change to the details: what the user was asked about an overlap may no longer hold, so the next save asks again.
+    private void CheckChangedDetails()
+    {
+        ForgetGroupOverlaps();
         CheckDetails();
+    }
+
+    private void ForgetGroupOverlaps()
+    {
+        _groupOverlaps = null;
+        _groupOverlapText = null;
     }
 
     // The problems, the changes, and whether they can be saved.
@@ -621,6 +655,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasChanges));
         OnPropertyChanged(nameof(ChangesText));
         OnPropertyChanged(nameof(HasSaveFailure));
+        OnPropertyChanged(nameof(SaveText));
         OnPropertyChanged(nameof(CanSaveChanges));
         OnPropertyChanged(nameof(CanSaveAsNewMod));
         OnPropertyChanged(nameof(NeedsNameForNewMod));
@@ -656,7 +691,18 @@ public sealed class ModDetailsViewModel : ViewModelBase
         EditDetails(details => details.ShipOrCharacterIds = ShipsAndCharacters.ShipOrCharacterIds.ToList());
 
     private void OnPreviewChanged(object? sender, EventArgs eventArgs) =>
-        CheckDetails();
+        CheckChangedDetails();
+
+    // The library updates the hearts of its own cards, but not that of a copy saved from this page.
+    private void OnModGroupsChanged(ModGroupsChanged change)
+    {
+        if (Card is not null)
+            Card.IsFavourite = _modGroupService.IsFavourite(Card.Id);
+
+        // The mods a save would take out of the favourites may be others now.
+        if (_groupOverlaps is not null)
+            CheckChangedDetails();
+    }
 
     // What follows from whether a save or a delete runs.
     private void OnEditableChanged()
@@ -706,8 +752,16 @@ public sealed class ModDetailsViewModel : ViewModelBase
     private bool HasNewName() =>
         _details is not null && !_metadataValidator.NameComparer.Equals(_metadataValidator.NormalizeName(_details.Name), _metadataValidator.NormalizeName(_details.Mod.Name));
 
-    private Task SaveAsync() =>
-        SaveWithAsync(_modEditService.SaveAsync, CanSave, SaveFailureTexts);
+    // With the overlaps the user was asked about, if the last save stopped for them: saving again agrees to them.
+    private Task SaveAsync()
+    {
+        IReadOnlyList<ModGroupOverlap>? agreedGroupOverlaps = _groupOverlaps;
+
+        return SaveWithAsync(SaveModAsync, CanSave, SaveFailureTexts);
+
+        Task<ModEditResult> SaveModAsync(DiscoveredApi api, EditedModDetails details) =>
+            _modEditService.SaveAsync(api, details, agreedGroupOverlaps);
+    }
 
     private Task SaveAsNewAsync() =>
         SaveWithAsync(_modEditService.SaveAsNewAsync, CanSaveAsNew, SaveAsNewFailureTexts);
@@ -733,11 +787,15 @@ public sealed class ModDetailsViewModel : ViewModelBase
         CancellationToken showCancellationToken = _showCancellation.Token;
         IsSaving = true;
         _saveFailure = null;
+        ForgetGroupOverlaps();
         CheckDetails();
         ModEditResult result;
+        string? groupOverlapText = null;
         try
         {
             result = await saveAsync(api, details);
+            if (result.Outcome == ModEditOutcome.OverlapsInGroup)
+                groupOverlapText = await DescribeGroupOverlapsAsync(api, result.GroupOverlaps);
         }
         finally
         {
@@ -747,13 +805,22 @@ public sealed class ModDetailsViewModel : ViewModelBase
         if (showCancellationToken.IsCancellationRequested)
             return;
 
+        if (groupOverlapText is not null)
+        {
+            _groupOverlaps = result.GroupOverlaps;
+            _groupOverlapText = groupOverlapText;
+            CheckDetails();
+            return;
+        }
+
         if (result.EditedMod is null)
         {
             // The copy left on the mod server has the new name, so it is taken now.
             if (result.Outcome == ModEditOutcome.CopyLeft)
                 _takenNames.Add(_metadataValidator.NormalizeName(details.Name));
 
-            ShowSaveFailure(failureTexts[result.Outcome]);
+            // An overlap whose mods could not be read is not here: the mod server failed in between.
+            ShowSaveFailure(failureTexts.GetValueOrDefault(result.Outcome, DisplayableText.ModEditing.SaveFailed));
             return;
         }
 
@@ -767,6 +834,27 @@ public sealed class ModDetailsViewModel : ViewModelBase
         // The library updates its card when it reads the catalog again, but not the card of a copy saved from this page.
         Card?.Update(result.EditedMod);
         ShowMod(result.EditedMod);
+    }
+
+    // What saving would take out of which group, or null when the mod server could not say which mods those are.
+    private async Task<string?> DescribeGroupOverlapsAsync(DiscoveredApi api, IReadOnlyList<ModGroupOverlap> groupOverlaps)
+    {
+        try
+        {
+            List<string> parts = [DisplayableText.ModGroups.NotSavedYet];
+            foreach (ModGroupOverlap groupOverlap in groupOverlaps)
+            {
+                IReadOnlyList<Mod> mods = await _modGroupClient.FindModsAsync(api, groupOverlap.ModIds, CancellationToken.None);
+                string groupName = _modGroupService.Groups.FirstOrDefault(group => group.Id == groupOverlap.GroupId)?.Name ?? string.Empty;
+                parts.Add(DisplayableText.ModGroups.SavingRemoves(groupName, mods.Select(mod => mod.Name).ToList()));
+            }
+
+            return string.Join(" · ", parts);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return null;
+        }
     }
 
     // A new mod saved from the page: the page shows it with a card of its own (the library creates its own once it reads the catalog again), and the original's name
@@ -871,7 +959,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
         _details.RemoveFile(row.File);
         ClassifyAnimation();
         ShowFiles();
-        CheckDetails();
+        CheckChangedDetails();
     }
 
     private async Task ChooseUnusedFilesAsync()
@@ -888,7 +976,7 @@ public sealed class ModDetailsViewModel : ViewModelBase
 
         _details.RemoveUnusedFile(row.File);
         ShowUnusedFiles();
-        CheckDetails();
+        CheckChangedDetails();
     }
 
     // How a skin is animated follows from the files it will have, as the importer works it out.

@@ -53,6 +53,11 @@ public sealed class ModDetailsViewModel : ViewModelBase
     }
 
     /// <summary>
+    /// The heart next to the install button, and what a change of the favourites has to say.
+    /// </summary>
+    public FavouritesViewModel Favourites { get; }
+
+    /// <summary>
     /// What stopped the mod from being installed or uninstalled, or null when there is no problem.
     /// </summary>
     public string? Problem
@@ -183,9 +188,10 @@ public sealed class ModDetailsViewModel : ViewModelBase
     /// </summary>
     public ICommand BackCommand { get; }
 
-    public ModDetailsViewModel(ModInstallActions modInstallActions, INavigationService navigationService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
+    public ModDetailsViewModel(ModInstallActions modInstallActions, FavouritesViewModel favourites, INavigationService navigationService, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer, IEventBus eventBus, IErrorReporter errorReporter, ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
     {
         _modInstallActions = modInstallActions;
+        Favourites = favourites;
         _navigationService = navigationService;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;

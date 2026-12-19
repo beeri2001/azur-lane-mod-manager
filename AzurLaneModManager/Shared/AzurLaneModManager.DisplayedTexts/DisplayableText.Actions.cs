@@ -62,6 +62,19 @@ public static partial class DisplayableText
             public const string ReplaceInstalled = "Replace installed mods";
         }
 
+        /// <summary>
+        /// Putting mods in a group and taking them out, and installing a whole group.
+        /// </summary>
+        public static class ModGroups
+        {
+            public const string Toggle = "Change favourite";
+            public const string ChangeSelected = "Change selected favourites";
+            public const string Replace = "Replace favourite";
+            public const string CloseNotice = "Close favourites notice";
+            public const string Install = "Install favourites";
+            public const string Uninstall = "Uninstall favourites";
+        }
+
         public static class ModDetails
         {
             public const string Leave = "Leave mod details";
@@ -196,6 +209,7 @@ public static partial class DisplayableText
         {
             public const string Open = "Open filter";
             public const string ChooseOption = "Choose filter option";
+            public const string ToggleFavourites = "Filter by favourites";
             public const string ClosePopup = "Close filter";
         }
 

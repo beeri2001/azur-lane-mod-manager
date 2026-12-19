@@ -7,8 +7,9 @@ namespace AzurLaneModManager.Mods.Data;
 /// <summary>
 /// Reads and changes the mod groups (<see cref="ModGroup"/>) in the catalog.
 /// Removing a mod from the catalog takes it out of its groups by itself.
+/// On the phone it is the copy of the Api's groups (<see cref="IModGroupCache"/>).
 /// </summary>
-public sealed class ModGroupStore
+public sealed class ModGroupStore : IModGroupCache
 {
     private readonly ModCatalogDatabase _database;
 
@@ -114,6 +115,41 @@ public sealed class ModGroupStore
     }
 
     /// <summary>
+    /// Make the catalog's groups the same as <paramref name="groups"/>, all in one step.
+    /// Members whose mod is not in the catalog are left out; whether mods overlap is not checked, as the Api decided that.
+    /// </summary>
+    public async Task ReplaceGroupsAsync(IReadOnlyList<ModGroup> groups, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        // From the reads on: a mod removed between them and the save would leave a member without its mod.
+        await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+
+        List<ModGroup> storedGroups = await database.ModGroups.Include(entity => entity.Members).ToListAsync(cancellationToken);
+        IQueryable<Guid> storedModIdQuery =
+            from mod in database.Mods
+            select mod.Id;
+
+        HashSet<Guid> storedModIds = await storedModIdQuery.ToHashSetAsync(cancellationToken);
+        HashSet<Guid> groupIds = groups.Select(modGroup => modGroup.Id).ToHashSet();
+
+        database.ModGroups.RemoveRange(storedGroups.Where(storedGroup => !groupIds.Contains(storedGroup.Id)));
+        foreach (ModGroup modGroup in groups)
+        {
+            ModGroup? storedGroup = storedGroups.FirstOrDefault(stored => stored.Id == modGroup.Id);
+            if (storedGroup is null)
+            {
+                storedGroup = new ModGroup { Id = modGroup.Id };
+                database.ModGroups.Add(storedGroup);
+            }
+
+            UpdateGroup(database, storedGroup, modGroup, storedModIds);
+        }
+
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// The memberships behind <see cref="FindEditOverlapsAsync"/>.
     /// Also used by <see cref="ModCatalogStore"/>, which removes them in the same step as it saves the edited mod.
     /// </summary>
@@ -145,6 +181,29 @@ public sealed class ModGroupStore
             select new ModGroupOverlap { GroupId = modIds.Key, ModIds = modIds.ToList() };
 
         return query.ToList();
+    }
+
+    private static void UpdateGroup(ModCatalogDbContext database, ModGroup storedGroup, ModGroup modGroup, HashSet<Guid> storedModIds)
+    {
+        storedGroup.Name = modGroup.Name;
+        storedGroup.Kind = modGroup.Kind;
+        storedGroup.AllowsOverlappingMods = modGroup.AllowsOverlappingMods;
+
+        IEnumerable<ModGroupMember> memberQuery =
+            from member in modGroup.Members
+            where storedModIds.Contains(member.ModId)
+            select member;
+
+        List<ModGroupMember> members = memberQuery.ToList();
+        storedGroup.Members.RemoveAll(storedMember => !members.Any(member => member.ModId == storedMember.ModId));
+        foreach (ModGroupMember member in members)
+        {
+            ModGroupMember? storedMember = storedGroup.Members.FirstOrDefault(stored => stored.ModId == member.ModId);
+            if (storedMember is null)
+                database.ModGroupMembers.Add(new ModGroupMember { GroupId = storedGroup.Id, ModId = member.ModId, AddedAt = member.AddedAt });
+            else
+                storedMember.AddedAt = member.AddedAt;
+        }
     }
 
     private static async Task<ModGroup?> FindGroupWithMembersAsync(ModCatalogDbContext database, Guid groupId, CancellationToken cancellationToken)

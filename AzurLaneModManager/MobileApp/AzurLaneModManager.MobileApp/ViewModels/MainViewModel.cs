@@ -98,6 +98,11 @@ public sealed class MainViewModel : ViewModelBase
     public GameFileImportViewModel GameFileImport { get; }
 
     /// <summary>
+    /// The card of the favourites, which installs or uninstalls them all.
+    /// </summary>
+    public FavouritesInstallViewModel FavouritesInstall { get; }
+
+    /// <summary>
     /// The line on the library tile: how many mods the library has and how many are installed.
     /// Empty until it was counted.
     /// </summary>
@@ -159,6 +164,7 @@ public sealed class MainViewModel : ViewModelBase
         UpdateCardViewModel updateCard,
         MobileUpdateViewModel mobileUpdate,
         GameFileImportViewModel gameFileImport,
+        FavouritesInstallViewModel favouritesInstall,
         IEventBus eventBus,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler) : base(errorReporter, commandFailureHandler)
@@ -173,6 +179,7 @@ public sealed class MainViewModel : ViewModelBase
         _gameLauncher = gameLauncher;
         _updateCard = updateCard;
         GameFileImport = gameFileImport;
+        FavouritesInstall = favouritesInstall;
 
         _isGameInstalled = _gameLauncher.IsInstalled;
         AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Home.Start, AppearAsync);
@@ -219,6 +226,7 @@ public sealed class MainViewModel : ViewModelBase
             GameFileImport.ScanIfNeverScanned();
 
         await RefreshLibraryCountsAsync();
+        await FavouritesInstall.RefreshAsync();
     }
 
     // With a notice of the update check, or a mod server of another version, the settings show the update row; otherwise the mod server is searched for again.

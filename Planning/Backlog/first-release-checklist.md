@@ -36,7 +36,7 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 ## Features
 
-- [ ] **Install or uninstall a group of mods at once** ([mod-groups.md](mod-groups.md)), for example the favourites
+- [x] **Install or uninstall a group of mods at once** ([mod-groups.md](mod-groups.md)), for example the favourites
   (2026-12-09).
 
 ## The release itself

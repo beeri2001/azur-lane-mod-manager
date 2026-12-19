@@ -6,7 +6,7 @@ namespace AzurLaneModManager.MobileApp.Pages;
 /// <summary>
 /// The mod library: lists the mods in the local catalog and narrows them down with the search box and the filters.
 /// The number of columns follows the card size the user chose (<see cref="ModCardSizeService"/>) and the page's width.
-/// The filters lie under the search box in portrait and next to it in landscape.
+/// The favourites filter lies next to the search box, the other filters under it in portrait and next to it in landscape.
 /// </summary>
 public partial class ModListPage : ContentPage
 {
@@ -83,10 +83,12 @@ public partial class ModListPage : ContentPage
             PlaceFiltersUnderSearchBox();
     }
 
-    // Portrait: the search box over the whole width, the three filters under it.
+    // Portrait: the search box with the favourites filter, the three other filters under them.
     private void PlaceFiltersUnderSearchBox()
     {
-        HeaderGrid.ColumnDefinitions = new ColumnDefinitionCollection(new ColumnDefinition(GridLength.Star));
+        HeaderGrid.ColumnDefinitions = new ColumnDefinitionCollection(
+            new ColumnDefinition(GridLength.Star),
+            new ColumnDefinition(GridLength.Auto));
         HeaderGrid.RowDefinitions = new RowDefinitionCollection(
             new RowDefinition(GridLength.Auto),
             new RowDefinition(GridLength.Auto));
@@ -95,6 +97,7 @@ public partial class ModListPage : ContentPage
         Grid.SetColumn(SearchBox, 0);
         Grid.SetRow(FilterBar, 1);
         Grid.SetColumn(FilterBar, 0);
+        Grid.SetColumnSpan(FilterBar, 2);
     }
 
     // Landscape: one row, so the height is for the cards.
@@ -103,13 +106,15 @@ public partial class ModListPage : ContentPage
     {
         HeaderGrid.ColumnDefinitions = new ColumnDefinitionCollection(
             new ColumnDefinition(GridLength.Star),
+            new ColumnDefinition(GridLength.Auto),
             new ColumnDefinition(new GridLength(LandscapeFilterBarShare, GridUnitType.Star)));
         HeaderGrid.RowDefinitions = new RowDefinitionCollection(new RowDefinition(GridLength.Auto));
 
         Grid.SetRow(SearchBox, 0);
         Grid.SetColumn(SearchBox, 0);
         Grid.SetRow(FilterBar, 0);
-        Grid.SetColumn(FilterBar, 1);
+        Grid.SetColumn(FilterBar, 2);
+        Grid.SetColumnSpan(FilterBar, 1);
     }
 
     // As many columns as the chosen card size gives at this width.
