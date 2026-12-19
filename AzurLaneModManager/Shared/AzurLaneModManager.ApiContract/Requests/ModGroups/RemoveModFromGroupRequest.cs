@@ -6,7 +6,7 @@ namespace AzurLaneModManager.ApiContract.Requests.ModGroups;
 /// </summary>
 public sealed class RemoveModFromGroupRequest : ApiRequest
 {
-    public const string Route = AddModToGroupRequest.Route;
+    public const string Route = "/mod-groups/{groupId:guid}/mods/{modId:guid}";
 
     public Guid GroupId { get; }
 

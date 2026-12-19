@@ -110,7 +110,12 @@ public enum ModEditRefusal
     /// <summary>
     /// The library has a directory for the new name already (a leftover, to be deleted first).
     /// </summary>
-    DirectoryTaken = 41
+    DirectoryTaken = 41,
+
+    /// <summary>
+    /// The mod would change the same game files as other mods in a group that does not allow that, and the user has not agreed that they leave it.
+    /// </summary>
+    OverlapsInGroup = 42
 
     #endregion
 }

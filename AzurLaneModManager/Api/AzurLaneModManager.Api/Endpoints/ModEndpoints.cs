@@ -45,7 +45,7 @@ public static class ModEndpoints
             new DuplicateModEndpoint(),
             new DeleteModEndpoint(),
             new GetModGroupsEndpoint(),
-            new AddModToGroupEndpoint(),
+            new AddModsToGroupEndpoint(),
             new RemoveModFromGroupEndpoint(),
             new GetStaleDirectoriesEndpoint(),
             new DeleteStaleDirectoriesEndpoint(),

@@ -119,11 +119,12 @@ public sealed class ModEditClient
     /// Finish an edit whose files and preview have all arrived: the mod server changes the mod's files and its catalog entry, with a new revision.
     /// Returns the changed mod.
     /// When the commit is refused as a conflict the edit stays open, and it can be sent again.
+    /// It does not send that the user agreed to mods leaving a group, so an edit refused for that stays refused.
     /// </summary>
     /// <exception cref="ModServerRefusedException">
     /// <see cref="ModServerRefusal.Conflict"/>: something announced has not arrived, the name was taken in the meantime, the directory for the new name is in use, a
-    ///  file could not be changed (in use), or the edit is busy; <see cref="ModServerRefusal.NotFound"/>: the mod is not being edited, or it was deleted meanwhile,
-    ///  which ends the edit.
+    ///  file could not be changed (in use), other mods would have to leave a group, or the edit is busy; <see cref="ModServerRefusal.NotFound"/>: the mod is not being
+    ///  edited, or it was deleted meanwhile, which ends the edit.
     /// </exception>
     /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
     /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the step was cancelled.</exception>

@@ -16,7 +16,7 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261218145739_AddModGroups";
+    public override string LastMigrationId => "20261219190403_AddModGroupAllowsOverlappingMods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -135,6 +135,9 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("TEXT");
 
+                b.Property<bool>("AllowsOverlappingMods")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("Kind")
                     .HasColumnType("INTEGER");
 
@@ -150,6 +153,7 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                     new
                     {
                         Id = new Guid("6f0c2a51-3d84-4b7e-9a1c-f5e2b8d40c17"),
+                        AllowsOverlappingMods = false,
                         Kind = 10,
                         Name = "Favourites"
                     });

@@ -13,9 +13,9 @@ public enum ModGroupKind
 
     #endregion
 
-    #region Made by the user
+    #region Created by the user
 
-    /// <summary>A group the user made and named; none can be made yet.</summary>
+    /// <summary>A group the user created and named; none can be created yet.</summary>
     Custom = 20,
 
     #endregion

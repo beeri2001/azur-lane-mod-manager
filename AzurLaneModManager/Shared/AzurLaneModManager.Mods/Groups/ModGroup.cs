@@ -19,6 +19,12 @@ public class ModGroup
     public ModGroupKind Kind { get; set; }
 
     /// <summary>
+    /// Whether mods in the group may change the same game files.
+    /// When they may not, as in the favourites, all of them can be installed together.
+    /// </summary>
+    public bool AllowsOverlappingMods { get; set; }
+
+    /// <summary>
     /// The mods in the group.
     /// </summary>
     public List<ModGroupMember> Members { get; set; } = [];

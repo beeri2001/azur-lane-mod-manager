@@ -19,6 +19,8 @@ internal sealed class ModGroupConfiguration : IEntityTypeConfiguration<ModGroup>
             .HasForeignKey(member => member.GroupId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Never change these values: the migration generated for that would write them over whatever the catalog has by then.
+        // A change to them needs a hand-written migration.
         group.HasData(new ModGroup { Id = FavouritesId, Name = "Favourites", Kind = ModGroupKind.Favourites });
     }
 }

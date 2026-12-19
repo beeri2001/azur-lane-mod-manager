@@ -237,6 +237,11 @@ write through it rather than holding their own independent copies of the truth. 
      draft), when the name was taken in the
      meantime, or when a file could not be changed (in use), after which the commit can simply be sent again. A draft's
      change of details applies its removals the same way (`ModLibraryStorage.ChangeDraft`).
+     Also `409`,
+     with a `groupOverlaps` list (a `ModGroupOverlap` per group: its id and the mods), when an added file is one that
+     other mods in a group with this mod change too, and the group does not allow that (since 2026-12-19). The edit stays
+     open; the commit sent again with those overlaps (`ModEditCommit.AgreedGroupOverlaps`) takes the other mods out of the
+     group in the same transaction as it saves the mod. An edit that adds no files is never refused for this.
   `DELETE /mods/{modId}/edit` cancels the edit and deletes what it received. Unlike a draft, an edit is **kept in memory
   only** (decided 2026-10-16): it takes minutes from one desktop session, and new tables would not reach existing
   databases (then `EnsureCreated`, no migrations; the catalog has them since 2026-11-06). An edit lost to a restart leaves the mod as it was; its `.edit` directory is
@@ -273,19 +278,27 @@ write through it rather than holding their own independent copies of the truth. 
 ### Mod groups (built 2026-12-18)
 
 Sets of mods the user keeps together, shared by the apps ([Backlog/mod-groups.md](Backlog/mod-groups.md)): a
-`ModGroup` (id, name and `ModGroupKind`) with its `ModGroupMember`s (group, mod, `AddedAt`), in the catalog, read and changed
+`ModGroup` (id, name, `ModGroupKind` and `AllowsOverlappingMods`) with its `ModGroupMember`s (group, mod, `AddedAt`), in the catalog, read and changed
 through `ModGroupStore`. The favourites group comes with the catalog (the `AddModGroups` migration adds it, named "Favourites",
 under a fixed id), so there is always exactly one; the name is a column, so groups the user makes later (`Custom`)
 need no other change to the table; no route creates or deletes groups yet. Removing a mod from the catalog
 removes its memberships (a cascading foreign key). Requests in `ApiContract/Requests/ModGroups`:
 
 - `GET /mod-groups` lists every group with its members.
-- `PUT /mod-groups/{groupId}/mods/{modId}` adds a mod; a mod already in the group keeps its `AddedAt`. `404` when there
-  is no such group or mod.
+- `POST /mod-groups/{groupId}/mods` with a `ModGroupAddition` adds one or more mods (`ModIds`), all of them or none; a mod
+  already in the group keeps its `AddedAt`. `404` when there is no such group or one of the mods does not exist.
+  In a group that does not allow overlapping mods (`ModGroup.AllowsOverlappingMods`, a column; the favourites do not), no
+  two mods change the same game file, so all of them can be installed together. When the new mods would break that, the
+  answer is `409` with a `ModGroupAddConflict` and nothing changes: `OverlappingMemberIds` are the members that would have
+  to leave, `ClashingModIds` the mods to add that clash with each other. The app warns, and sends the request again with
+  the members the user agreed to lose as `ReplacedModIds`; they leave in the same transaction as the new mods join. When
+  another member got in the way meanwhile, the answer is `409` again. Clashing mods cannot be agreed to.
 - `DELETE /mod-groups/{groupId}/mods/{modId}` takes a mod out; `404` only when there is no such group.
 - Both answer `204` also when nothing changed, so an app can send them again after a lost answer.
 
-Tested in `ModGroups/ModGroupTests`.
+An edit that gives a mod a file of another mod in the same group is checked too, see "Editing a mod".
+
+Tested in `ModGroups/ModGroupTests`, `Edits/EditGroupOverlapTests` and the store's `ModGroupStoreTests`.
 
 ### Pending import of game files (built 2026-11-30)
 
