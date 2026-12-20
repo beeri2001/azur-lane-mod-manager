@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-29T23:44:40",
+  "version": "2026-12-20T11:32:39",
   "ships": [
     {
       "id": 10000,
@@ -2239,6 +2239,15 @@
             "Live2D",
             "Background"
           ],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 102139,
+          "paintingKey": "shengluyisi_g",
+          "kind": "Retrofit",
+          "englishName": "St. Louis (Retrofit)",
+          "japaneseName": "セントルイス改",
+          "features": [],
           "hasSpineOffset": false
         }
       ]
@@ -4990,6 +4999,18 @@
             "DualForm"
           ],
           "hasSpineOffset": true
+        },
+        {
+          "id": 107104,
+          "paintingKey": "yuekechengII_5",
+          "kind": "Skin",
+          "englishName": "Peaceful Sleep, Tranquil Dreams",
+          "japaneseName": "眠りは穏やか、夢は安らか",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -7370,6 +7391,18 @@
             "DynamicBackground"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 202042,
+          "paintingKey": "daiduo_3",
+          "kind": "Skin",
+          "englishName": "White-Winged Prayer",
+          "japaneseName": "シロハネの祈り",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -10149,6 +10182,18 @@
             "Dynamic"
           ],
           "hasSpineOffset": true
+        },
+        {
+          "id": 206074,
+          "paintingKey": "aerbien_5",
+          "kind": "Skin",
+          "englishName": "Awkward Fairy of the Arcade",
+          "japaneseName": "ネオンまとう妖精遊戯",
+          "features": [
+            "Background",
+            "Live2DPlus"
+          ],
+          "hasSpineOffset": false
         }
       ]
     },
@@ -12325,6 +12370,18 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 301296,
+          "paintingKey": "daofeng_8",
+          "kind": "Skin",
+          "englishName": "Summoned by Angel of Love",
+          "japaneseName": "ラブエンジェルコール",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -25982,6 +26039,48 @@
       ]
     },
     {
+      "id": 80110,
+      "englishName": "Le Fantasque",
+      "japaneseName": "ル・ファンタスク",
+      "skins": [
+        {
+          "id": 801100,
+          "paintingKey": "kongxiang",
+          "kind": "Default",
+          "englishName": "Le Fantasque",
+          "japaneseName": "ル・ファンタスク",
+          "features": [],
+          "hasSpineOffset": true
+        },
+        {
+          "id": 801101,
+          "paintingKey": "kongxiang_2",
+          "kind": "Skin",
+          "englishName": "Fantastic Cinderella",
+          "japaneseName": "空想のシンデレラ",
+          "features": [
+            "Live2D",
+            "DualForm"
+          ],
+          "hasSpineOffset": false,
+          "mainPaintingKey": "kongxiang_3"
+        },
+        {
+          "id": 801102,
+          "paintingKey": "kongxiang_3",
+          "kind": "Skin",
+          "englishName": "Fantastic Cinderella",
+          "japaneseName": "空想のシンデレラ",
+          "features": [
+            "Background",
+            "Dynamic",
+            "DualForm"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
       "id": 80201,
       "englishName": "Émile Bertin",
       "japaneseName": "エミール・ベルタン",
@@ -26087,6 +26186,18 @@
             "DynamicBackground"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 802023,
+          "paintingKey": "shengnvzhende_4",
+          "kind": "Skin",
+          "englishName": "Sacramental Magic \"Performance\"",
+          "japaneseName": "秘蹟マホウ「ぱふぉーまんす」",
+          "features": [
+            "Background",
+            "DynamicPlus"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -26164,6 +26275,34 @@
           "kind": "Skin",
           "englishName": "Covetous Bathgoer",
           "japaneseName": "ほとりのグリーディー",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
+        }
+      ]
+    },
+    {
+      "id": 80205,
+      "englishName": "Georges Leygues",
+      "japaneseName": "ジョルジュ・レイグ",
+      "skins": [
+        {
+          "id": 802050,
+          "paintingKey": "qiaozhilaige",
+          "kind": "Default",
+          "englishName": "Georges Leygues",
+          "japaneseName": "ジョルジュ・レイグ",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 802051,
+          "paintingKey": "qiaozhilaige_2",
+          "kind": "Skin",
+          "englishName": "Hopping to the Brink",
+          "japaneseName": "ギリギリ庭師バニー",
           "features": [
             "Background",
             "Dynamic"
@@ -26405,6 +26544,34 @@
           "features": [
             "Live2D",
             "Background"
+          ],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
+      "id": 80504,
+      "englishName": "Normandie",
+      "japaneseName": "ノルマンディー",
+      "skins": [
+        {
+          "id": 805040,
+          "paintingKey": "nuomandi",
+          "kind": "Default",
+          "englishName": "Normandie",
+          "japaneseName": "ノルマンディー",
+          "features": [],
+          "hasSpineOffset": true
+        },
+        {
+          "id": 805041,
+          "paintingKey": "nuomandi_2",
+          "kind": "Skin",
+          "englishName": "Who Shall be Conquered Tonight?",
+          "japaneseName": "ノルマンディー・コンクエスト",
+          "features": [
+            "Background",
+            "Live2DPlus"
           ],
           "hasSpineOffset": false
         }
@@ -27211,6 +27378,60 @@
           "kind": "Skin",
           "englishName": "Protector Beneath the Parasol",
           "japaneseName": "日傘のシュヴァリエール",
+          "features": [
+            "Background"
+          ],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
+      "id": 90115,
+      "englishName": "Cassard",
+      "japaneseName": "カサール",
+      "skins": [
+        {
+          "id": 901150,
+          "paintingKey": "kasaer",
+          "kind": "Default",
+          "englishName": "Cassard",
+          "japaneseName": "カサール",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 901151,
+          "paintingKey": "kasaer_2",
+          "kind": "Skin",
+          "englishName": "Une Nuit de Réjouissance!",
+          "japaneseName": "今夜はレジュイサンス！",
+          "features": [
+            "Background"
+          ],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
+      "id": 90116,
+      "englishName": "Chevalier Paul",
+      "japaneseName": "シュヴァリエ・ポール",
+      "skins": [
+        {
+          "id": 901160,
+          "paintingKey": "qishibaoluo",
+          "kind": "Default",
+          "englishName": "Chevalier Paul",
+          "japaneseName": "シュヴァリエ・ポール",
+          "features": [],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 901161,
+          "paintingKey": "qishibaoluo_2",
+          "kind": "Skin",
+          "englishName": "Cowering Beneath the Bar Counter",
+          "japaneseName": "バーカウンターの下の現実逃避",
           "features": [
             "Background"
           ],
@@ -28690,6 +28911,22 @@
       ]
     },
     {
+      "id": 970115,
+      "englishName": "Le Terrible META",
+      "japaneseName": "ル・テリブル(META)",
+      "skins": [
+        {
+          "id": 9701150,
+          "paintingKey": "kebu_alter",
+          "kind": "Default",
+          "englishName": "Le Terrible META",
+          "japaneseName": "ル・テリブル(META)",
+          "features": [],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
       "id": 970201,
       "englishName": "Helena META",
       "japaneseName": "ヘレナ(META)",
@@ -29244,6 +29481,22 @@
           "kind": "Default",
           "englishName": "Gangut META",
           "japaneseName": "ガングート(META)",
+          "features": [],
+          "hasSpineOffset": false
+        }
+      ]
+    },
+    {
+      "id": 970511,
+      "englishName": "Clemenceau META",
+      "japaneseName": "クレマンソー(META)",
+      "skins": [
+        {
+          "id": 9705110,
+          "paintingKey": "kelaimengsuo_alter",
+          "kind": "Default",
+          "englishName": "Clemenceau META",
+          "japaneseName": "クレマンソー(META)",
           "features": [],
           "hasSpineOffset": false
         }
