@@ -57,7 +57,7 @@
                 </Border.GestureRecognizers>
                 <Grid ColumnDefinitions="Auto,*"
                       ColumnSpacing="12"
-                      VerticalOptions="Start">
+                      VerticalOptions="End">
                     <Label Grid.Column="0"
                            Text="{x:Static theme:AppIcons.LayoutGrid}"
                            FontFamily="{x:Static theme:AppIcons.FontFamily}"
