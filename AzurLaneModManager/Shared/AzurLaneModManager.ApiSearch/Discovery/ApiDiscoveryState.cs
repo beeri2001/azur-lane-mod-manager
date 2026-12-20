@@ -32,7 +32,12 @@ public enum ApiDiscoveryState
     /// <summary>
     /// The Api answered, but it was built from another commit than the app (<see cref="AppBuild.Commit"/>), so the app does not use it: the older of the two is to be updated.
     /// </summary>
-    OtherVersion = 32
+    OtherVersion = 32,
+
+    /// <summary>
+    /// The app may not reach the local network until the user gives it Android's permission for that (the mobile app only).
+    /// </summary>
+    PermissionRequired = 33
 
     #endregion
 }

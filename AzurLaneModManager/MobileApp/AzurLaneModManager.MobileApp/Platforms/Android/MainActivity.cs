@@ -1,5 +1,6 @@
 using Android.App;
 using Android.Content.PM;
+using AzurLaneModManager.MobileApp.ApiIntegration;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.Updates;
@@ -32,6 +33,9 @@ public class MainActivity : MauiAppCompatActivity
 
         RefreshShizukuState();
         IPlatformApplication.Current?.Services.GetService<AndroidApkInstaller>()?.OnActivityResumed();
+
+        // The user may have come back from Android's settings, where they allowed the local network.
+        IPlatformApplication.Current?.Services.GetService<MobileApiDiscovery>()?.StartIfPermitted();
 
         // Once when the app starts, and each time it comes back from another app: the game's files change only while the user is elsewhere.
         // A page of the app closing (a mod's details) resumes nothing.

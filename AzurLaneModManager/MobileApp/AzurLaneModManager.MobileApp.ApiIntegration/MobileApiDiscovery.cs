@@ -33,6 +33,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     private readonly ApiIdentityChecker _identityChecker;
     private readonly ApiBuildChecker _buildChecker;
     private readonly ApiConnectionCheck _connectionCheck;
+    private readonly LocalNetworkPermission _localNetworkPermission;
     private readonly NsdManager _nsdManager;
     // Guards Android's discovery and the queue of services to resolve; the search's own state is in the ApiSearchState.
     private readonly Lock _lock = new();
@@ -50,6 +51,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         ApiIdentityChecker identityChecker,
         ApiBuildChecker buildChecker,
         ApiConnectionCheck connectionCheck,
+        LocalNetworkPermission localNetworkPermission,
         IEventBus eventBus)
     {
         _searchState = searchState;
@@ -57,6 +59,7 @@ public sealed class MobileApiDiscovery : IApiDiscovery
         _identityChecker = identityChecker;
         _buildChecker = buildChecker;
         _connectionCheck = connectionCheck;
+        _localNetworkPermission = localNetworkPermission;
 
         _nsdManager = (NsdManager)(Android.App.Application.Context.GetSystemService(Context.NsdService)
             ?? throw new InvalidOperationException("Android has no network service discovery."));
@@ -78,10 +81,13 @@ public sealed class MobileApiDiscovery : IApiDiscovery
     /// Start (or restart) looking for the Api.
     /// Gives up with <see cref="ApiDiscoveryState.OtherVersion"/> once every address was asked and only Apis of another build answered, else after a while with
     ///  <see cref="ApiDiscoveryState.NotFound"/>.
+    /// Without the <see cref="LocalNetworkPermission"/> only the saved address is asked, and the search otherwise ends with
+    ///  <see cref="ApiDiscoveryState.PermissionRequired"/>.
     /// </summary>
     public void Start()
     {
         int searchId = _searchState.BeginSearch();
+        bool isPermitted = _localNetworkPermission.IsGranted;
 
         lock (_lock)
         {
@@ -97,12 +103,30 @@ public sealed class MobileApiDiscovery : IApiDiscovery
             _servicesToResolve.Clear();
             _isResolving = false;
 
-            _discoveryListener = new DiscoveryListener(this, searchId);
-            _nsdManager.DiscoverServices(ApiDiscovery.ServiceType, NsdProtocol.DnsSd, _discoveryListener);
+            if (isPermitted)
+            {
+                _discoveryListener = new DiscoveryListener(this, searchId);
+                _nsdManager.DiscoverServices(ApiDiscovery.ServiceType, NsdProtocol.DnsSd, _discoveryListener);
+            }
+        }
+
+        if (!isPermitted)
+        {
+            RunInBackground(() => AskSavedAddressOnlyAsync(searchId), "Asking the saved address");
+            return;
         }
 
         RunInBackground(() => AskEveryAddressAsync(searchId), "Asking the addresses");
         RunInBackground(() => GiveUpAfterTimeoutAsync(searchId), "Giving up the search");
+    }
+
+    /// <summary>
+    /// Search again when the last search ended with <see cref="ApiDiscoveryState.PermissionRequired"/> and the user has given the permission since; otherwise nothing happens.
+    /// </summary>
+    public void StartIfPermitted()
+    {
+        if (State == ApiDiscoveryState.PermissionRequired && _localNetworkPermission.IsGranted)
+            Start();
     }
 
     /// <summary>
@@ -181,6 +205,22 @@ public sealed class MobileApiDiscovery : IApiDiscovery
 
         if (FindOtherBuild(searchId) is not null)
             GiveUp(searchId);
+    }
+
+    // Without the permission for the local network: the saved address may be outside it (a VPN), so it can still answer.
+    private async Task AskSavedAddressOnlyAsync(int searchId)
+    {
+        await TrySavedAddressAsync(searchId);
+
+        if (FindOtherBuild(searchId) is not null)
+        {
+            GiveUp(searchId);
+            return;
+        }
+
+        // The user may have given the permission while the saved address was asked.
+        if (_searchState.TryReportPermissionRequired(searchId))
+            StartIfPermitted();
     }
 
     private async Task GiveUpAfterTimeoutAsync(int searchId)

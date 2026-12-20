@@ -52,8 +52,14 @@ To start the mod server each time you sign in to Windows, turn on **Start with W
 The Azur Lane Mod Manager Android app reads and changes game files through Shizuku, a separate free app.<br>
 You do not need to set up Shizuku first: the app guides you through it.
 
-Install the Azur Lane Mod Manager APK on your phone or Android emulator (see [Download the latest release](#download-the-latest-release)) and open it.<br>
-Its Shizuku setup shows where Shizuku stands and what to do next, one step at a time:
+Install the Azur Lane Mod Manager APK on your phone or Android emulator (see [Download the latest release](#download-the-latest-release)) and open it.
+
+On Android 17 (API 37) or newer, Android first asks whether the app may find, connect to and determine the relative position of nearby devices.<br>
+Allow this, so the app can reach the mod server.<br>
+The wording is Android's own.<br>
+Azur Lane Mod Manager only uses this to reach your local network, not for Bluetooth or your location.
+
+The app's Shizuku setup shows where Shizuku stands and what to do next, one step at a time:
 
 1. **Shizuku not installed**: needed to read and change game files.<br>
    Tap **Get Shizuku**: it opens Shizuku's page in the app store, or its [GitHub releases](https://github.com/RikkaApps/Shizuku/releases) when there is no app store.<br>
@@ -190,11 +196,13 @@ A desktop app running next to it then shows **Version mismatch** and offers its 
 
 Try these in order:
 
-1. Connect the phone or emulator and the PC to the same local network.
-2. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on private networks.
-3. In Windows, check that the home network is set to private.<br>
+1. If the **Mod server** card says **Permission needed**, tap it and allow the app to connect to nearby devices.<br>
+   If Android's settings open instead, allow **Nearby devices** in the app's permissions there, then come back.
+2. Connect the phone or emulator and the PC to the same local network.
+3. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on private networks.
+4. In Windows, check that the home network is set to private.<br>
    On a public network, Windows Firewall blocks the mod server.
-4. Still no connection? Type the address yourself.<br>
+5. Still no connection? Type the address yourself.<br>
    In the Android app, go to **Settings > Mod server address** and enter your PC's address, for example `192.168.1.20`.<br>
    If the mod server uses another port, add it: `192.168.1.20:6000`.
 

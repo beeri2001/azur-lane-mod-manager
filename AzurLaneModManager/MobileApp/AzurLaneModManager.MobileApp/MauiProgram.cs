@@ -105,6 +105,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<UpdateCardViewModel>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();
+        builder.Services.AddSingleton<LocalNetworkPermission>();
+        builder.Services.AddSingleton<LocalNetworkPermissionRequester>();
         builder.Services.AddSingleton<MobileApiDiscovery>();
         builder.Services.AddSingleton<IApiDiscovery>(services => services.GetRequiredService<MobileApiDiscovery>());
         builder.Services.AddSingleton<ModDirectoryLayout>();
