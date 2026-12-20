@@ -31,14 +31,22 @@ public partial class MainPage : ContentPage
 
         _viewModel.AppearingCommand.Execute(null);
         _viewModel.ReportFinishedUpdateCommand.Execute(null);
+
+        // Coming back from another app does not make the page appear again.
+        Window.Resumed += OnWindowResumed;
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
 
+        // A page that disappears because the app closes may have no window any more.
+        Window?.Resumed -= OnWindowResumed;
         _viewModel.FavouritesInstall.ClearResult();
     }
+
+    private void OnWindowResumed(object? sender, EventArgs eventArgs) =>
+        _viewModel.RefreshSyncCard();
 
     // The scroll area's own size, not the page's: on a phone the page also holds the space kept free for the camera cutout and the system buttons.
     private void OnPageScrollViewSizeChanged(object? sender, EventArgs eventArgs)

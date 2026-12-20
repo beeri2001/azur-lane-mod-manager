@@ -69,8 +69,9 @@ Opened from a mod's card; mocked up in phone portrait, with an install problem, 
 
 - The status cards are one `StatusCard` view model each (title, state, hint, colour, attention tint, tap command); the
   page's two panels are placed by its code-behind per orientation, at most 520 wide in portrait and 960 in landscape.
-- The sync card's hint says what the last sync did ("36 mods · 5 files downloaded", "36 mods · no changes"). The mockup's
-  "last synced today 09:41" needs the time of the last sync to be stored, which it is not yet.
+- The sync card's hint says what the last sync did ("36 mods · 5 files downloaded", "36 mods · no changes"). Until
+  the app has synced since it started, the card says when the last sync was ("Last synced", "Today 09:41" or
+  "18 Dec 09:41"; `Setting.LastSyncTime`, since 2026-12-20).
 - "Server address" moved to the settings page (under "Connections", see below); "Shizuku settings" is gone from the home page, since the Shizuku card opens the form.
 - The Shizuku form no longer opens at startup (2026-10-13): it opens from the Shizuku card, from the settings, and when
   an install or uninstall cannot reach the game's files, see
