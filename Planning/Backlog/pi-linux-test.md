@@ -19,6 +19,17 @@ So the Api has to stay cross-platform, and its data lives with the Api.
 - Getting mods onto it: the upload endpoints are not built, so copy directories and run `import` on the Pi.
 - Optionally a systemd service.
 
+## A Linux release that updates itself
+
+Wanted, after the first release is tested on Windows and Android (user, 2026-12-20). On Linux the mod server already
+finds and downloads a new release, but nothing replaces its files: on Windows the tray program and the launcher do that,
+so `POST /server/update` answers 501 on Linux. It needs:
+
+- a Linux download in the release: a new kind next to the Windows zip and the APK (`ReleaseFileKinds`,
+  `Scripts/publish-release.cs`), and `ServerUpdateFinder` choosing the zip of the system it runs on;
+- the unpacking in the Api's own `Program`, instead of only in the tray program;
+- something that swaps the files and starts the server again: a launcher for Linux, or systemd.
+
 ## When reminding
 
 Offer to prepare what the user needs to bring: the publish command for `linux-arm64` and a short setup checklist, so the

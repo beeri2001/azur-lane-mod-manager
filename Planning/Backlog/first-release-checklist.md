@@ -13,9 +13,9 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 ## The repository
 
-- [ ] **Make the repository public.** While it is private, the mod server cannot fetch the ship and character lists
-  (the release could not import without copies of them), and the update check cannot read the releases (GitHub answers
-  404, so the apps say "could not check").
+- [x] **Make the repository public** (done 2026-12-20). While it was private, the mod server could not fetch the ship and character lists
+  (the release could not import without copies of them), and the update check could not read the releases (GitHub
+  answered 404, so the apps said "could not check").
 - [x] **A licence for the project** (decided 2026-11-29): none. The repository keeps only the credited works' licences in
   `Docs/Credits/`.
 - [x] **Which branch a release is built from** (decided 2026-12-20): `main`, for every release, also the test releases
@@ -60,10 +60,12 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 - [ ] **The root README's download section** says releases "will be" on the releases page. Once there is a release,
   it links to it.
-- [ ] **The getting-started guide** says "Start the desktop app". With the release it should say to unzip the release
-  and start `AzurLaneModManager - Desktop.exe`, and that `ApiData\` keeps the mod library across updates.
-- [ ] **Windows' warning for an unsigned program.** The launchers and programs are not code-signed, so Windows may
-  warn before it starts them the first time. To decide: say so in the guide, or sign them.
+- [x] **The getting-started guide** (done 2026-12-20): it says to unzip the release and start
+  `AzurLaneModManager - Desktop.exe`, that `ApiData\` keeps the mod library, and how to answer Windows Firewall's
+  question.
+- [x] **Windows' warning for an unsigned program** (decided 2026-12-20): the launchers and programs stay unsigned, as
+  signing alone does not remove the warning: Windows also shows it for a publisher it does not know yet. The guide says
+  how to start the app anyway.
 - [ ] **Installing the release APK over a debug build** needs the debug app removed first (another key). This only
   concerns testers who had a debug build, not users.
 
