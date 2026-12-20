@@ -18,8 +18,9 @@ to publish. This list collects what a first GitHub release still needs, from the
   404, so the apps say "could not check").
 - [x] **A licence for the project** (decided 2026-11-29): none. The repository keeps only the credited works' licences in
   `Docs/Credits/`.
-- [ ] **Which branch a release is built from** (decided 2026-11-29): `develop` is merged into `main` for each release,
-  and the release is built from `main`. Not before a 1.0: test releases are built from `develop`.
+- [x] **Which branch a release is built from** (decided 2026-12-20): `main`, for every release, also the test releases
+  before a 1.0. `develop` is merged into `main` for each release, for the first time when the repository is made public.
+  `main` stays the default branch.
 
 ## Versions
 
@@ -46,8 +47,9 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [ ] **Build the release** with `Scripts/publish-release.cs --zip` from the release's commit, and test it once more
   from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
   app.
-- [ ] **Try the update on a test release** from a test repository, as [self-update.md](self-update.md) describes: the
-  desktop app and the tray program updated from it, and the APK installed on MuMu and on a real phone.
+- [ ] **Try the update on a test release** (decided 2026-12-20: in this repository, once it is public and before it is
+  announced): publish 0.1.0 and then 0.1.1 as normal releases, with "Test release" in their titles, and update the
+  desktop app, the tray program and the Android app (on MuMu and on a real phone) from the first to the second.
 - [ ] **Publish the GitHub release** with the zip, the APK and `release-files.json`: the mod server finds the files to
   update from through that list.
 - [x] **Where the user edits the mod server's settings** (open point of the release structure): the tray's "Open
