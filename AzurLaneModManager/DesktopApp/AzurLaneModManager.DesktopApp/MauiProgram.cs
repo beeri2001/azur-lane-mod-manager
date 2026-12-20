@@ -37,6 +37,7 @@ using AzurLaneModManager.DesktopApp.ViewModels.Home;
 using AzurLaneModManager.DesktopApp.ViewModels.Import;
 using AzurLaneModManager.DesktopApp.ViewModels.Library;
 using AzurLaneModManager.DesktopApp.ViewModels.Maintenance;
+using AzurLaneModManager.DesktopApp.Windowing;
 using AzurLaneModManager.ErrorLog;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.FetchableResources;
@@ -263,6 +264,10 @@ public static class MauiProgram
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<SectionNavigator>();
         builder.Services.AddSingleton<CloseConfirmation>();
+        builder.Services.AddSingleton<SavedWindowPlacement>();
+        builder.Services.AddSingleton<WindowPlacementFitter>();
+        builder.Services.AddSingleton<ScreenReader>();
+        builder.Services.AddSingleton<WindowPlacementService>();
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.DesktopApp));
 

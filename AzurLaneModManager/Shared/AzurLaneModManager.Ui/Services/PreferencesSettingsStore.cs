@@ -14,6 +14,7 @@ public sealed class PreferencesSettingsStore : ISettingsStore
     {
         [Setting.Theme] = "AppTheme",
         [Setting.ModCardSize] = "ModCardSize",
+        [Setting.WindowPlacement] = "WindowPlacement",
         [Setting.ApiAddress] = "ApiAddress",
         [Setting.DiskAlmostFullGigabytes] = "DiskAlmostFullGigabytes",
         [Setting.ExportDirectory] = "ExportDirectory",

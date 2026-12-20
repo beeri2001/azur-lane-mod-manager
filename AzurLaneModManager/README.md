@@ -54,6 +54,7 @@ This directory holds the repository's single `.NET 11` solution, `AzurLaneModMan
   - `AzurLaneModManager.DesktopApp.ModUpload` - uploading reviewed mods to the mod server (`ModUploadService`), and the uploads that failed or did not finish
   - `AzurLaneModManager.DesktopApp.Uploads` - the model of a failed upload (`FailedUpload`) and the outcome of an upload
   - `AzurLaneModManager.DesktopApp.Uploads.Data` - the database that keeps failed uploads on this PC (`FailedUploadStore`)
+  - `AzurLaneModManager.DesktopApp.Windowing` - the size and position the window had last time (`SavedWindowPlacement`), fitted on the screens there are now (`WindowPlacementFitter`)
 - `Launcher/`
   - `AzurLaneModManager.Launcher` - the small program at the top of a release, built once for the desktop app and once for the tray program: it starts its program and, for an update, first swaps in the new version (`ProgramSwapper`), undoing a swap that fails
 - `Tests/` - the test projects, in the same directories as the projects they test (`Shared/`, `MobileApp/`, `Api/`, `DesktopApp/`, `Launcher/`), and their shared support projects

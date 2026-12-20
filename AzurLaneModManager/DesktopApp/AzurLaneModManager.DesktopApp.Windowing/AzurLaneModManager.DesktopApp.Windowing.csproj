@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Where the desktop app's window opens: the size and position it had last time, fitted on the screens there are now.
+       Plain net11.0, without MAUI, so its tests run without a window. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Settings\AzurLaneModManager.Settings.csproj" />
+  </ItemGroup>
+
+</Project>

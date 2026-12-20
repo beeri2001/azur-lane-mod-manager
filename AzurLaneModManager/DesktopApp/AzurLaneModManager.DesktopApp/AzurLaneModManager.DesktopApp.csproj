@@ -18,6 +18,7 @@
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.ModUpload\AzurLaneModManager.DesktopApp.ModUpload.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.GameFileImport\AzurLaneModManager.DesktopApp.GameFileImport.csproj" />
     <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Uploads.Data\AzurLaneModManager.DesktopApp.Uploads.Data.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.DesktopApp.Windowing\AzurLaneModManager.DesktopApp.Windowing.csproj" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
     <PackageReference Include="Microsoft.Extensions.Configuration.CommandLine" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
@@ -38,6 +39,8 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>AzurLaneModManager.DesktopApp</RootNamespace>
     <UseMaui>true</UseMaui>
+    <!-- For the generated code of the calls into Windows (ScreenReader). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SingleProject>true</SingleProject>
     <!-- Unpackaged: the app runs straight from its build output, without an MSIX package or installing it first. -->
     <WindowsPackageType>None</WindowsPackageType>

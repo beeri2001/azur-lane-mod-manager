@@ -44,7 +44,9 @@ ends, they are deleted from the mod server. The copy stays while a failed upload
 uploaded again from it, and goes after that (checked at start and when the failed uploads change). The library and the settings are below; the import (step 3 of "The order to build it in")
 and editing, deleting and selecting mods (step 4) are described there. The window opens at 1280 by 800 and is at least 1100 by 640 (user,
 2026-10-19; it was 960 by 600, where a mod's details were too cramped): the sidebar, the preview with the name, and the
-details' fields at their smallest width still fit side by side.
+details' fields at their smallest width still fit side by side. Since 2026-12-20 that is its size at the first start;
+later it opens as the user left it
+([Backlog/remember-window-size-and-position.md](Backlog/remember-window-size-and-position.md)).
 
 **The projects** (2026-10-18), laid out as the phone's: `DesktopApp.ApiIntegration` finds the mod server and talks to it
 (the discovery, the catalog's and the drafts' clients); a feature is a project of its own, as `MobileApp.ModSync` is,
@@ -52,6 +54,7 @@ here `DesktopApp.ModUpload` (the upload, the failed and the unfinished uploads, 
 `DesktopApp.ModEditing` (editing a mod already on the mod server) and `DesktopApp.ModExport` (exporting mods into
 directories on this PC, since 2026-10-20); the upload's models are in
 `DesktopApp.Uploads` and their database in `DesktopApp.Uploads.Data`, as the catalog's are in `Mods` and `Mods.Data`.
+`DesktopApp.Windowing` (since 2026-12-20) holds where the window opens.
 `DesktopApp.Tests.Support` holds what the desktop app's test projects share (a failed uploads' database per test).
 
 **The connection to the mod server** (built 2026-10-16, step 1): `AzurLaneModManager.DesktopApp.ApiIntegration` (plain
