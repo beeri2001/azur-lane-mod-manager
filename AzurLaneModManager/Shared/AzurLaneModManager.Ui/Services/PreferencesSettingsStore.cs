@@ -19,7 +19,8 @@ public sealed class PreferencesSettingsStore : ISettingsStore
         [Setting.DiskAlmostFullGigabytes] = "DiskAlmostFullGigabytes",
         [Setting.ExportDirectory] = "ExportDirectory",
         [Setting.UpdatingToCommit] = "UpdatingToCommit",
-        [Setting.GameFilesScanned] = "GameFilesScanned"
+        [Setting.GameFilesScanned] = "GameFilesScanned",
+        [Setting.LastSyncTime] = "LastSyncTime"
     };
 
     public string? Read(Setting setting) =>

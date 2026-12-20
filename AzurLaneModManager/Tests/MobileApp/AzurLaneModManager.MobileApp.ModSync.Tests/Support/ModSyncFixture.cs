@@ -31,6 +31,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     private readonly ModCatalogFixture _phoneCatalog;
     private readonly TemporaryDirectory _phoneDirectory;
     private readonly HttpClient _httpClient;
+    private readonly ModDirectoryLayout _modDirectoryLayout = new ModDirectoryLayout();
     private readonly Lock _eventLock = new();
     private readonly List<ModSyncStatus> _statuses = [];
     private readonly List<ModCatalogChanged> _catalogChanges = [];
@@ -47,8 +48,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         _phoneCatalog = new ModCatalogFixture();
         _phoneDirectory = new TemporaryDirectory();
         _httpClient = api.CreateClient(Handler);
-        ModDirectoryLayout modDirectoryLayout = new ModDirectoryLayout();
-        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), modDirectoryLayout);
+        LocalModStorage = new LocalModStorage(Path.Combine(_phoneDirectory.Path, "ModLibrary"), _modDirectoryLayout);
         Discovery = new FakeApiDiscovery { State = ApiDiscoveryState.Found, Api = new DiscoveredApi("Test Api", _httpClient.BaseAddress!) };
         EventBus = new EventBus(null, RecordHandlerFailure);
         EventBus.Subscribe<SyncStateChanged>(RecordStatus);
@@ -57,7 +57,7 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         // On the publishing thread, so each snapshot is taken right after the change it records.
         EventBus.Subscribe<ProgressChanged>(RecordProgress, EventDelivery.OnPublishingThread);
         ModGroupService = new ModGroupService(new ModGroupClient(new FakeHttpClientFactory(_httpClient)), _phoneCatalog.ModGroupStore, Discovery, EventBus);
-        ModSyncService = new ModSyncService(Discovery, PhoneCatalog, ModGroupService, LocalModStorage, modDirectoryLayout, EventBus, ProgressService, new FakeHttpClientFactory(_httpClient));
+        ModSyncService = CreateModSyncService(EventBus);
     }
 
     public ApiTestHost Api { get; }
@@ -71,6 +71,13 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     public ProgressService ProgressService { get; }
 
     public ModSyncService ModSyncService { get; }
+
+    /// <summary>
+    /// What the app remembers on the phone between runs.
+    /// </summary>
+    public InMemorySettingsStore SettingsStore { get; } = new InMemorySettingsStore();
+
+    public SettableTimeProvider Clock { get; } = new SettableTimeProvider();
 
     /// <summary>
     /// The phone's copy of the mod groups.
@@ -155,6 +162,12 @@ internal sealed class ModSyncFixture : IAsyncDisposable
     private ModLibraryStorage ApiStorage => Api.Services.GetRequiredService<ModLibraryStorage>();
 
     private ModCatalogStore ApiCatalog => Api.Services.GetRequiredService<ModCatalogStore>();
+
+    /// <summary>
+    /// The sync service as the app's next start creates it: new, with what the phone kept.
+    /// </summary>
+    public ModSyncService CreateModSyncServiceOfNextStart() =>
+        CreateModSyncService(new EventBus(null, RecordHandlerFailure));
 
     /// <summary>
     /// Run one sync to its end and return the status it ended with.
@@ -361,6 +374,19 @@ internal sealed class ModSyncFixture : IAsyncDisposable
         _phoneDirectory.Dispose();
         _apiDirectory.Dispose();
     }
+
+    private ModSyncService CreateModSyncService(EventBus eventBus) =>
+        new ModSyncService(
+            Discovery,
+            PhoneCatalog,
+            ModGroupService,
+            LocalModStorage,
+            _modDirectoryLayout,
+            eventBus,
+            ProgressService,
+            new FakeHttpClientFactory(_httpClient),
+            SettingsStore,
+            Clock);
 
     private async Task<Mod> GetApiModAsync(Guid modId)
     {

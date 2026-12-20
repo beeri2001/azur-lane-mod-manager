@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace AzurLaneModManager.DisplayedTexts;
 
 public static partial class DisplayableText
@@ -33,6 +35,7 @@ public static partial class DisplayableText
         public const string SyncTitle = "Library sync";
         public const string SyncNotSynced = "Not synced yet";
         public const string SyncNotSyncedHint = "Tap to sync";
+        public const string SyncLastSynced = "Last synced";
         public const string SyncSyncing = "Syncing…";
         public const string SyncSyncingHint = "Fetching new mods";
         public const string SyncUpToDate = "Up to date";
@@ -57,6 +60,20 @@ public static partial class DisplayableText
         public const string ModLibrary = "Mod library";
         public const string OpenAzurLane = "Open Azur Lane";
         public const string AzurLaneNotInstalled = "Azur Lane not installed";
+
+        /// <summary>
+        /// The hint under <see cref="SyncLastSynced"/>: "Today 09:41", or "18 Dec 09:41" for another day.
+        /// The time is written the way the device writes times.
+        /// </summary>
+        /// <param name="lastSync">When the last sync was, in local time.</param>
+        /// <param name="now">The local time now.</param>
+        public static string SyncLastSyncedHint(DateTime lastSync, DateTime now)
+        {
+            // The month's name is English, like every other text of the apps.
+            string day = lastSync.Date == now.Date ? "Today" : lastSync.ToString("d MMM", CultureInfo.InvariantCulture);
+
+            return $"{day} {lastSync:t}";
+        }
 
         /// <summary>
         /// The hint of a sync that ran to its end: "36 mods · 5 files downloaded", "36 mods · 2 changed" (no file downloaded), or "36 mods · no changes".

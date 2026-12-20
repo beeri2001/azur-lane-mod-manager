@@ -85,6 +85,7 @@ public static class MauiProgram
             MainThread.BeginInvokeOnMainThread,
             exception => errorReporter.Report(exception, "An event handler")));
         builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
+        builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<IProgressService, ProgressService>();
         builder.Services.AddSingleton<IProgressTexts, ProgressTexts>();
         builder.Services.AddSingleton<ProgressWindowViewModel>();

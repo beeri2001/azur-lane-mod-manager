@@ -70,6 +70,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly IGameLauncher _gameLauncher;
     private readonly UpdateCardViewModel _updateCard;
     private readonly VersionRecheckService _versionRecheckService;
+    private readonly TimeProvider _timeProvider;
 
     // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of "Connected" until it ends.
     private bool _isCheckingApi;
@@ -166,6 +167,7 @@ public sealed class MainViewModel : ViewModelBase
         IGameLauncher gameLauncher,
         UpdateCardViewModel updateCard,
         VersionRecheckService versionRecheckService,
+        TimeProvider timeProvider,
         MobileUpdateViewModel mobileUpdate,
         GameFileImportViewModel gameFileImport,
         FavouritesInstallViewModel favouritesInstall,
@@ -184,6 +186,7 @@ public sealed class MainViewModel : ViewModelBase
         _gameLauncher = gameLauncher;
         _updateCard = updateCard;
         _versionRecheckService = versionRecheckService;
+        _timeProvider = timeProvider;
         GameFileImport = gameFileImport;
         FavouritesInstall = favouritesInstall;
 
@@ -206,7 +209,7 @@ public sealed class MainViewModel : ViewModelBase
 
         ShowShizukuState(_shizukuService.State);
         ShowApiState(_apiDiscovery.State, _apiDiscovery.Api);
-        ShowSyncStatus(_modSyncService.Status);
+        RefreshSyncCard();
 
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
@@ -216,8 +219,16 @@ public sealed class MainViewModel : ViewModelBase
         eventBus.Subscribe<UpdateStatusChanged>(_ => ShowApiState(_apiDiscovery.State, _apiDiscovery.Api), EventDelivery.OnMainThread);
     }
 
+    /// <summary>
+    /// Show the sync's status again: the day of the last sync is written as today or as a date, which changes at midnight.
+    /// </summary>
+    public void RefreshSyncCard() =>
+        ShowSyncStatus(_modSyncService.Status);
+
     private async Task AppearAsync()
     {
+        RefreshSyncCard();
+
         // The game may have been installed or removed since the page last showed.
         IsGameInstalled = _gameLauncher.IsInstalled;
 
@@ -388,11 +399,18 @@ public sealed class MainViewModel : ViewModelBase
             case ModSyncState.Failed:
                 SyncCard.Show(DisplayableText.Home.SyncFailed, DescribeFailure(status.Failure), AppColors.StatusWarning, needsAttention: true);
                 break;
+            // Not since the app started, but in an earlier run.
+            case ModSyncState.NotStarted when _modSyncService.LastSyncTime is DateTimeOffset lastSyncTime:
+                SyncCard.Show(DisplayableText.Home.SyncLastSynced, DescribeLastSync(lastSyncTime), AppColors.StatusNotInstalled, needsAttention: false);
+                break;
             default:
                 SyncCard.Show(DisplayableText.Home.SyncNotSynced, DisplayableText.Home.SyncNotSyncedHint, AppColors.StatusNotInstalled, needsAttention: false);
                 break;
         }
     }
+
+    private string DescribeLastSync(DateTimeOffset lastSyncTime) =>
+        DisplayableText.Home.SyncLastSyncedHint(lastSyncTime.LocalDateTime, _timeProvider.GetLocalNow().DateTime);
 
     private static string DescribeResult(ModSyncResult result) =>
         DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);

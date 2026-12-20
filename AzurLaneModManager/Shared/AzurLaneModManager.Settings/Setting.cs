@@ -62,7 +62,16 @@ public enum Setting
     /// <summary>
     /// Set once a scan of the game's files for modded files no library mod has ran to its end, so the scan at the app's first start does not run again.
     /// </summary>
-    GameFilesScanned = 50
+    GameFilesScanned = 50,
+
+    #endregion
+
+    #region Syncing
+
+    /// <summary>
+    /// When the Android app's last sync with the mod server ran to its end.
+    /// </summary>
+    LastSyncTime = 60
 
     #endregion
 }

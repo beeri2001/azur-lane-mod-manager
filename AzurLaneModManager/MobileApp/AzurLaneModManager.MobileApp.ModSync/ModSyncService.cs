@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -16,6 +17,7 @@ using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress.Steps;
 using AzurLaneModManager.Progress;
+using AzurLaneModManager.Settings;
 
 namespace AzurLaneModManager.MobileApp.ModSync;
 
@@ -55,6 +57,8 @@ public sealed class ModSyncService
 
     private const int DownloadParallelism = 4;
     private const int CopyBufferSize = 81920;
+    // Round-trip: reads back as exactly the same time, on a device of any language.
+    private const string SavedTimeFormat = "O";
 
     private static readonly JsonSerializerOptions JsonOptions = ApiJson.CreateOptions();
 
@@ -66,6 +70,8 @@ public sealed class ModSyncService
     private readonly IEventBus _eventBus;
     private readonly IProgressService _progressService;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ISettingsStore _settingsStore;
+    private readonly TimeProvider _timeProvider;
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private volatile ModSyncStatus _status = ModSyncStatus.Factory.NotStarted();
 
@@ -77,6 +83,8 @@ public sealed class ModSyncService
     /// <param name="eventBus">Where the sync reports its status and the catalog's changes.</param>
     /// <param name="progressService">Where the sync reports its progress, as the operation <see cref="ModSyncProgressKind.Sync"/>.</param>
     /// <param name="httpClientFactory">Creates the client that talks to the Api (<see cref="HttpClientName"/>); its timeout is how long a request may take.</param>
+    /// <param name="settingsStore">Remembers when the last sync was, for the app's next start.</param>
+    /// <param name="timeProvider">The clock a sync's end is read from.</param>
     public ModSyncService(
         IApiDiscovery apiDiscovery,
         ModCatalogStore modCatalogStore,
@@ -85,7 +93,9 @@ public sealed class ModSyncService
         ModDirectoryLayout modDirectoryLayout,
         IEventBus eventBus,
         IProgressService progressService,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ISettingsStore settingsStore,
+        TimeProvider timeProvider)
     {
         _apiDiscovery = apiDiscovery;
         _modCatalogStore = modCatalogStore;
@@ -95,12 +105,26 @@ public sealed class ModSyncService
         _eventBus = eventBus;
         _progressService = progressService;
         _httpClientFactory = httpClientFactory;
+        _settingsStore = settingsStore;
+        _timeProvider = timeProvider;
 
         // The library is synced as soon as the Api is found, whichever page is showing at that moment.
         _eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged);
     }
 
+    /// <summary>
+    /// Where the sync stands since the app started; <see cref="LastSyncTime"/> is remembered longer.
+    /// </summary>
     public ModSyncStatus Status => _status;
+
+    /// <summary>
+    /// When the last sync ran to its end, also one of an earlier run of the app; null when there was none.
+    /// One that skipped mods or missed files counts, as it did update the library.
+    /// </summary>
+    public DateTimeOffset? LastSyncTime =>
+        DateTimeOffset.TryParseExact(_settingsStore.Read(Setting.LastSyncTime), SavedTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset lastSyncTime)
+            ? lastSyncTime
+            : null;
 
     /// <summary>
     /// Sync with the Api that discovery found.
@@ -179,6 +203,8 @@ public sealed class ModSyncService
             DownloadResult downloads = await downloading;
 
             ModSyncResult result = new ModSyncResult(validMods.Count, changes.AddedMods.Count, changes.ChangedMods.Count, changes.RemovedMods.Count, downloads.DownloadedCount, downloads.FailedCount, skippedModCount);
+            // Before the status, so whoever hears of the sync's end already reads its time.
+            SaveLastSyncTime();
             if (skippedModCount > 0)
                 SetStatus(ModSyncStatus.Factory.ModsSkipped(result));
             else if (downloads.FailedCount > 0)
@@ -438,6 +464,9 @@ public sealed class ModSyncService
 
         return Convert.ToHexStringLower(hasher.GetHashAndReset());
     }
+
+    private void SaveLastSyncTime() =>
+        _settingsStore.Write(Setting.LastSyncTime, _timeProvider.GetUtcNow().ToString(SavedTimeFormat, CultureInfo.InvariantCulture));
 
     private void SetStatus(ModSyncStatus status)
     {
