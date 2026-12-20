@@ -18,8 +18,8 @@ The Android app on your phone or emulator syncs the library and installs mods in
 
 Download the latest release from the [releases page](https://github.com/beeri2001/azur-lane-mod-manager/releases):
 
-- The desktop app, with the mod server, for your PC.
-- The Android app's APK, for your phone or emulator.
+- `AzurLaneModManager-desktop-and-api-win-x64.zip` is the desktop app, with the mod server, for the PC.
+- `AzurLaneModManager.apk` is the Android app, for the phone or emulator.
 
 The Android app is not in an app store: you install the APK yourself.<br>
 Copy it to your phone or emulator and open it there.<br>
@@ -27,8 +27,16 @@ Android asks you to allow installing apps from that source the first time.
 
 ## Set up the PC
 
-Start the desktop app.<br>
-It looks for its mod server and, if none is running, starts the one shipped with it.<br>
+1. Extract the zip file.<br>
+   The mod library is kept in its `ApiData` directory, so do not delete that.
+2. Start `AzurLaneModManager - Desktop`.<br>
+   If **Windows protected your PC** appears, click **More info** and then **Run anyway**.<br>
+   Windows shows this for apps from publishers it does not know.
+3. If Windows Firewall asks, allow access on private networks.<br>
+   The Android app needs this to reach the mod server.<br>
+   Public networks are not needed: the apps and the mod server only connect to each other over the home network.
+
+The desktop app looks for its mod server and, if none is running, starts the one shipped with it.<br>
 The **Mod server** card on **Home** should say **Connected**.
 
 The mod server now has a tray icon.<br>
@@ -176,11 +184,13 @@ A desktop app running next to it then shows **Version mismatch** and offers its 
 
 ## If the Android app cannot find the mod server
 
-Check these in order:
+Try these in order:
 
-1. Your phone or emulator and your PC are on the same local network.
-2. Your PC's firewall allows the mod server's port, 36363 by default.
-3. Still no connection? Type the address yourself.<br>
+1. Connect the phone or emulator and the PC to the same local network.
+2. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on private networks.
+3. In Windows, check that the home network is set to private.<br>
+   On a public network, Windows Firewall blocks the mod server.
+4. Still no connection? Type the address yourself.<br>
    In the Android app, go to **Settings > Mod server address** and enter your PC's address, for example `192.168.1.20`.<br>
    If the mod server uses another port, add it: `192.168.1.20:6000`.
 
