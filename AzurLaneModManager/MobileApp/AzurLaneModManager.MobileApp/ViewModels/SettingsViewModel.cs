@@ -11,6 +11,7 @@ using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.MobileApp.ViewModels;
 
@@ -25,6 +26,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private readonly ModCardSizeService _modCardSizeService;
     private readonly MobileApiDiscovery _apiDiscovery;
     private readonly ShizukuService _shizukuService;
+    private readonly VersionRecheckService _versionRecheckService;
 
     // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of where it was found until it ends.
     private bool _isCheckingApi;
@@ -122,7 +124,8 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand OpenCreditsCommand { get; }
 
     /// <summary>
-    /// The page is shown: the connection to the mod server is checked, so one that went away (or moved to another port) is searched for again.
+    /// The page is shown: the connection to the mod server is checked, so one that went away (or moved to another port) is searched for again; one that answers is asked
+    ///  again for its version and the latest release.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
@@ -133,6 +136,7 @@ public sealed class SettingsViewModel : ViewModelBase
         ShizukuService shizukuService,
         ShizukuFormLauncher shizukuFormLauncher,
         UpdateCardViewModel updateCard,
+        VersionRecheckService versionRecheckService,
         MobileUpdateViewModel mobileUpdate,
         GameFileImportViewModel gameFileImport,
         INavigationService navigationService,
@@ -143,6 +147,7 @@ public sealed class SettingsViewModel : ViewModelBase
         _modCardSizeService = modCardSizeService;
         _apiDiscovery = apiDiscovery;
         _shizukuService = shizukuService;
+        _versionRecheckService = versionRecheckService;
         MobileUpdate = mobileUpdate;
         GameFileImport = gameFileImport;
 
@@ -154,7 +159,7 @@ public sealed class SettingsViewModel : ViewModelBase
             commandFailureHandler);
         OpenShizukuFormCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenShizukuForm, shizukuFormLauncher.ShowAsync);
         OpenCreditsCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenCredits, navigationService.PushAsync<CreditsViewModel>);
-        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, _apiDiscovery.CheckConnectionAsync);
+        AppearingCommand = CreateAsyncCommand(DisplayableText.Actions.Settings.Appear, AppearAsync);
         UpdatesCard = updateCard.Card;
         Updates = updateCard;
         ThemeChoices = new ThemeChoices(themeService, DisplayableText.Settings.ThemeFollowPhone, errorReporter);
@@ -173,6 +178,13 @@ public sealed class SettingsViewModel : ViewModelBase
         _shizukuService.StateChanged += OnShizukuStateChanged;
         eventBus.Subscribe<ApiDiscoveryStateChanged>(OnApiDiscoveryStateChanged, EventDelivery.OnMainThread);
         eventBus.Subscribe<ApiConnectionCheckChanged>(OnApiConnectionCheckChanged, EventDelivery.OnMainThread);
+    }
+
+    // The connection is checked on its own first: the recheck does nothing while an earlier one still waits for the latest release.
+    private async Task AppearAsync()
+    {
+        await _apiDiscovery.CheckConnectionAsync();
+        _versionRecheckService.Start();
     }
 
     // The user tapped a card size: it is remembered, and the library uses it the next time it appears.

@@ -123,6 +123,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddApiChecks();
         builder.Services.AddSingleton<ApiConnectionCheck>();
+        builder.Services.AddSingleton<ApiBuildRecheck>();
         builder.Services.AddSingleton<AppBuild>();
         builder.Services.AddSingleton<SavedApiAddress>();
         builder.Services.AddSingleton<ApiSearchState>();

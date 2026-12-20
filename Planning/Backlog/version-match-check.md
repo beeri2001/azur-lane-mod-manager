@@ -46,5 +46,10 @@ the same in every version, and stay usable while the versions differ; the update
   (a tap or click opens the settings scrolled to the Updates row, since 2026-11-17; it searched again before), the desktop library says so in place of "not connected", the
   phone's settings say "Version mismatch: app and mod server differ", and a sync the phone tries meanwhile fails with
   "App and mod server versions differ". Checked on MuMu (2026-10-22) against a mod server of the commit before.
+- **Compared again while the app runs** (2026-12-20): the build was only compared when the app found the Api, so an app
+  kept using one that was updated meanwhile. `ApiBuildRecheck` now compares it again at the moments listed in
+  [update-check.md](update-check.md): a found Api of another build becomes the other version
+  (`ApiSearchState.TryReportOtherBuild`), and one that became the app's own build is used again. An
+  open import review does not upload to an Api that became another build.
 
 During development, the phone app and the Api must be built from the same commit, or the phone does not use that Api.

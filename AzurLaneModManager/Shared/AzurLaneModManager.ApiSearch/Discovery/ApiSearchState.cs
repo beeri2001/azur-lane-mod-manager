@@ -154,19 +154,16 @@ public sealed class ApiSearchState
     ///  (<see cref="ApiDiscoveryState.Found"/>): it was updated while the app ran.
     /// Returns false when nothing changed: the answer is no longer <paramref name="otherBuildApi"/>, for example because a search began.
     /// </summary>
-    public bool TryReportSameBuild(DiscoveredApi otherBuildApi)
-    {
-        lock (_lock)
-        {
-            if (_state != ApiDiscoveryState.OtherVersion || !ReferenceEquals(_answeringApi, otherBuildApi))
-                return false;
+    public bool TryReportSameBuild(DiscoveredApi otherBuildApi) =>
+        TryReportBuildChange(otherBuildApi, ApiDiscoveryState.OtherVersion, ApiDiscoveryState.Found);
 
-            Change(ApiDiscoveryState.Found, otherBuildApi);
-        }
-
-        PublishChanges();
-        return true;
-    }
+    /// <summary>
+    /// <paramref name="foundApi"/>, the Api that was found (<see cref="ApiDiscoveryState.Found"/>), is now of another build, so it is no longer used
+    ///  (<see cref="ApiDiscoveryState.OtherVersion"/>): it was updated while the app ran.
+    /// Returns false when nothing changed: <paramref name="foundApi"/> is no longer the found Api, for example because a search began.
+    /// </summary>
+    public bool TryReportOtherBuild(DiscoveredApi foundApi) =>
+        TryReportBuildChange(foundApi, ApiDiscoveryState.Found, ApiDiscoveryState.OtherVersion);
 
     private void ReportOutsideSearch(ApiDiscoveryState state, DiscoveredApi? answeringApi)
     {
@@ -177,6 +174,21 @@ public sealed class ApiSearchState
         }
 
         PublishChanges();
+    }
+
+    // The Api that answered stays the same one, but the search now stands as its new build says.
+    private bool TryReportBuildChange(DiscoveredApi api, ApiDiscoveryState from, ApiDiscoveryState to)
+    {
+        lock (_lock)
+        {
+            if (_state != from || !ReferenceEquals(_answeringApi, api))
+                return false;
+
+            Change(to, api);
+        }
+
+        PublishChanges();
+        return true;
     }
 
     private bool TryReport(int searchId, ApiDiscoveryState state, DiscoveredApi? answeringApi, bool finishes)

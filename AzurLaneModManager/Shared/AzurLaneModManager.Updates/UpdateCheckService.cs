@@ -9,7 +9,7 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.Updates;
 
 /// <summary>
-/// The app's update check: each time the mod server is found, the app asks it (the mod server is the only part of the suite that asks GitHub) for the latest
+/// The app's update check: each time the mod server is found, and again while the app runs (<see cref="VersionRecheckService"/>), the app asks it (the mod server is the only part of the suite that asks GitHub) for the latest
 ///  release and how this build (<see cref="AppBuild.Commit"/>) compares with it, and whether it could still read the ship list it fetched last.
 /// Nothing is downloaded or installed.
 /// Publishes <see cref="UpdateStatusChanged"/>.
@@ -75,6 +75,28 @@ public sealed class UpdateCheckService : IDisposable
 
         Report(new UpdateStatus(UpdateState.Checking, null, false, false, NoFileKinds), cancellationToken);
         Report(await AskAsync(api, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>
+    /// Ask <paramref name="api"/> again without saying so (<see cref="UpdateState.Checking"/>), for an app that keeps showing what it knows: only a different answer is
+    ///  published.
+    /// A known status stays when there is no answer, and nothing is asked while a check runs.
+    /// </summary>
+    public async Task RecheckAsync(DiscoveredApi api)
+    {
+        CancellationToken cancellationToken;
+        lock (_lock)
+        {
+            if (_status.State == UpdateState.Checking)
+                return;
+
+            // The last check's token: a check that starts meanwhile overtakes this one too.
+            cancellationToken = _checkCancellation.Token;
+        }
+
+        UpdateStatus status = await AskAsync(api, cancellationToken);
+        if (status.State != UpdateState.CouldNotCheck && !status.SaysTheSameAs(Status))
+            Report(status, cancellationToken);
     }
 
     public void Dispose()

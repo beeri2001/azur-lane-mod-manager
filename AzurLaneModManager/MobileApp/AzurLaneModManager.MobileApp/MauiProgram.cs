@@ -99,6 +99,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ApiAddressParser>();
         builder.Services.AddApiChecks();
         builder.Services.AddSingleton<ApiConnectionCheck>();
+        builder.Services.AddSingleton<ApiBuildRecheck>();
         builder.Services.AddSingleton<AppBuild>();
         builder.Services.AddUpdateCheck();
         builder.Services.AddSingleton<UpdateCardViewModel>();

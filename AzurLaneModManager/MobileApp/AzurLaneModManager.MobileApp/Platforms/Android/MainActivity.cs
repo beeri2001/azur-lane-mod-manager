@@ -2,6 +2,7 @@ using Android.App;
 using Android.Content.PM;
 using AzurLaneModManager.MobileApp.Services;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.MobileApp;
 
@@ -35,6 +36,10 @@ public class MainActivity : MauiAppCompatActivity
         // Once when the app starts, and each time it comes back from another app: the game's files change only while the user is elsewhere.
         // A page of the app closing (a mod's details) resumes nothing.
         IPlatformApplication.Current?.Services.GetService<InstalledModsCheckService>()?.Start();
+
+        // The mod server may have been updated meanwhile, or a release may have come out.
+        // When the app starts, no mod server is found yet, so nothing is asked.
+        IPlatformApplication.Current?.Services.GetService<VersionRecheckService>()?.Start();
     }
 
     protected override void OnPause()

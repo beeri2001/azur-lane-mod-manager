@@ -11,6 +11,7 @@ using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.Theme;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 using AzurLaneModManager.WindowsStartup;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels;
@@ -25,6 +26,7 @@ namespace AzurLaneModManager.DesktopApp.ViewModels;
 public sealed class SettingsViewModel : ViewModelBase
 {
     private readonly DesktopApiDiscovery _discovery;
+    private readonly VersionRecheckService _versionRecheckService;
     private readonly ShippedApiLauncher _shippedApiLauncher;
     private readonly WindowsStartupEntry _startupEntry;
     private readonly IDialogService _dialogService;
@@ -134,6 +136,7 @@ public sealed class SettingsViewModel : ViewModelBase
         DesktopUpdateViewModel desktopUpdate,
         LibraryMaintenanceViewModel maintenance,
         DesktopApiDiscovery discovery,
+        VersionRecheckService versionRecheckService,
         ApiRestarter restarter,
         ShippedApiLauncher shippedApiLauncher,
         WindowsStartupEntry startupEntry,
@@ -145,6 +148,7 @@ public sealed class SettingsViewModel : ViewModelBase
         : base(errorReporter, commandFailureHandler)
     {
         _discovery = discovery;
+        _versionRecheckService = versionRecheckService;
         _shippedApiLauncher = shippedApiLauncher;
         _startupEntry = startupEntry;
         _dialogService = dialogService;
@@ -174,11 +178,13 @@ public sealed class SettingsViewModel : ViewModelBase
 
     // The connection is checked each time, so a mod server that went away (or moved to another port) is searched for again while the page shows it.
     // The maintenance reads after the check, so it does not ask a mod server that is gone; it reads again once the search finds one.
+    // It does not wait for the version and the latest release, which the mod server may have to ask GitHub for first.
     private async Task AppearAsync()
     {
         Refresh();
 
         await _discovery.CheckConnectionAsync();
+        _versionRecheckService.Start();
         await Maintenance.LoadAsync();
     }
 

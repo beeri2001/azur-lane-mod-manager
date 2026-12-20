@@ -7,6 +7,7 @@ using AzurLaneModManager.Events;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Progress.Ui.Views;
 using AzurLaneModManager.Ui.Theme;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.DesktopApp;
 
@@ -74,6 +75,7 @@ public class App : Application
     {
         _eventBus.Publish(new AppWindowActivated());
         _services.GetRequiredService<ModGroupRefreshService>().Start();
+        _services.GetRequiredService<VersionRecheckService>().Start();
     }
 
     private async Task RunAsync(IStartupJob job)

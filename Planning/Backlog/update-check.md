@@ -68,6 +68,14 @@ DesktopApp and MobileApp ask the Api and compare with their own build commit.
   the search ends as `ApiDiscoveryState.OtherVersion` with no Api to use, but keeps the one that answered as its
   `AnsweringApi` (the first of another build in that search), and the update check asks it: its route stays the same in
   every version. So the Updates row can say a newer version is out while the app and the mod server differ.
+- **Asked again while the app runs** (2026-12-20): an app that stayed open did not notice a new release until it was
+  restarted or its Updates row was clicked. `VersionRecheckService` now asks the mod server again when the desktop app's
+  home page or settings open or its window comes to the front, and when the Android app's main page or settings open or
+  it comes back from another app. It asks for the mod server's build ([version-match-check.md](version-match-check.md))
+  and the latest release (`UpdateCheckService.RecheckAsync`), which publishes only a different answer, so the cards keep
+  their text meanwhile. A mod server that does not answer is not lost by it, and what it said last stays: a phone's
+  Wi-Fi may not be back yet. A release can still be missed for up to six hours, as long as the mod server keeps its
+  answer.
 
 ## Open points
 
