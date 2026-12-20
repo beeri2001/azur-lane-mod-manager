@@ -15,105 +15,110 @@
         <DataTemplate x:Key="ModCardTemplate"
                       x:DataType="viewModels:ModListItem">
             <!-- The card is as wide as its column. The preview is a frame of one fixed shape at every width, and the text area
-                 under it has a fixed height, so the cards of a row are equally tall. -->
-            <Border Padding="0"
-                    StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16" />
-                </Border.StrokeShape>
-                <!-- Faded while the game is not installed: CardTapCommand already refuses to run, this is just the visible half. -->
-                <Border.Triggers>
-                    <DataTrigger x:DataType="viewModels:ModListItem"
-                                 TargetType="Border"
-                                 Binding="{Binding IsGameInstalled}"
-                                 Value="False">
-                        <Setter Property="Opacity" Value="0.45" />
-                    </DataTrigger>
-                </Border.Triggers>
-                <Grid RowDefinitions="Auto,72">
-                    <Grid.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding CardTapCommand}" />
-                    </Grid.GestureRecognizers>
-                    <uiViews:AspectRatioView Grid.Row="0"
-                                           HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
-                        <Grid>
-                            <uiViews:ModPreviewView BindingContext="{Binding Card}" />
+                 under it has a fixed height, so the cards of a row are equally tall.
+                 The space between the cards is this grid's padding, not the list's item spacing: Android's list drops that
+                 spacing around a card that is being removed, which makes the card wider and so taller, and the other cards of
+                 its row are stretched with it and stay that tall. -->
+            <Grid Padding="7,0,7,14">
+                <Border Padding="0"
+                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <!-- Faded while the game is not installed: CardTapCommand already refuses to run, this is just the visible half. -->
+                    <Border.Triggers>
+                        <DataTrigger x:DataType="viewModels:ModListItem"
+                                     TargetType="Border"
+                                     Binding="{Binding IsGameInstalled}"
+                                     Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Grid RowDefinitions="Auto,72">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CardTapCommand}" />
+                        </Grid.GestureRecognizers>
+                        <uiViews:AspectRatioView Grid.Row="0"
+                                               HeightPerWidth="{x:Static uiViewModels:ModCard.PreviewHeightPerWidth}">
+                            <Grid>
+                                <uiViews:ModPreviewView BindingContext="{Binding Card}" />
 
-                            <!--#region Status chip -->
-                            <views:ModStatusChipView Margin="10"
-                                                           HorizontalOptions="Start"
-                                                           VerticalOptions="End" />
-                            <!--#endregion -->
+                                <!--#region Status chip -->
+                                <views:ModStatusChipView Margin="10"
+                                                               HorizontalOptions="Start"
+                                                               VerticalOptions="End" />
+                                <!--#endregion -->
 
-                            <!--#region Favourite heart -->
-                            <!-- Only on favourites: a mod becomes one on its details page.
-                                 As for the details button, the see-through grid takes the tap, beyond the heart on every
-                                 side and as large as there: a miss would install or remove the mod. Without a heart the
-                                 tap is the card's. -->
-                            <Grid Padding="8"
-                                  Margin="4,4,0,0"
-                                  HorizontalOptions="Start"
-                                  VerticalOptions="Start"
-                                  BackgroundColor="Transparent"
-                                  InputTransparent="True"
-                                  IsVisible="{Binding Favourites.IsAvailable, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Favourites.ToggleCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}"
-                                                          CommandParameter="{Binding Card}" />
-                                </Grid.GestureRecognizers>
-                                <Grid.Triggers>
-                                    <DataTrigger TargetType="Grid"
-                                                 Binding="{Binding Card.IsFavourite}"
-                                                 Value="True">
-                                        <Setter Property="InputTransparent" Value="False" />
-                                    </DataTrigger>
-                                </Grid.Triggers>
-                                <uiViews:FavouriteHeartView HeartSize="24"
-                                                            IsOverPicture="True"
-                                                            HidesWhileEmpty="True"
-                                                            IsFavourite="{Binding Card.IsFavourite}"
-                                                            RemoveText="{Binding Favourites.RemoveText, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}" />
+                                <!--#region Favourite heart -->
+                                <!-- Only on favourites: a mod becomes one on its details page.
+                                     As for the details button, the see-through grid takes the tap, beyond the heart on every
+                                     side and as large as there: a miss would install or remove the mod. Without a heart the
+                                     tap is the card's. -->
+                                <Grid Padding="8"
+                                      Margin="4,4,0,0"
+                                      HorizontalOptions="Start"
+                                      VerticalOptions="Start"
+                                      BackgroundColor="Transparent"
+                                      InputTransparent="True"
+                                      IsVisible="{Binding Favourites.IsAvailable, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Favourites.ToggleCommand, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}"
+                                                              CommandParameter="{Binding Card}" />
+                                    </Grid.GestureRecognizers>
+                                    <Grid.Triggers>
+                                        <DataTrigger TargetType="Grid"
+                                                     Binding="{Binding Card.IsFavourite}"
+                                                     Value="True">
+                                            <Setter Property="InputTransparent" Value="False" />
+                                        </DataTrigger>
+                                    </Grid.Triggers>
+                                    <uiViews:FavouriteHeartView HeartSize="24"
+                                                                IsOverPicture="True"
+                                                                HidesWhileEmpty="True"
+                                                                IsFavourite="{Binding Card.IsFavourite}"
+                                                                RemoveText="{Binding Favourites.RemoveText, Source={RelativeSource AncestorType={x:Type viewModels:ModListViewModel}}, x:DataType=viewModels:ModListViewModel}" />
+                                </Grid>
+                                <!--#endregion -->
+
+                                <!--#region Details button -->
+                                <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it.
+                                     The see-through grid around the button takes the tap, a little beyond the circle on
+                                     every side, so a tap just beside it still counts: a miss would install or remove the
+                                     mod. The margin keeps the circle where it was, 8 from the card's edges. -->
+                                <Grid Padding="4"
+                                      Margin="0,4,4,0"
+                                      HorizontalOptions="End"
+                                      VerticalOptions="Start"
+                                      BackgroundColor="Transparent">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenDetailsCommand}"
+                                                              CommandParameter="{Binding}" />
+                                    </Grid.GestureRecognizers>
+                                    <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
+                                            WidthRequest="32"
+                                            HeightRequest="32"
+                                            StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="16" />
+                                        </Border.StrokeShape>
+                                        <Label Text="i"
+                                               TextColor="{x:Static theme:AppColors.OnAccent}"
+                                               FontAttributes="Bold"
+                                               FontSize="15"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                                <!--#endregion -->
                             </Grid>
-                            <!--#endregion -->
+                        </uiViews:AspectRatioView>
 
-                            <!--#region Details button -->
-                            <!-- Opens the mod's details, whatever its state; the rest of the card installs or removes it.
-                                 The see-through grid around the button takes the tap, a little beyond the circle on
-                                 every side, so a tap just beside it still counts: a miss would install or remove the
-                                 mod. The margin keeps the circle where it was, 8 from the card's edges. -->
-                            <Grid Padding="4"
-                                  Margin="0,4,4,0"
-                                  HorizontalOptions="End"
-                                  VerticalOptions="Start"
-                                  BackgroundColor="Transparent">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenDetailsCommand}"
-                                                          CommandParameter="{Binding}" />
-                                </Grid.GestureRecognizers>
-                                <Border BackgroundColor="{x:Static theme:AppColors.StatusNotInstalled}"
-                                        WidthRequest="32"
-                                        HeightRequest="32"
-                                        StrokeThickness="0">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="16" />
-                                    </Border.StrokeShape>
-                                    <Label Text="i"
-                                           TextColor="{x:Static theme:AppColors.OnAccent}"
-                                           FontAttributes="Bold"
-                                           FontSize="15"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
-                                </Border>
-                            </Grid>
-                            <!--#endregion -->
-                        </Grid>
-                    </uiViews:AspectRatioView>
-
-                    <uiViews:ModCardTextView Grid.Row="1"
-                                           BindingContext="{Binding Card}" />
-                </Grid>
-            </Border>
+                        <uiViews:ModCardTextView Grid.Row="1"
+                                               BindingContext="{Binding Card}" />
+                    </Grid>
+                </Border>
+            </Grid>
         </DataTemplate>
         <!--#endregion -->
     </ContentPage.Resources>
@@ -184,9 +189,7 @@
                 <CollectionView.ItemsLayout>
                     <GridItemsLayout x:Name="_itemsLayout"
                                      Orientation="Vertical"
-                                     Span="2"
-                                     HorizontalItemSpacing="14"
-                                     VerticalItemSpacing="14" />
+                                     Span="2" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.EmptyView>
                     <Label Text="{Binding EmptyText}"
