@@ -54,12 +54,29 @@ public abstract class SettingsPageBase : ContentPage
             ShowUpdateRowWhenRequested();
     }
 
-    // A row that was not laid out yet has no place to scroll to; it is scrolled to once it has its size.
+    // A page that is shown again appears before its scroll view is back in the window, and a scroll before that is lost: it scrolls once the scroll view is loaded.
     private void ShowUpdateRowWhenRequested()
     {
         if (!_updateCard.TryTakeShowRequest())
             return;
 
+        SettingsScrollView.Loaded -= OnSettingsScrollViewLoaded;
+        if (SettingsScrollView.IsLoaded)
+            ScrollToUpdateRowWhenLaidOut();
+        else
+            SettingsScrollView.Loaded += OnSettingsScrollViewLoaded;
+    }
+
+    private void OnSettingsScrollViewLoaded(object? sender, EventArgs eventArgs)
+    {
+        SettingsScrollView.Loaded -= OnSettingsScrollViewLoaded;
+        ScrollToUpdateRowWhenLaidOut();
+    }
+
+    // A row that was not laid out yet has no place to scroll to; it is scrolled to once it has its size.
+    private void ScrollToUpdateRowWhenLaidOut()
+    {
+        UpdateRow.SizeChanged -= OnUpdateRowSizeChanged;
         if (UpdateRow.Height > 0)
             ScrollToUpdateRow();
         else
