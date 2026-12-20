@@ -2,6 +2,7 @@
 <!-- A filter's button: the colour and text of what is chosen, tinted in that colour; a tap opens the filter's options. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
              xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
              x:Class="AzurLaneModManager.Ui.Views.FilterButtonView"
              x:DataType="viewModels:ChipFilter">
@@ -30,8 +31,9 @@
                    VerticalOptions="Center"
                    LineBreakMode="TailTruncation" />
             <Label Grid.Column="2"
-                   Text="v"
-                   FontSize="12"
+                   Text="{x:Static theme:AppIcons.ChevronDown}"
+                   FontFamily="{x:Static theme:AppIcons.FontFamily}"
+                   FontSize="16"
                    Opacity="0.6"
                    VerticalOptions="Center" />
         </Grid>
