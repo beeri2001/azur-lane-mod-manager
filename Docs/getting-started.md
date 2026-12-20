@@ -23,7 +23,9 @@ Download the latest release from the [releases page](https://github.com/beeri200
 
 The Android app is not in an app store: you install the APK yourself.<br>
 Copy it to your phone or emulator and open it there.<br>
-Android asks you to allow installing apps from that source the first time.
+Android asks you to allow installing apps from that source the first time.<br>
+If **App scan recommended** appears, tap **Scan app**, or tap **More details** and then **Install without scanning**.<br>
+Google Play Protect shows this for app versions it has not seen before, so it can appear again when you update.
 
 ## Set up the PC
 
@@ -171,7 +173,9 @@ To update the Android app:
 1. In the Android app, open **Settings** and tap **Update** on the **Updates** row.<br>
    The row shows the download's progress, and **Cancel** stops it.
 2. Confirm the install in Android's installer.<br>
-   The first time, Android asks you to allow Azur Lane Mod Manager to install apps.
+   The first time, Android asks you to allow Azur Lane Mod Manager to install apps.<br>
+   If **App scan recommended** appears, see [Download the latest release](#download-the-latest-release).
+3. Open the app again: it closes while Android installs the update.
 
 The update always goes through Android's installer, never through Shizuku.<br>
 The Android app does not update while mods are being synced or installed.<br>
