@@ -11,7 +11,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [The desktop library's filters shift to the right when a filter is applied](desktop-filters-shift-with-the-mod-count.md) | Open (2026-12-19): the search box gets wider when its count goes from "11 mods" to "3 of 11 mods"; the count should grow to the left instead |
 | [More mod types, before the first release](more-mod-types.md) | Faction loading screens built (2026-12-09) and tried through the apps on MuMu: `newloading` is a type of its own, one mod per faction, the screen as the game shows it as preview; the mods on disk hold no other new type; which other types to support is still open |
 | [The preview editor's landscape result is cut off](preview-editor-landscape-result-off-screen.md) | Done (2026-12-06): the editor's frames and results scale with the window and always fit, the details pages show the 20:9 screen they assume, and the landscape page has the image behind its cards |
 | [The apps update themselves](self-update.md) | Built (2026-11-18), merged into `develop` (2026-11-29), the real-GitHub test with a test release still to do: the GitHub client reads the release's file list, the Api keeps the last release, downloads and serves its files, can be stopped and restarted through its routes, each launcher swaps in its program's new version with `--apply-update`, the tray program updates itself on `POST /server/update` and from its menu's "Update" item, and the desktop app updates itself from the Updates row in its settings, or only its mod server when that alone is outdated, and the Android app downloads the APK from the mod server and installs it through Android's installer, from the Updates row in its settings |
@@ -51,6 +50,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The desktop library's filters shift to the right when a filter is applied](desktop-filters-shift-with-the-mod-count.md) | Done (2026-12-20): the search box has one width, whatever is in it, and the count grows to the left |
 | [The home page counts installed mods that the library's "Installed" filter does not show](installed-count-differs-from-the-filter.md) | Done (2026-12-20): the "Installed" filter also shows installed mods that have an update or were deleted on the mod server |
 | [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Done (2026-12-20): the card keeps its picture until it is gone, and the uninstall of such a mod reports one change instead of two |
 | [The filter buttons show the letter "v" instead of a chevron](filter-buttons-real-chevrons.md) | Done (2026-12-20): the filter buttons show the icon font's chevron, in both apps |

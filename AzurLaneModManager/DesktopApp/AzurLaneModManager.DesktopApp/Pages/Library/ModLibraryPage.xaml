@@ -339,14 +339,11 @@
             <!--#endregion -->
 
             <!--#region Search and filters -->
-            <!-- The search box is at most as wide as the design's and gives up width first in a small window; the filters
-                 follow it. The number of mods stands inside the search box. -->
-            <Grid Grid.Row="1"
-                  ColumnDefinitions="*,Auto,Auto,Auto"
-                  ColumnSpacing="10"
-                  MaximumWidthRequest="940"
-                  HorizontalOptions="Start">
-                <Border Grid.Column="0"
+            <!-- The search box has one width, whatever is in it, and alone gives up width in a small window; the filters follow
+                 it. The number of mods stands inside the search box and grows to the left. -->
+            <FlexLayout Grid.Row="1">
+                <Border FlexLayout.Basis="360"
+                        MaximumWidthRequest="360"
                         HeightRequest="40"
                         Padding="16,0"
                         StrokeThickness="0"
@@ -376,20 +373,21 @@
                                TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
                     </Grid>
                 </Border>
-                <Border Grid.Column="1"
-                        Style="{StaticResource FilterButtonBackground}"
-                        IsVisible="{Binding Filters.HasFavourites}">
-                    <uiViews:FavouritesFilterView BindingContext="{Binding Filters}" />
-                </Border>
-                <Border Grid.Column="2"
-                        Style="{StaticResource FilterButtonBackground}">
-                    <uiViews:FilterButtonView BindingContext="{Binding Filters.TypeFilter}" />
-                </Border>
-                <Border Grid.Column="3"
-                        Style="{StaticResource FilterButtonBackground}">
-                    <uiViews:FilterButtonView BindingContext="{Binding Filters.SubTypeFilter}" />
-                </Border>
-            </Grid>
+                <HorizontalStackLayout FlexLayout.Shrink="0"
+                                       Padding="10,0,0,0"
+                                       Spacing="10">
+                    <Border Style="{StaticResource FilterButtonBackground}"
+                            IsVisible="{Binding Filters.HasFavourites}">
+                        <uiViews:FavouritesFilterView BindingContext="{Binding Filters}" />
+                    </Border>
+                    <Border Style="{StaticResource FilterButtonBackground}">
+                        <uiViews:FilterButtonView BindingContext="{Binding Filters.TypeFilter}" />
+                    </Border>
+                    <Border Style="{StaticResource FilterButtonBackground}">
+                        <uiViews:FilterButtonView BindingContext="{Binding Filters.SubTypeFilter}" />
+                    </Border>
+                </HorizontalStackLayout>
+            </FlexLayout>
             <!--#endregion -->
 
             <!--#region Mod cards -->
