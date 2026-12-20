@@ -340,7 +340,7 @@ public sealed class ModListViewModel : ViewModelBase
         IEnumerable<ModListItem> query =
             from item in _allItems
             where Filters.Matches(item.Card)
-            where selectedStatus is null || item.Status == selectedStatus
+            where selectedStatus is null || item.HasStatus(selectedStatus.Value)
             select item;
 
         List<ModListItem> matches = query.ToList();

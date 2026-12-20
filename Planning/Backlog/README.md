@@ -11,7 +11,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
-| [The home page counts installed mods that the library's "Installed" filter does not show](installed-count-differs-from-the-filter.md) | Open (bug, 2026-12-19): mods deleted on the mod server, or with an update, are counted but have a status of their own in the library |
 | [The desktop library's filters shift to the right when a filter is applied](desktop-filters-shift-with-the-mod-count.md) | Open (2026-12-19): the search box gets wider when its count goes from "11 mods" to "3 of 11 mods"; the count should grow to the left instead |
 | [More mod types, before the first release](more-mod-types.md) | Faction loading screens built (2026-12-09) and tried through the apps on MuMu: `newloading` is a type of its own, one mod per faction, the screen as the game shows it as preview; the mods on disk hold no other new type; which other types to support is still open |
 | [The preview editor's landscape result is cut off](preview-editor-landscape-result-off-screen.md) | Done (2026-12-06): the editor's frames and results scale with the window and always fit, the details pages show the 20:9 screen they assume, and the landscape page has the image behind its cards |
@@ -52,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The home page counts installed mods that the library's "Installed" filter does not show](installed-count-differs-from-the-filter.md) | Done (2026-12-20): the "Installed" filter also shows installed mods that have an update or were deleted on the mod server |
 | [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Done (2026-12-20): the card keeps its picture until it is gone, and the uninstall of such a mod reports one change instead of two |
 | [The filter buttons show the letter "v" instead of a chevron](filter-buttons-real-chevrons.md) | Done (2026-12-20): the filter buttons show the icon font's chevron, in both apps |
 | [The library's first row gets taller each time a card leaves the list](library-row-grows-when-a-card-leaves.md) | Done (2026-12-20): the space between the cards is part of the card itself; the list dropped its own spacing around a card that was being removed, which stretched the other cards of its row |

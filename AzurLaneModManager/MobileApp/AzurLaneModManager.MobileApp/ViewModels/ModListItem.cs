@@ -133,6 +133,23 @@ public sealed class ModListItem : ObservableObject
     }
 
     /// <summary>
+    /// Whether the state filter shows this card for <paramref name="status"/>: the status the card has, or <see cref="ModListStatus.Installed"/> for every
+    ///  mod that is installed.
+    /// An installed mod that has an update, or that was deleted on the mod server, says so on its card, but it is in the game all the same, and the home page counts it.
+    /// A card that says its state is not known is not shown for it.
+    /// </summary>
+    public bool HasStatus(ModListStatus status)
+    {
+        if (Status == status)
+            return true;
+
+        return status == ModListStatus.Installed
+            && Status != ModListStatus.Unknown
+            && Mod.InstallState is not null
+            && Mod.InstallState.Status == ModInstallStatus.Installed;
+    }
+
+    /// <summary>
     /// Show the names of the mod's ships as the app knows them now.
     /// </summary>
     public void ShowShips() =>

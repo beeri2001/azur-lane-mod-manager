@@ -78,6 +78,7 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    from the categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
    with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
    button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
+   "Installed" shows every installed mod, also one whose card says "Update available" or "Deleted from mod server" (2026-12-20).
    The favourites filter (2026-12-19), a heart with the number of favourites, stands next to the search box and has no name in the
    button, so the other three keep room for theirs on a narrow screen ([Backlog/mod-groups.md](Backlog/mod-groups.md)).
    The search box shows "X of Y mods" at its right end. The filters are kept when leaving and returning to the page.
