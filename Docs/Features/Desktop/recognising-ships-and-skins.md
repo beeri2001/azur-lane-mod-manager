@@ -1,12 +1,12 @@
-# [Desktop] Recognizing ships and skins
+# [Desktop] Recognising ships and skins
 
 **Import** > Drop or choose mods > Review mods
 
-The app recognizes which ship & skin a mod is for by its files.<br>
+The app recognises which ship & skin a mod is for by its files.<br>
 Renamed files work too.
 
-*Recognized ship and type in the review:*<br>
-<img src="../../Resources/Images/desktop-recognized-ship.png" alt="Mod in the review with its recognized ship and type" width="640">
+*Recognised ship and type in the review:*<br>
+<img src="../../Resources/Images/desktop-recognised-ship.png" alt="Mod in the review with its recognised ship and type" width="640">
 
 When possible, mods are named after the directory they are in.<br>
 When a directory contains multiple mods / versions, the app determines the name itself.<br>

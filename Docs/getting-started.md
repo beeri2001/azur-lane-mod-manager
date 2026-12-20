@@ -54,7 +54,7 @@ Its Shizuku setup shows where Shizuku stands and what to do next, one step at a 
    On a rooted phone or emulator, Shizuku can start with root.
 3. **Permission needed**: Azur Lane Mod Manager needs Shizuku's permission to read and change Azur Lane's files, and to check whether Azur Lane is running.<br>
    Tap **Allow** and allow it.<br>
-   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's list of authorized apps, then come back.
+   If you denied it before, the app shows **Permission denied**: allow it in Shizuku's list of authorised apps, then come back.
 4. **Shizuku ready**: Shizuku is running, and Azur Lane Mod Manager can use it.
 
 > **About Shizuku's access:** Shizuku gives the apps you allow in it the same rights as a computer connected over adb, or root on a rooted phone or emulator.<br>

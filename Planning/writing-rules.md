@@ -7,7 +7,7 @@ Apply them to new texts and to texts that are changed.
 ## Every text
 
 1. No "the" (nor "a", "this", "its") where the text reads well without it: "Opening the mod library" becomes "Opening mod library", "Its directory holds files of another skin" becomes "Directory holds files of another skin".<br>
-   "Its" stays where it says that something belongs to what the same text names: "Mod server cannot open its mod catalog".
+   "Its" stays where it says that something belongs to what the same text names: "Mod server cannot open its mod catalogue".
 2. Short is good: say what happens, not how ("Syncing mods", not "Syncing to the mod server").
 3. "Mod server", never "Api" or "server" alone.
 4. "Directory", never "folder" (for now).
@@ -15,6 +15,9 @@ Apply them to new texts and to texts that are changed.
 6. Sentence case: only the first word and names (Azur Lane, Shizuku) start with a capital.
 7. No code names, exception messages or file names the user never sees.
 8. No emojis.
+9. British spelling, with "-ise": "favourite", "colour", "recognise", "catalogue", "cancelled", "licence", also where another app or a source spells it the American way (Shizuku's "authorized apps").<br>
+   Names in code and code samples keep their own spelling (`ModCatalog`).<br>
+   "Program" and "dialog" stay: that is how British English writes them for software.
 
 ## App texts
 

@@ -30,8 +30,8 @@ public static partial class DisplayableText
         // The mod server could not read the ship list it fetched last, as a hint on the update and mod server cards, and on its own row in the settings.
         public const string ShipOrCharacterListTooNew = "Cannot update ship, character and skin lists";
         public const string ShipOrCharacterListTitle = "Ship, character and skin lists";
-        public const string ShipOrCharacterListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognize newer skins. Update the apps.";
-        public const string ShipOrCharacterListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognize newer skins.";
+        public const string ShipOrCharacterListTooNewWithUpdate = "They can no longer be updated, so importing and editing may not recognise newer skins. Update the apps.";
+        public const string ShipOrCharacterListTooNewWithoutUpdate = "This version can no longer update them. Importing and editing may not recognise newer skins.";
 
         // The apps' update: their buttons, what they ask before going on, and why they stopped.
         public const string Update = "Update";

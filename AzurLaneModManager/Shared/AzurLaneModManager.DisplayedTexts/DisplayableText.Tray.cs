@@ -27,11 +27,11 @@ public static partial class DisplayableText
         public const string StartWithWindowsNotChangedDetail = "Windows did not allow the change.";
         public const string NotUpdatedTitle = "Could not update mod server";
         public const string NotUpdatedDetail = "Update could not be unpacked or started, so the mod server keeps running as it was. Update again.";
-        public const string CatalogUnavailable = "Mod catalog unavailable";
-        public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalog";
-        public const string CatalogOfAnotherKindDetail = "The catalog file named in the mod server's settings file is another kind of database, so it was left alone. Change that setting to the mod catalog's file, then click Restart in the tray menu.";
-        public const string CatalogTooOldDetail = "The catalog is from a version too old to bring up to date, so it was left alone. Move it away and import the mods again.";
-        public const string CatalogFromNewerVersionDetail = "A newer version of the mod server has updated the catalog, so this one leaves it alone. Install that version or a newer one.";
+        public const string CatalogUnavailable = "Mod catalogue unavailable";
+        public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalogue";
+        public const string CatalogOfAnotherKindDetail = "The catalogue file named in the mod server's settings file is another kind of database, so it was left alone. Change that setting to the mod catalogue's file, then click Restart in the tray menu.";
+        public const string CatalogTooOldDetail = "The catalogue is from a version too old to bring up to date, so it was left alone. Move it away and import the mods again.";
+        public const string CatalogFromNewerVersionDetail = "A newer version of the mod server has updated the catalogue, so this one leaves it alone. Install that version or a newer one.";
 
         /// <summary>
         /// The state (tooltip and menu) while the mod server runs: "Running on port 36363".

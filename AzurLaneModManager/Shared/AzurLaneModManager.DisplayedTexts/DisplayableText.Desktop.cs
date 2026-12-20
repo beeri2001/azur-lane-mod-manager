@@ -119,7 +119,7 @@ public static partial class DisplayableText
             $"Below {gigabytes} GB free";
 
         public const string FetchableResources = "Online resources";
-        public const string FetchableResourcesExplanation = "The mod server fetches these resources from GitHub when it starts and every six hours. The apps use them to recognize ships, characters and skins in mods.";
+        public const string FetchableResourcesExplanation = "The mod server fetches these resources from GitHub when it starts and every six hours. The apps use them to recognise ships, characters and skins in mods.";
         public const string FetchableResourcesLoading = "Reading…";
         public const string FetchableResourcesNotConnected = "Not connected to mod server";
         public const string FetchableResourcesReadFailed = "Could not read from mod server";
@@ -232,7 +232,7 @@ public static partial class DisplayableText
 
         public const string FailureServerUnreachable = "Mod server could not be reached.";
         public const string FailureServerRefused = "Mod server refused it.";
-        public const string FailureServerCatalogUnavailable = "Mod server cannot open its mod catalog. Its tray icon or window says why.";
+        public const string FailureServerCatalogUnavailable = "Mod server cannot open its mod catalogue. Its tray icon or window says why.";
         public const string FailureDatabaseRefused = "The list of mods not imported was left as it is. It belongs to another version of the app, or is not this app's.";
         public const string FailureAccessDenied = "Windows did not allow access to a file or directory.";
         public const string FailureFileMissing = "A file or directory it needed is not there.";

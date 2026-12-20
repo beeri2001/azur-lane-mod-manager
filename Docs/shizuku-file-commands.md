@@ -20,7 +20,7 @@ including against real game data and a real mod (see "Verified against real game
 
 All of `ls stat find cat cp mv rm mkdir test wc cmp head dd sha256sum od` live in `/system/bin` on both.
 `ext_data_rw` is what lets the shell user into other apps' `Android/data`.
-The exact package capitalization `YoStarEN` was confirmed by `pm list packages` on both devices.
+The exact package capitalisation `YoStarEN` was confirmed by `pm list packages` on both devices.
 
 ## Paths (EN/Global)
 
@@ -83,7 +83,7 @@ The phone's baseline is high because it is connected over wireless adb. Over bas
 (An earlier version of the emulator numbers was invalid: one run used an unsupported specifier and one had an unquoted `|`.
 They were re-measured.)
 
-## Error behavior (read side)
+## Error behaviour (read side)
 
 Exit codes are not informative: everything is `1`. Classify by stderr text.
 
@@ -121,7 +121,7 @@ Surprises to remember:
 - `mkdir D` on an **existing** directory (no `-p`) is inconsistent: the emulator (toybox 0.8.4) returned exit 0 with no error,
   the phone (0.8.12) returned exit 1 with `File exists`. Do not rely on either; check with `test -d` first.
 - A first binary test appeared to fail: a 4096-byte input arrived as 95 bytes. Cause: `adb.exe` on Windows treats byte `0x1A`
-  (Ctrl-Z) on stdin as end-of-file; the first `0x1A` in that data was at offset 95. This is a test-harness artifact
+  (Ctrl-Z) on stdin as end-of-file; the first `0x1A` in that data was at offset 95. This is a test-harness artefact
   (Windows `adb.exe`), not a device or `cat` problem. It should not apply to Shizuku's file-descriptor pipes, but that is unverified for stdin (see "Not verified").
 
 ## Verified through Shizuku (M4, 2026-09-20)

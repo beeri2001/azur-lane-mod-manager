@@ -23,7 +23,7 @@ public static partial class DisplayableText
         public const string GrantPermission = "Allow";
 
         public const string PermissionDeniedStatus = "Permission denied";
-        public const string PermissionDeniedDetail = "Allow Azur Lane Mod Manager in Shizuku's list of authorized apps, then come back.";
+        public const string PermissionDeniedDetail = "Allow Azur Lane Mod Manager in Shizuku's list of authorised apps, then come back.";
 
         public const string ReadyStatus = "Shizuku ready";
         public const string ReadyDetail = "Shizuku is running, and Azur Lane Mod Manager can use it.";

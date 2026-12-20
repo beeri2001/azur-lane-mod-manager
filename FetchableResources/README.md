@@ -7,5 +7,5 @@ every six hours after (`AzurLaneModManager.Api.FetchableResources`; see `Plannin
 
 | File | What it is | Taken in by |
 |---|---|---|
-| `ships.json` | The game's ships and their skins: ids, names (English, Japanese), the skins' painting keys, kinds and features, and the link between two keys of one skin. Its fields and their values are in [ships.json.shape.md](ships.json.shape.md); how it is used is in `Planning/api.md`, "Ship catalog" | `ShipCatalogService` |
-| `characters.json` | The game's characters that are not ships, such as TB, Navi or the Explorer: ids, names (English, Japanese), their paintings' keys and their outfits. Its fields are in [characters.json.shape.md](characters.json.shape.md); how it is used is in `Planning/api.md`, "Character catalog" | `CharacterCatalogService` |
+| `ships.json` | The game's ships and their skins: ids, names (English, Japanese), the skins' painting keys, kinds and features, and the link between two keys of one skin. Its fields and their values are in [ships.json.shape.md](ships.json.shape.md); how it is used is in `Planning/api.md`, "Ship catalogue" | `ShipCatalogService` |
+| `characters.json` | The game's characters that are not ships, such as TB, Navi or the Explorer: ids, names (English, Japanese), their paintings' keys and their outfits. Its fields are in [characters.json.shape.md](characters.json.shape.md); how it is used is in `Planning/api.md`, "Character catalogue" | `CharacterCatalogService` |
