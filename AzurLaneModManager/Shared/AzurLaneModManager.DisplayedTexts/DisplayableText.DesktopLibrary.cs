@@ -19,8 +19,8 @@ public static partial class DisplayableText
         public const string VersionMismatchHint = "This app only works with a mod server of the same version. Update the apps, then search again.";
         public const string SearchAgain = "Search again";
         public const string LoadFailed = "Could not read mod server's library";
-        public const string CatalogUnavailable = "Mod server cannot open its mod catalog";
-        public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalog";
+        public const string CatalogUnavailable = "Mod server cannot open its mod catalogue";
+        public const string CatalogUnavailableTitle = "Mod server cannot open its mod catalogue";
         public const string CatalogUnavailableHint = "Its tray icon or window says why. Fix that, then search again.";
 
         public const string Ship = "Ship";

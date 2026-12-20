@@ -136,7 +136,7 @@ public static partial class DisplayableText
         public const string KeepUnusedFiles = "Keep with mod";
         public const string LeftOutNotGameFile = "Not one of the mod's game files";
         public const string LeftOutIntro = "Files and directories in none of the proposed mods, and why.";
-        public const string LeftOutNotRecognized = "Not recognized";
+        public const string LeftOutNotRecognized = "Not recognised";
         public const string LeftOutNotRecognizedHint = "Unknown to the app, or not usable in a mod. Check that nothing needed is among them.";
         public const string LeftOutInvalid = "Not a valid mod";
         public const string LeftOutInvalidHint = "Meant as a mod, but they break a rule, so they are not proposed. Fix them on disk and import again.";
@@ -211,7 +211,7 @@ public static partial class DisplayableText
 
         public const string NotConnected = "Not connected to mod server · names already on it are not checked";
         public const string TakenNamesFailed = "Could not read mod server's names · they are not checked";
-        public const string ShipOrCharacterListTooNew = "Ship, character and skin lists can no longer be updated · mods of newer skins are not recognized";
+        public const string ShipOrCharacterListTooNew = "Ship, character and skin lists can no longer be updated · mods of newer skins are not recognised";
 
         public const string ProblemNameMissing = "Enter a name.";
         public const string ProblemNameUsedTwice = "Another mod in this import has the same name. Give one of them another name.";

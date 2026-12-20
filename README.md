@@ -21,7 +21,7 @@ JP, CN and other clients are not supported yet.
 ## Desktop app
 
 - [Importing mods / mod directories](Docs/Features/Desktop/importing-mods.md).
-- [Recognizing the ship and skin of each mod](Docs/Features/Desktop/recognizing-ships-and-skins.md).
+- [Recognising the ship and skin of each mod](Docs/Features/Desktop/recognising-ships-and-skins.md).
 - [Reviewing mods before import](Docs/Features/Desktop/reviewing-mods-before-import.md).
 - [Searching and filtering the mod library](Docs/Features/Desktop/searching-and-filtering-the-mod-library.md).
 - [Marking mods as favourites](Docs/Features/Desktop/marking-mods-as-favourites.md).
