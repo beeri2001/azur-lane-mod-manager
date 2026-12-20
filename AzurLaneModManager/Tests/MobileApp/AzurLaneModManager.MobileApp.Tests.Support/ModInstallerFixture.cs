@@ -257,7 +257,8 @@ public sealed class ModInstallerFixture : IAsyncDisposable
     public async Task InstallAsync(Mod mod, bool replaceConflicts = false)
     {
         Mod current = await GetModAsync(mod.Id);
-        await ModInstaller.InstallAsync(current, replaceConflicts, TestContext.Current.CancellationToken);
+        ModInstallReplacement replacement = replaceConflicts ? ModInstallReplacement.InstalledModsAndUnknownModdedFiles : ModInstallReplacement.Nothing;
+        await ModInstaller.InstallAsync(current, replacement, TestContext.Current.CancellationToken);
     }
 
     /// <summary>

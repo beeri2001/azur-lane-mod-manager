@@ -33,6 +33,13 @@ public partial class MainPage : ContentPage
         _viewModel.ReportFinishedUpdateCommand.Execute(null);
     }
 
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        _viewModel.FavouritesInstall.ClearResult();
+    }
+
     // The scroll area's own size, not the page's: on a phone the page also holds the space kept free for the camera cutout and the system buttons.
     private void OnPageScrollViewSizeChanged(object? sender, EventArgs eventArgs)
     {

@@ -78,6 +78,8 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    from the categories and subcategories that occur in the catalog (free-form strings, not enums); the lists are alphabetical
    with "All ..." first. On a narrow (portrait) screen the three buttons share one row, so while nothing is chosen a
    button just says "State", "Type" or "Subtype" (the popup still lists "All ..."); a chosen value is shown in full.
+   The favourites filter (2026-12-19), a heart with the number of favourites, stands next to the search box and has no name in the
+   button, so the other three keep room for theirs on a narrow screen ([Backlog/mod-groups.md](Backlog/mod-groups.md)).
    The search box shows "X of Y mods" at its right end. The filters are kept when leaving and returning to the page.
    **Height (2026-10-13, user: the header and filters were too tall):** the search box and the filter buttons are less
    tall, the count has no line of its own, and in landscape the filters lie next to the search box in one row (in portrait
@@ -128,7 +130,9 @@ is just deleting the modded file: the game then re-downloads its own genuine cop
    bottom-left corner and the cards on the right. Since 2026-12-08 the page follows the theme: the image fades into
    white with light cards in the light theme, and into the dark page with dark cards in the dark theme. What a
    card tap and the page's buttons do is in one place, `ModInstallActions`. Since 2026-12-03 a mod with a broken install
-   or no longer installed has **Uninstall** next to **Install**.
+   or no longer installed has **Uninstall** next to **Install**. Since 2026-12-20 a heart to the right of these buttons adds the
+   mod to the favourites or takes it out; the home page has a card that installs or uninstalls all favourites
+   ([mod-groups.md](Backlog/mod-groups.md)).
 5. **Apply/remove progress + result.** Triggered by tapping the card: writes the mod's already-synced local files via
    the existing Shizuku writer, and records the result purely locally - there is no report to the Api, by decision (see
    `mobile-api-contract.md`). Built: a multi-file mod that partially succeeds (or an install/removal cut short by the

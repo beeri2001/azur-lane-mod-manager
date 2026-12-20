@@ -127,6 +127,13 @@ public static class AppColors
     public static readonly Color SelectionDeleteTextLight = FromHex(AppPalette.Selection.DeleteTextLight);
     public static readonly Color SelectionDeleteTextDark = FromHex(AppPalette.Selection.DeleteTextDark);
     public const double SelectionUnselectedOpacity = AppPalette.Selection.UnselectedOpacity;
+    public static readonly Color FavouriteHeart = FromHex(AppPalette.Favourite.Heart);
+    public static readonly Color FavouriteHeartEmpty = FromHex(AppPalette.Favourite.HeartEmpty);
+    public static readonly Color FavouriteHeartEmptyFill = FromHex(AppPalette.Favourite.HeartEmptyFill);
+    public static readonly Brush FavouriteShadow = new SolidColorBrush(FromHex(AppPalette.Favourite.Shadow));
+    public const float FavouriteShadowOpacity = AppPalette.Favourite.ShadowOpacity;
+    public static readonly Color FavouriteFilterOff = FromHex(AppPalette.Filter.All).WithAlpha(AppPalette.Filter.SelectionTintAlpha);
+    public static readonly Color FavouriteFilterOn = FromHex(AppPalette.Favourite.Heart).WithAlpha(AppPalette.Filter.SelectionTintAlpha);
     public static readonly Color SecondaryButtonBackgroundLight = FromHex(AppPalette.SecondaryButton.BackgroundLight);
     public static readonly Color SecondaryButtonBackgroundDark = FromHex(AppPalette.SecondaryButton.BackgroundDark);
     public static readonly Color SecondaryButtonTextLight = FromHex(AppPalette.SecondaryButton.TextLight);

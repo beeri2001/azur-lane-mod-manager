@@ -16,6 +16,7 @@ This directory holds the repository's single `.NET 11` solution, `AzurLaneModMan
   - `AzurLaneModManager.FetchableResources` - telling the apps when the mod server holds another version of a fetchable resource, such as the ships (`FetchableResourceVersionService`)
   - `AzurLaneModManager.FetchableResources.Reading` - what every fetchable resource's file must be, for the readers of the ships and the characters (`FetchableResourceReader`)
   - `AzurLaneModManager.Mods` - the mod model (mods, files, drafts, edits, install state, metadata and its file, search), finding the skin of a bundle and the ship or character it belongs to (`PaintingGroupFinder`, `ShipOrCharacterFinder`) and the event for a changed catalog
+  - `AzurLaneModManager.ModGroups` - the mod groups, of which the apps show the favourites: reading and changing them on the mod server (`ModGroupService`)
   - `AzurLaneModManager.Mods.Data` - the mod catalog database (EF Core and SQLite), shared by the Api and the mobile app
   - `AzurLaneModManager.Progress` - the central progress service: operations report their progress to it, and any UI reads it
   - `AzurLaneModManager.Progress.Ui` - the floating progress window the MAUI apps lay over every page, showing what the progress service reports
@@ -35,7 +36,7 @@ This directory holds the repository's single `.NET 11` solution, `AzurLaneModMan
   - `AzurLaneModManager.MobileApp` - MAUI Android app
   - `AzurLaneModManager.MobileApp.ApiIntegration` - finding the Api on the network from Android (`MobileApiDiscovery`)
   - `AzurLaneModManager.MobileApp.GameFileImport` - the import from Android (`GameFileImportService`): finding the modded files in the game that no library mod has, with the game's hash lists (`GameFileScanner`), and sending them to the Api (`GameFileSender`), which keeps them until the desktop app imports them
-  - `AzurLaneModManager.MobileApp.ModInstall` - the synced mods on the phone (`LocalModStorage`) and installing them into the game and removing them (`ModInstaller`)
+  - `AzurLaneModManager.MobileApp.ModInstall` - the synced mods on the phone (`LocalModStorage`) and installing them into the game and removing them, one (`ModInstaller`) or all of a group (`ModGroupInstaller`)
   - `AzurLaneModManager.MobileApp.ModSync` - copying the mods (`ModSyncService`) and the ships (`ShipSyncService`) from the Api to the phone
   - `AzurLaneModManager.MobileApp.ShizukuAccess` - Shizuku access for the mobile app: the bound Shizuku libraries, the service that tracks Shizuku's state, and reading and writing the game's files through it
   - `AzurLaneModManager.MobileApp.Updating` - the Android app's update (`MobileUpdateService`): downloading the APK from the Api (`ApkDownloader`), checking it and handing it to Android's installer (`IApkInstaller`)

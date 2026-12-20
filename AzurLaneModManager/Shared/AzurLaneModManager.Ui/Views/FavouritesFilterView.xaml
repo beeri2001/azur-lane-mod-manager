@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The favourites filter's button, a heart with the number of favourites, as tall as the other filters': a tap shows only the favourites, or every mod again. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:theme="clr-namespace:AzurLaneModManager.Ui.Theme"
+             xmlns:viewModels="clr-namespace:AzurLaneModManager.Ui.ViewModels"
+             xmlns:views="clr-namespace:AzurLaneModManager.Ui.Views"
+             x:Class="AzurLaneModManager.Ui.Views.FavouritesFilterView"
+             x:DataType="viewModels:ModFilters"
+             IsVisible="{Binding HasFavourites}"
+             SemanticProperties.Description="{Binding FavouritesText}">
+    <Border StrokeThickness="0">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="20" />
+        </Border.StrokeShape>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ToggleFavouritesCommand}" />
+        </Border.GestureRecognizers>
+        <!-- The tint is on the grid, not the border (see FilterButtonView). -->
+        <Grid ColumnDefinitions="Auto,Auto"
+              ColumnSpacing="6"
+              Padding="14,10"
+              BackgroundColor="{x:Static theme:AppColors.FavouriteFilterOff}">
+            <Grid.Triggers>
+                <DataTrigger TargetType="Grid"
+                             Binding="{Binding ShowsOnlyFavourites}"
+                             Value="True">
+                    <Setter Property="BackgroundColor" Value="{x:Static theme:AppColors.FavouriteFilterOn}" />
+                </DataTrigger>
+            </Grid.Triggers>
+            <views:FavouriteHeartView HeartSize="16"
+                                      VerticalOptions="Center"
+                                      IsFavourite="{Binding ShowsOnlyFavourites}"
+                                      EmptyColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+            <Label Grid.Column="1"
+                   Text="{Binding FavouriteCountText}"
+                   FontSize="13"
+                   VerticalOptions="Center"
+                   MaxLines="1" />
+        </Grid>
+    </Border>
+</ContentView>

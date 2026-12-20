@@ -31,6 +31,7 @@ public sealed class ModCard : ObservableObject
     private string _searchText = string.Empty;
     private ImageSource? _preview;
     private bool _isSelected;
+    private bool _isFavourite;
 
     /// <summary>
     /// The mod this card shows, as of the last <see cref="Update"/>.
@@ -132,6 +133,15 @@ public sealed class ModCard : ObservableObject
     {
         get => _isSelected;
         set => SetProperty(ref _isSelected, value);
+    }
+
+    /// <summary>
+    /// Whether the mod is one of the user's favourites, as the heart on the card and on the details page shows it.
+    /// </summary>
+    public bool IsFavourite
+    {
+        get => _isFavourite;
+        set => SetProperty(ref _isFavourite, value);
     }
 
     public ModCard(Mod mod, ModSearch modSearch, ShipOrCharacterNameFormatter shipOrCharacterNameFormatter, ModCategoryNamer categoryNamer)

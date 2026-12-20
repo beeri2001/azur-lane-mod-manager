@@ -1,5 +1,6 @@
 using AzurLaneModManager.Mods.Drafts;
 using AzurLaneModManager.Mods.Files;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,6 +30,10 @@ public class ModCatalogDbContext : DbContext
     public DbSet<InstalledModFile> InstalledModFiles => Set<InstalledModFile>();
 
     public DbSet<SentGameFile> SentGameFiles => Set<SentGameFile>();
+
+    public DbSet<ModGroup> ModGroups => Set<ModGroup>();
+
+    public DbSet<ModGroupMember> ModGroupMembers => Set<ModGroupMember>();
 
     public ModCatalogDbContext(DbContextOptions<ModCatalogDbContext> options)
         : base(options)

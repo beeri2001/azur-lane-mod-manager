@@ -1,5 +1,6 @@
 using AzurLaneModManager.DesktopApp.Navigation;
 using AzurLaneModManager.DesktopApp.Pages;
+using AzurLaneModManager.DesktopApp.Services;
 using AzurLaneModManager.DesktopApp.Startup;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
@@ -69,8 +70,11 @@ public class App : Application
         return window;
     }
 
-    private void OnWindowActivated(object? sender, EventArgs eventArgs) =>
+    private void OnWindowActivated(object? sender, EventArgs eventArgs)
+    {
         _eventBus.Publish(new AppWindowActivated());
+        _services.GetRequiredService<ModGroupRefreshService>().Start();
+    }
 
     private async Task RunAsync(IStartupJob job)
     {

@@ -1,4 +1,5 @@
 using AzurLaneModManager.Api.Tests.Support;
+using AzurLaneModManager.ApiContract.Requests.ModGroups;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.AzurLaneFiles;
@@ -10,6 +11,7 @@ using AzurLaneModManager.DesktopApp.Tests.Support;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Classification;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress.Snapshots;
 using AzurLaneModManager.Progress;
@@ -430,6 +432,42 @@ public sealed class ModEditServiceTests
         Assert.Equal(0, result.FailedCount);
         Assert.Equal(kept.Id, Assert.Single(await host.GetModsAsync()).Id);
         Assert.Equal([first.Id, second.Id], Assert.Single(published).ModIds);
+    }
+
+    [Fact]
+    public async Task SaysWhichFavouritesAnEditWouldTakeOutAndSavesItOnceAgreed()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        using TemporaryDirectory sources = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        EventBus eventBus = new EventBus(null, exception => throw exception);
+        List<ModEdited> published = [];
+        using IDisposable subscription = eventBus.Subscribe<ModEdited>(published.Add);
+        ModEditService service = CreateService(host, eventBus);
+        Mod mod = await TestMod.Factory.Create("Edited favourite").UploadAndCommitAsync(host);
+        Mod otherMod = await TestMod.Factory.Create("Other favourite").UploadAndCommitAsync(host);
+        ModGroup favourites = Assert.Single(await host.GetModGroupsAsync());
+        using HttpResponseMessage response = await host.SendAsync(new AddModsToGroupRequest(favourites.Id, [mod.Id, otherMod.Id]));
+        EditedModDetails details = new EditedModDetails(mod);
+        string sharedPath = otherMod.Files[0].TargetPath;
+        string sharedGamePath = sharedPath[(AzurLaneFileConstants.AssetBundlesDirectory.Length + 1)..];
+        details.AddFile(WriteFile(sources, "added", [1, 2, 3]), sharedGamePath, _categoryClassifier);
+
+        ModEditResult refusedResult = await service.SaveAsync(CreateApi(host), details);
+        int publishedAfterRefusal = published.Count;
+        Mod modAfterRefusal = Assert.Single(await host.GetModsAsync(), catalogMod => catalogMod.Id == mod.Id);
+        ModEditResult agreedResult = await service.SaveAsync(CreateApi(host), details, refusedResult.GroupOverlaps);
+        ModGroup favouritesAfterSave = Assert.Single(await host.GetModGroupsAsync());
+
+        Assert.Equal(ModEditOutcome.OverlapsInGroup, refusedResult.Outcome);
+        ModGroupOverlap overlap = Assert.Single(refusedResult.GroupOverlaps);
+        Assert.Equal(favourites.Id, overlap.GroupId);
+        Assert.Equal([otherMod.Id], overlap.ModIds);
+        Assert.Equal(0, publishedAfterRefusal);
+        Assert.Equal(mod.Revision, modAfterRefusal.Revision);
+        Assert.Equal(ModEditOutcome.Saved, agreedResult.Outcome);
+        Assert.Contains(agreedResult.EditedMod!.Files, file => file.TargetPath == sharedPath);
+        Assert.Equal(mod.Id, Assert.Single(favouritesAfterSave.Members).ModId);
     }
 
     private static ModEditService CreateService(ApiTestHost host, EventBus eventBus) =>

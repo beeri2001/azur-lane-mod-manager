@@ -1,5 +1,5 @@
 using AzurLaneModManager.Mods.Directories;
-
+using AzurLaneModManager.Mods.Groups;
 
 namespace AzurLaneModManager.Api.Edits;
 
@@ -17,21 +17,37 @@ public sealed class ModEditException : Exception
     /// </summary>
     public IReadOnlyList<string> MissingPaths { get; }
 
+    /// <summary>
+    /// For <see cref="ModEditRefusal.OverlapsInGroup"/>: the mods that would have to leave a group.
+    /// Empty for the other refusals.
+    /// </summary>
+    public IReadOnlyList<ModGroupOverlap> GroupOverlaps { get; }
+
     public ModEditException(ModEditRefusal refusal) : base($"The edit refused the request: {refusal}.")
     {
         Refusal = refusal;
         MissingPaths = [];
+        GroupOverlaps = [];
     }
 
     public ModEditException(ModEditRefusal refusal, Exception innerException) : base($"The edit refused the request: {refusal}.", innerException)
     {
         Refusal = refusal;
         MissingPaths = [];
+        GroupOverlaps = [];
     }
 
     public ModEditException(ModEditRefusal refusal, IReadOnlyList<string> missingPaths) : base($"The edit refused the request: {refusal}.")
     {
         Refusal = refusal;
         MissingPaths = missingPaths;
+        GroupOverlaps = [];
+    }
+
+    public ModEditException(ModEditRefusal refusal, IReadOnlyList<ModGroupOverlap> groupOverlaps) : base($"The edit refused the request: {refusal}.")
+    {
+        Refusal = refusal;
+        MissingPaths = [];
+        GroupOverlaps = groupOverlaps;
     }
 }

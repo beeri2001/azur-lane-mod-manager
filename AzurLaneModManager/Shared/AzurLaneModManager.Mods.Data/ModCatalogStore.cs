@@ -1,4 +1,5 @@
 using AzurLaneModManager.Mods.Files;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods.Install;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -115,15 +116,7 @@ public class ModCatalogStore
         // From the read on: the mod and its lists are read by separate queries, and no other write may come between them or between the read and this one.
         await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
-        IQueryable<Mod> query =
-            from mod in database.Mods
-                .Include(entity => entity.Files)
-                .Include(entity => entity.UnusedFiles)
-            where mod.Id == updatedMod.Id
-            select mod;
-
-        Mod? existingMod = await query.FirstOrDefaultAsync(cancellationToken);
-
+        Mod? existingMod = await FindModWithFilesAsync(database, updatedMod.Id, cancellationToken);
         if (existingMod is null)
             AddMod(database, updatedMod);
         else
@@ -131,6 +124,43 @@ public class ModCatalogStore
 
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Save a mod that was edited.
+    /// When it now changes the same game files as other mods in a group that does not allow that (<see cref="ModGroup.AllowsOverlappingMods"/>), those mods leave the
+    ///  group if <paramref name="agreedOverlaps"/> has all of them; otherwise nothing is saved.
+    /// Returns the overlaps that stopped the save, or an empty list when the mod was saved.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">There is no mod with that id.</exception>
+    public async Task<IReadOnlyList<ModGroupOverlap>> SaveEditedModAsync(
+        Mod editedMod, IReadOnlyList<ModGroupOverlap> agreedOverlaps, CancellationToken cancellationToken = default)
+    {
+        await using ModCatalogDbContext database = await _database.OpenAsync(cancellationToken);
+        // From the read on: no mod may join one of the groups between the check and the save.
+        await using IDbContextTransaction transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+
+        Mod existingMod = await FindModWithFilesAsync(database, editedMod.Id, cancellationToken)
+            ?? throw new InvalidOperationException($"The edited mod {editedMod.Id} is not in the catalog.");
+
+        // Only the added files are checked, so an edit that adds none is never refused.
+        IEnumerable<string> addedTargetPathQuery =
+            from file in editedMod.Files
+            where existingMod.Files.All(existingFile => existingFile.TargetPath != file.TargetPath)
+            select file.TargetPath;
+
+        List<string> addedTargetPaths = addedTargetPathQuery.ToList();
+        List<ModGroupMember> overlappingMembers = await ModGroupStore.FindEditOverlappingMembersAsync(database, editedMod.Id, addedTargetPaths, cancellationToken);
+        List<ModGroupOverlap> overlaps = ModGroupStore.CreateOverlaps(overlappingMembers);
+        if (!overlaps.All(overlap => overlap.IsCoveredBy(agreedOverlaps)))
+            return overlaps;
+
+        database.ModGroupMembers.RemoveRange(overlappingMembers);
+        UpdateMod(database, existingMod, editedMod);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return [];
     }
 
     /// <summary>
@@ -243,6 +273,18 @@ public class ModCatalogStore
         newMod.InstallState.ModId = newMod.Id;
 
         database.Mods.Add(newMod);
+    }
+
+    private static async Task<Mod?> FindModWithFilesAsync(ModCatalogDbContext database, Guid modId, CancellationToken cancellationToken)
+    {
+        IQueryable<Mod> query =
+            from mod in database.Mods
+                .Include(entity => entity.Files)
+                .Include(entity => entity.UnusedFiles)
+            where mod.Id == modId
+            select mod;
+
+        return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
     private static async Task<ModInstallState> FindOrAddInstallStateAsync(ModCatalogDbContext database, Guid modId, CancellationToken cancellationToken)

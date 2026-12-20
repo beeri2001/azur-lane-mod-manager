@@ -492,9 +492,31 @@
                             <VerticalStackLayout Spacing="6">
                                 <Label Text="{x:Static texts:DisplayableText+ModEditing.Name}"
                                        Style="{StaticResource FieldName}" />
-                                <Border Style="{StaticResource TextField}">
-                                    <Entry Text="{Binding Name}" />
-                                </Border>
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="8">
+                                    <Border Style="{StaticResource TextField}">
+                                        <Entry Text="{Binding Name}" />
+                                    </Border>
+                                    <!-- Changes the favourites at once; it is not part of the details to save. -->
+                                    <Grid Grid.Column="1"
+                                          WidthRequest="40"
+                                          HeightRequest="40"
+                                          VerticalOptions="Center"
+                                          BackgroundColor="Transparent"
+                                          IsVisible="{Binding Favourites.IsAvailable}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Favourites.ToggleCommand}"
+                                                                  CommandParameter="{Binding Card}" />
+                                        </Grid.GestureRecognizers>
+                                        <uiViews:FavouriteHeartView HeartSize="22"
+                                                                    HorizontalOptions="Center"
+                                                                    VerticalOptions="Center"
+                                                                    IsFavourite="{Binding Card.IsFavourite}"
+                                                                    EmptyColor="{AppThemeBinding Light={x:Static theme:AppColors.DetailsSecondaryTextLight}, Dark={x:Static theme:AppColors.DetailsSecondaryText}}"
+                                                                    AddText="{Binding Favourites.AddText}"
+                                                                    RemoveText="{Binding Favourites.RemoveText}" />
+                                    </Grid>
+                                </Grid>
                             </VerticalStackLayout>
                             <!-- The mod's ships as chips, then the search box, and under it the ships found for what is
                                  typed. -->
@@ -1022,6 +1044,9 @@
             </ScrollView>
         </Grid>
         <!--#endregion -->
+
+        <uiViews:FavouritesNoticeView BindingContext="{Binding Favourites}"
+                                      Margin="32,24" />
 
         <!--#region Back button -->
         <!-- The design's back button, the page's way back (Windows' own arrow in the title bar is hidden). -->

@@ -16,7 +16,7 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130175540_AddSentGameFiles";
+    public override string LastMigrationId => "20261219190403_AddModGroupAllowsOverlappingMods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -127,6 +127,54 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ModId");
 
                 b.ToTable("ModUnusedFiles");
+            });
+
+        modelBuilder.Entity("AzurLaneModManager.Mods.Groups.ModGroup", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("AllowsOverlappingMods")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("ModGroups");
+
+                b.HasData(
+                    new
+                    {
+                        Id = new Guid("6f0c2a51-3d84-4b7e-9a1c-f5e2b8d40c17"),
+                        AllowsOverlappingMods = false,
+                        Kind = 10,
+                        Name = "Favourites"
+                    });
+            });
+
+        modelBuilder.Entity("AzurLaneModManager.Mods.Groups.ModGroupMember", b =>
+            {
+                b.Property<Guid>("GroupId")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("ModId")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("AddedAt")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("GroupId", "ModId");
+
+                b.HasIndex("ModId");
+
+                b.ToTable("ModGroupMembers");
             });
 
         modelBuilder.Entity("AzurLaneModManager.Mods.Install.InstalledModFile", b =>
@@ -337,6 +385,21 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("AzurLaneModManager.Mods.Groups.ModGroupMember", b =>
+            {
+                b.HasOne("AzurLaneModManager.Mods.Groups.ModGroup", null)
+                    .WithMany("Members")
+                    .HasForeignKey("GroupId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("AzurLaneModManager.Mods.Mod", null)
+                    .WithMany()
+                    .HasForeignKey("ModId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("AzurLaneModManager.Mods.Install.InstalledModFile", b =>
             {
                 b.HasOne("AzurLaneModManager.Mods.Install.ModInstallState", null)
@@ -353,6 +416,11 @@ partial class ModCatalogDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AzurLaneModManager.Mods.Install.ModInstallState", "ModId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("AzurLaneModManager.Mods.Groups.ModGroup", b =>
+            {
+                b.Navigation("Members");
             });
 
         modelBuilder.Entity("AzurLaneModManager.Mods.Install.ModInstallState", b =>

@@ -5,6 +5,7 @@ using AzurLaneModManager.Mods.Files;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Groups;
 
 namespace AzurLaneModManager.Api.Edits;
 
@@ -18,6 +19,7 @@ public sealed class ModEditService
 {
     private readonly ModCatalogStore _modCatalogStore;
     private readonly ModDraftStore _modDraftStore;
+    private readonly ModGroupStore _modGroupStore;
     private readonly ModLibraryStorage _modLibraryStorage;
     private readonly ModDirectoryLayout _modDirectoryLayout;
     private readonly ILogger<ModEditService> _logger;
@@ -26,12 +28,14 @@ public sealed class ModEditService
     public ModEditService(
         ModCatalogStore modCatalogStore,
         ModDraftStore modDraftStore,
+        ModGroupStore modGroupStore,
         ModLibraryStorage modLibraryStorage,
         ModDirectoryLayout modDirectoryLayout,
         ILogger<ModEditService> logger)
     {
         _modCatalogStore = modCatalogStore;
         _modDraftStore = modDraftStore;
+        _modGroupStore = modGroupStore;
         _modLibraryStorage = modLibraryStorage;
         _modDirectoryLayout = modDirectoryLayout;
         _logger = logger;
@@ -207,12 +211,13 @@ public sealed class ModEditService
     /// Finish the edit: every announced file (and the new preview and card image) must have arrived.
     /// The mod's files and its catalog entry are changed, and its <see cref="Mod.Revision"/> goes up, so the phones fetch it again.
     /// When a file cannot be changed (in use), the edit stays open and the commit can be tried again.
+    /// Mods that change the same game files in a group that does not allow that leave the group when <paramref name="agreedGroupOverlaps"/> has all of them.
     /// </summary>
     /// <exception cref="ModEditException">
     /// The mod is not being edited or is gone, a file is still being received or the edit is being committed, something is missing, the name or its directory was taken
-    ///  in the meantime, or a file could not be changed.
+    ///  in the meantime, mods would have to leave a group without the user having agreed, or a file could not be changed.
     /// </exception>
-    public async Task<Mod> CommitAsync(Guid modId, CancellationToken cancellationToken = default)
+    public async Task<Mod> CommitAsync(Guid modId, IReadOnlyList<ModGroupOverlap> agreedGroupOverlaps, CancellationToken cancellationToken = default)
     {
         ModEdit edit = GetEdit(modId);
 
@@ -239,12 +244,25 @@ public sealed class ModEditService
             if (_modLibraryStorage.IsRenameBlocked(mod, edit.Start.Name))
                 throw new ModEditException(ModEditRefusal.DirectoryTaken);
 
+            // Saving checks this again; checked here too, so the mod's files are not touched when the user has to be asked first.
+            IEnumerable<string> addedTargetPathQuery =
+                from path in edit.Start.UploadedFilePaths
+                where mod.Files.All(file => file.TargetPath != path)
+                select path;
+
+            List<string> addedTargetPaths = addedTargetPathQuery.ToList();
+            IReadOnlyList<ModGroupOverlap> overlaps = await _modGroupStore.FindEditOverlapsAsync(modId, addedTargetPaths, cancellationToken);
+            if (!overlaps.All(overlap => overlap.IsCoveredBy(agreedGroupOverlaps)))
+                throw new ModEditException(ModEditRefusal.OverlapsInGroup, overlaps);
+
             AppliedModEdit appliedEdit = ApplyToFiles(mod, edit);
             Mod editedMod = CreateEditedMod(mod, edit);
 
             try
             {
-                await _modCatalogStore.UpsertModAsync(editedMod, cancellationToken);
+                IReadOnlyList<ModGroupOverlap> refusedOverlaps = await _modCatalogStore.SaveEditedModAsync(editedMod, agreedGroupOverlaps, cancellationToken);
+                if (refusedOverlaps.Count > 0)
+                    throw new ModEditException(ModEditRefusal.OverlapsInGroup, refusedOverlaps);
             }
             catch
             {

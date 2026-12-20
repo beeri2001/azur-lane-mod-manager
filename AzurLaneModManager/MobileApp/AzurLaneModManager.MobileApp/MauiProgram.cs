@@ -26,6 +26,8 @@ using AzurLaneModManager.MobileApp.ShizukuAccess.Connection;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Files;
 using AzurLaneModManager.MobileApp.ShizukuAccess.Processes;
 using AzurLaneModManager.MobileApp.Updating;
+using AzurLaneModManager.ModGroups;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Progress.Ui.ViewModels;
@@ -50,6 +52,7 @@ public static class MauiProgram
     private static readonly string[] FoundApiHttpClientNames =
     [
         ModSyncService.HttpClientName,
+        ModGroupClient.HttpClientName,
         ShipSyncService.HttpClientName,
         CharacterSyncService.HttpClientName,
         MobileUpdateService.HttpClientName,
@@ -121,6 +124,9 @@ public static class MauiProgram
             services.GetRequiredService<ISettingsStore>(),
             Path.Combine(FileSystem.CacheDirectory, "Update")));
         builder.Services.AddSingleton<MobileUpdateViewModel>();
+        builder.Services.AddSingleton<ModGroupClient>();
+        builder.Services.AddSingleton<IModGroupCache>(services => services.GetRequiredService<ModGroupStore>());
+        builder.Services.AddSingleton<ModGroupService>();
         builder.Services.AddSingleton<ModSyncService>();
         builder.Services.AddSingleton<ShipService>();
         builder.Services.AddSingleton<ShipSyncService>();
@@ -129,6 +135,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ShipAndCharacterService>();
         builder.Services.AddFetchableResourceVersions();
         builder.Services.AddSingleton<ModInstaller>();
+        builder.Services.AddSingleton<ModGroupInstaller>();
         builder.Services.AddSingleton<ModInstallActions>();
         builder.Services.AddSingleton<InstalledModsCheckService>();
         builder.Services.AddSingleton<UploadSpaceRule>();
@@ -137,6 +144,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<GameFileSender>();
         builder.Services.AddSingleton<GameFileImportService>();
         builder.Services.AddSingleton<GameFileImportViewModel>();
+        builder.Services.AddSingleton<FavouritesViewModel>();
+        builder.Services.AddSingleton<FavouritesInstallViewModel>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddSingleton<ModCardSizeService>();
         builder.Services.AddSingleton<PreviewImageLoader>();
@@ -159,10 +168,15 @@ public static class MauiProgram
 
         MauiApp app = builder.Build();
         WarmUpModCatalog(app.Services.GetRequiredService<ModCatalogStore>());
+        // The favourites the phone kept, for the hearts and the home page's card before the mod server is found.
+        Load(LoadModGroupsAsync, "Loading the mod groups");
         Load(app.Services.GetRequiredService<ShipSyncService>().LoadAsync, "Loading the ships");
         Load(app.Services.GetRequiredService<CharacterSyncService>().LoadAsync, "Loading the characters");
 
         return app;
+
+        Task LoadModGroupsAsync() =>
+            app.Services.GetRequiredService<ModGroupService>().LoadAsync();
 
         // A page with its view model: the page shows the view model, and view models ask for the page by view model.
         void AddPage<TPage, TViewModel>() where TPage : Page where TViewModel : ViewModelBase

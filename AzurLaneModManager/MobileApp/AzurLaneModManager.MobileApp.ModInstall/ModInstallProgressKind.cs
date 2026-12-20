@@ -17,6 +17,16 @@ public enum ModInstallProgressKind
     /// </summary>
     Uninstall = 11,
 
+    /// <summary>
+    /// Installing a group of mods, one step per mod.
+    /// </summary>
+    InstallGroup = 12,
+
+    /// <summary>
+    /// Uninstalling a group of mods, one step per mod.
+    /// </summary>
+    UninstallGroup = 13,
+
     #endregion
 
     #region Checking

@@ -34,6 +34,11 @@ to publish. This list collects what a first GitHub release still needs, from the
   release, not a pre-release, as GitHub's latest release skips those. To decide: who tags and publishes, and when (open
   point of the update check).
 
+## Features
+
+- [x] **Install or uninstall a group of mods at once** ([mod-groups.md](mod-groups.md)), for example the favourites
+  (2026-12-09).
+
 ## The release itself
 
 - [x] **Back up the release key** (done 2026-11-29): an APK signed with another key does not install over the earlier

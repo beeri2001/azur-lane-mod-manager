@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The mod groups as both apps use them: read from the Api, changed there, and kept in the app's own copy
+       (IModGroupCache), which is the phone's catalog or the desktop app's memory. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AzurLaneModManager.ApiContract\AzurLaneModManager.ApiContract.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.ApiSearch\AzurLaneModManager.ApiSearch.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Events\AzurLaneModManager.Events.csproj" />
+    <ProjectReference Include="..\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
+  </ItemGroup>
+
+</Project>

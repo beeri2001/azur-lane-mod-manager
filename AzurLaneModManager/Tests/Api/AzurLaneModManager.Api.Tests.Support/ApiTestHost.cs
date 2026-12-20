@@ -6,10 +6,12 @@ using AzurLaneModManager.Api.Updates;
 using AzurLaneModManager.ApiContract;
 using AzurLaneModManager.ApiContract.Requests;
 using AzurLaneModManager.ApiContract.Requests.Drafts;
+using AzurLaneModManager.ApiContract.Requests.ModGroups;
 using AzurLaneModManager.ApiContract.Requests.Mods;
 using AzurLaneModManager.Characters.Data;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Drafts;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Tests.Support.Catalogs;
 using AzurLaneModManager.Tests.Support;
@@ -132,6 +134,16 @@ public sealed class ApiTestHost : IAsyncDisposable
         using HttpResponseMessage response = await SendAsync(new GetModsRequest());
 
         return await ReadJsonAsync<List<Mod>>(response);
+    }
+
+    /// <summary>
+    /// The mod groups with their members, as the Api lists them for a <see cref="GetModGroupsRequest"/>.
+    /// </summary>
+    public async Task<List<ModGroup>> GetModGroupsAsync()
+    {
+        using HttpResponseMessage response = await SendAsync(new GetModGroupsRequest());
+
+        return await ReadJsonAsync<List<ModGroup>>(response);
     }
 
     /// <summary>

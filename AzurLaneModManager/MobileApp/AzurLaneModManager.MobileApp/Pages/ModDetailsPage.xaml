@@ -172,6 +172,9 @@
         </Grid>
         <!--#endregion -->
 
+        <uiViews:FavouritesNoticeView BindingContext="{Binding Favourites}"
+                                      Margin="16" />
+
         <!--#region Back button -->
         <!-- The page has no navigation bar, so it brings its own way back, under the status bar. -->
         <Grid SafeAreaEdges="Container"

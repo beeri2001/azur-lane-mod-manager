@@ -22,6 +22,33 @@
         </ToolbarItem>
     </ContentPage.ToolbarItems>
 
+    <ContentPage.Resources>
+        <!-- The favourites' buttons: faded while the favourites are being installed or uninstalled, as their colours are fixed. -->
+        <Style x:Key="FavouritesButton"
+               TargetType="Button">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="1" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.45" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+    </ContentPage.Resources>
+
     <ScrollView x:Name="PageScrollView"
                 SizeChanged="OnPageScrollViewSizeChanged">
         <!-- Two panels, placed by the code-behind: under each other in portrait, next to each other in landscape. -->
@@ -184,7 +211,7 @@
 
             <!--#region Library and game -->
             <Grid x:Name="ActionPanel"
-                  RowDefinitions="*,Auto"
+                  RowDefinitions="*,Auto,Auto"
                   RowSpacing="12">
                 <!--#region Library tile -->
                 <Border Grid.Row="0"
@@ -214,9 +241,80 @@
                 </Border>
                 <!--#endregion -->
 
+                <!--#region Favourites -->
+                <!-- How many are installed, and the buttons for all of them; under those, only what the last one could not do.
+                     A button with nothing to do is hidden, and the other one then takes the whole width. -->
+                <Border Grid.Row="1"
+                        Padding="16,14"
+                        StrokeThickness="0"
+                        BindingContext="{Binding FavouritesInstall}"
+                        x:DataType="viewModels:FavouritesInstallViewModel"
+                        IsVisible="{Binding IsVisible}"
+                        BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.CardBackgroundLight}, Dark={x:Static theme:AppColors.CardBackgroundDark}}">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="12">
+                            <uiViews:FavouriteHeartView HeartSize="22"
+                                                        VerticalOptions="Center"
+                                                        IsFavourite="True" />
+                            <VerticalStackLayout Grid.Column="1"
+                                                 Spacing="2">
+                                <Label Text="{Binding Title}"
+                                       FontSize="16"
+                                       FontAttributes="Bold" />
+                                <Label Text="{Binding CountText}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light={x:Static theme:AppColors.PlaceholderTextLight}, Dark={x:Static theme:AppColors.PlaceholderTextDark}}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*"
+                              ColumnSpacing="10"
+                              IsVisible="{Binding HasFavourites}">
+                            <Button Text="{Binding InstallAllText}"
+                                    Style="{StaticResource FavouritesButton}"
+                                    Command="{Binding InstallAllCommand}"
+                                    IsVisible="{Binding IsInstallShown}"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{x:Static theme:AppColors.AccentAction}"
+                                    TextColor="{x:Static theme:AppColors.OnAccent}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button"
+                                                 Binding="{Binding IsUninstallShown}"
+                                                 Value="False">
+                                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <Button Grid.Column="1"
+                                    Text="{Binding UninstallAllText}"
+                                    Style="{StaticResource FavouritesButton}"
+                                    Command="{Binding UninstallAllCommand}"
+                                    IsVisible="{Binding IsUninstallShown}"
+                                    BackgroundColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonBackgroundLight}, Dark={x:Static theme:AppColors.SecondaryButtonBackgroundDark}}"
+                                    TextColor="{AppThemeBinding Light={x:Static theme:AppColors.SecondaryButtonTextLight}, Dark={x:Static theme:AppColors.SecondaryButtonTextDark}}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button"
+                                                 Binding="{Binding IsInstallShown}"
+                                                 Value="False">
+                                        <Setter Property="Grid.Column" Value="0" />
+                                        <Setter Property="Grid.ColumnSpan" Value="2" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <Label Text="{Binding ResultText}"
+                               IsVisible="{Binding HasResult}"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                </Border>
+                <!--#endregion -->
+
                 <!--#region Game button -->
                 <!-- Shown also while the game is not installed: disabled then, and saying so. -->
-                <Button Grid.Row="1"
+                <Button Grid.Row="2"
                         Text="{Binding GameButtonText}"
                         FontSize="16"
                         FontAttributes="Bold"

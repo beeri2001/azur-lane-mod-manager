@@ -8,6 +8,7 @@ namespace AzurLaneModManager.Api.Endpoints.Edits;
 public abstract class ModEditEndpoint : ApiEndpoint
 {
     private const string MissingPathsKey = "missing";
+    private const string GroupOverlapsKey = "groupOverlaps";
 
     private static readonly IReadOnlyDictionary<ModEditRefusal, int> StatusCodesByRefusal = new Dictionary<ModEditRefusal, int>
     {
@@ -31,20 +32,24 @@ public abstract class ModEditEndpoint : ApiEndpoint
         [ModEditRefusal.Incomplete] = StatusCodes.Status409Conflict,
         [ModEditRefusal.FilesInUse] = StatusCodes.Status409Conflict,
         [ModEditRefusal.NameTaken] = StatusCodes.Status409Conflict,
-        [ModEditRefusal.DirectoryTaken] = StatusCodes.Status409Conflict
+        [ModEditRefusal.DirectoryTaken] = StatusCodes.Status409Conflict,
+        [ModEditRefusal.OverlapsInGroup] = StatusCodes.Status409Conflict
     };
 
     /// <summary>
-    /// The answer to a refused request: the status for its reason, without a text (clients go by the status), and what is missing
-    ///  (<see cref="ModEditException.MissingPaths"/>) as a list named "missing" when something is.
+    /// The answer to a refused request: the status for its reason, without a text (clients go by the status).
+    /// What is missing (<see cref="ModEditException.MissingPaths"/>) is a list named "missing", when something is.
+    /// The mods that would have to leave a group (<see cref="ModEditException.GroupOverlaps"/>) are a list named "groupOverlaps", when there are any.
     /// </summary>
     protected static IResult Refuse(ModEditException exception)
     {
         int statusCode = StatusCodesByRefusal[exception.Refusal];
-        if (exception.MissingPaths.Count == 0)
-            return TypedResults.Problem(statusCode: statusCode);
+        Dictionary<string, object?> extensions = [];
+        if (exception.MissingPaths.Count > 0)
+            extensions[MissingPathsKey] = exception.MissingPaths;
 
-        Dictionary<string, object?> extensions = new Dictionary<string, object?> { [MissingPathsKey] = exception.MissingPaths };
+        if (exception.GroupOverlaps.Count > 0)
+            extensions[GroupOverlapsKey] = exception.GroupOverlaps;
 
         return TypedResults.Problem(statusCode: statusCode, extensions: extensions);
     }

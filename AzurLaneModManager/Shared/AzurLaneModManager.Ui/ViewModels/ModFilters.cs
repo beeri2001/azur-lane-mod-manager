@@ -1,12 +1,14 @@
+using System.Windows.Input;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mods;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Theme;
 
 namespace AzurLaneModManager.Ui.ViewModels;
 
 /// <summary>
-/// What narrows a mod library down in both apps: a text search and the type and subtype filters, which apply as soon as they change (<see cref="Changed"/>).
+/// What narrows a mod library down in both apps: a text search, the favourites and the type and subtype filters, which apply as soon as they change (<see cref="Changed"/>).
 /// An app adds filters of its own to <see cref="Chooser"/>, the popup they share.
 /// </summary>
 public sealed class ModFilters : ObservableObject
@@ -15,6 +17,10 @@ public sealed class ModFilters : ObservableObject
     private readonly ModCategoryNamer _categoryNamer;
     private string _searchText = string.Empty;
     private string _resultSummary = string.Empty;
+    private string _favouritesText = string.Empty;
+    private string _favouriteCountText = string.Empty;
+    private bool _hasFavourites;
+    private bool _showsOnlyFavourites;
 
     /// <summary>
     /// The popup that shows a filter's options.
@@ -45,7 +51,45 @@ public sealed class ModFilters : ObservableObject
     }
 
     /// <summary>
-    /// The search text, the type or the subtype changed.
+    /// Whether the app knows the favourites, so the library can be narrowed down to them.
+    /// </summary>
+    public bool HasFavourites
+    {
+        get => _hasFavourites;
+        private set => SetProperty(ref _hasFavourites, value);
+    }
+
+    /// <summary>
+    /// The favourites filter's text: "Favourites · 12", with the group's own name.
+    /// </summary>
+    public string FavouritesText
+    {
+        get => _favouritesText;
+        private set => SetProperty(ref _favouritesText, value);
+    }
+
+    /// <summary>
+    /// Only the number of <see cref="FavouritesText"/>, next to the button's heart.
+    /// </summary>
+    public string FavouriteCountText
+    {
+        get => _favouriteCountText;
+        private set => SetProperty(ref _favouriteCountText, value);
+    }
+
+    /// <summary>
+    /// Whether only the favourites pass.
+    /// </summary>
+    public bool ShowsOnlyFavourites
+    {
+        get => _showsOnlyFavourites;
+        private set => SetProperty(ref _showsOnlyFavourites, value);
+    }
+
+    public ICommand ToggleFavouritesCommand { get; }
+
+    /// <summary>
+    /// The search text, the favourites filter, the type or the subtype changed.
     /// </summary>
     public event EventHandler? Changed;
 
@@ -57,6 +101,7 @@ public sealed class ModFilters : ObservableObject
         Chooser = new FilterChooser(errorReporter);
         TypeFilter = new ChipFilter(DisplayableText.ModList.TypeFilter, DisplayableText.ModList.AllTypes, Chooser, errorReporter);
         SubTypeFilter = new ChipFilter(DisplayableText.ModList.SubTypeFilter, DisplayableText.ModList.AllSubTypes, Chooser, errorReporter);
+        ToggleFavouritesCommand = new RelayCommand(_ => ToggleFavourites(), null, errorReporter, DisplayableText.Actions.Filters.ToggleFavourites);
         TypeFilter.SelectionChanged += OnFilterSelectionChanged;
         SubTypeFilter.SelectionChanged += OnFilterSelectionChanged;
     }
@@ -71,10 +116,24 @@ public sealed class ModFilters : ObservableObject
     }
 
     /// <summary>
-    /// Whether <paramref name="card"/> passes the search and the type and subtype filters.
+    /// Offer to show only <paramref name="favourites"/>, or no longer when the app does not know them (null).
+    /// The cards say themselves whether they are one (<see cref="ModCard.IsFavourite"/>).
+    /// </summary>
+    public void ShowFavourites(ModGroup? favourites)
+    {
+        int modCount = favourites?.Members.Count ?? 0;
+        FavouritesText = favourites is null ? string.Empty : DisplayableText.ModGroups.Filter(favourites.Name, modCount);
+        FavouriteCountText = modCount.ToString();
+        HasFavourites = favourites is not null;
+        ShowsOnlyFavourites = ShowsOnlyFavourites && HasFavourites;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="card"/> passes the search, the favourites filter and the type and subtype filters.
     /// </summary>
     public bool Matches(ModCard card) =>
-        _modSearch.Matches(card.SearchText, _searchText.Trim())
+        (card.IsFavourite || !_showsOnlyFavourites)
+            && _modSearch.Matches(card.SearchText, _searchText.Trim())
             && TypeFilter.Matches(card.Category)
             && SubTypeFilter.Matches(card.SubCategory);
 
@@ -83,6 +142,12 @@ public sealed class ModFilters : ObservableObject
     /// </summary>
     public void ShowResult(int matchCount, int modCount) =>
         ResultSummary = matchCount == modCount ? DisplayableText.ModList.ModCount(modCount) : DisplayableText.ModList.MatchCount(matchCount, modCount);
+
+    private void ToggleFavourites()
+    {
+        ShowsOnlyFavourites = !ShowsOnlyFavourites;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     private void OnFilterSelectionChanged(object? sender, EventArgs eventArgs) =>
         Changed?.Invoke(this, EventArgs.Empty);

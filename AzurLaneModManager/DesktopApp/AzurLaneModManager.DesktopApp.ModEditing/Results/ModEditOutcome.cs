@@ -23,6 +23,12 @@ public enum ModEditOutcome
     /// </summary>
     ModGone = 21,
 
+    /// <summary>
+    /// The mod would change the same game files as other mods in a group that does not allow that (<see cref="ModEditResult.GroupOverlaps"/>); it can be saved once the
+    ///  user agrees that those leave the group.
+    /// </summary>
+    OverlapsInGroup = 22,
+
     #endregion
 
     #region Failed

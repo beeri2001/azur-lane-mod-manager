@@ -327,6 +327,8 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
   filters (`ModFilters`, with a `ChipFilter` per filter, `FilterButtonView`, and the popup `FilterChooser` with
   `FilterChooserView`; the phone adds its state filter to the same popup), and the in-place update of a filtered list
   (`FilteredItems`). `ModSearch` was already shared (in `Mods`).
+- Built shared on 2026-12-19, for the favourites ([Backlog/mod-groups.md](Backlog/mod-groups.md)): the heart, its filter and the
+  notice (`FavouriteHeartView`, `FavouritesFilterView`, `FavouritesNoticeView`) with `FavouritesViewModel`, one per app.
 - Per app: the phone's card status and install button; the desktop's sidebar, the import review and the editors.
 
 ### What the Api still needs

@@ -7,6 +7,7 @@ using AzurLaneModManager.DesktopApp.ModEditing.Results;
 using AzurLaneModManager.Events;
 using AzurLaneModManager.Mods;
 using AzurLaneModManager.Mods.Edits;
+using AzurLaneModManager.Mods.Groups;
 using AzurLaneModManager.Mods.Previews;
 using AzurLaneModManager.Progress.Steps;
 using AzurLaneModManager.Progress;
@@ -42,12 +43,14 @@ public sealed class ModEditService
     /// <summary>
     /// Save <paramref name="details"/> on <paramref name="api"/>: the mod gets them with a new revision, its files as <paramref name="details"/> has them, and its
     ///  preview kept, replaced or removed.
+    /// When the mod would change the same game files as other mods in a group that does not allow that, it stays as it was and the result names them
+    ///  (<see cref="ModEditOutcome.OverlapsInGroup"/>), unless the user agreed that they leave: <paramref name="agreedGroupOverlaps"/>, from that result.
     /// </summary>
     /// <exception cref="InvalidOperationException">A gained file is unusable (<see cref="EditedModDetails.FindFileProblems"/>).</exception>
-    public async Task<ModEditResult> SaveAsync(DiscoveredApi api, EditedModDetails details)
+    public async Task<ModEditResult> SaveAsync(DiscoveredApi api, EditedModDetails details, IReadOnlyList<ModGroupOverlap>? agreedGroupOverlaps = null)
     {
         ModEditStart start = details.ToEditStart();
-        ModEditResult result = await EditAsync(api, details.Mod.Id, start, details);
+        ModEditResult result = await EditAsync(api, details.Mod.Id, start, details, agreedGroupOverlaps ?? []);
         if (result.EditedMod is not null)
             _eventBus.Publish(new ModEdited(result.EditedMod));
 
@@ -68,7 +71,7 @@ public sealed class ModEditService
         byte[]? cardImage = await _cardImageCreator.CreateAsync(preview, placement);
         start.CardImageChange = cardImage is not null ? ModPreviewChange.Replace : ModPreviewChange.Remove;
 
-        ModEditResult result = await SendEditAsync(api, mod.Id, start, details, null, cardImage);
+        ModEditResult result = await SendEditAsync(api, mod.Id, start, details, null, cardImage, []);
         if (result.EditedMod is not null)
             _eventBus.Publish(new ModEdited(result.EditedMod));
 
@@ -105,7 +108,7 @@ public sealed class ModEditService
 
         // The copy has the name already, so only other changes need an edit.
         bool hasOtherChanges = details.FindChanges().Any(field => field != ModDetailsField.Name);
-        ModEditResult result = hasOtherChanges ? await EditAsync(api, copy.Id, start, details) : new ModEditResult(ModEditOutcome.Saved, copy);
+        ModEditResult result = hasOtherChanges ? await EditAsync(api, copy.Id, start, details, []) : new ModEditResult(ModEditOutcome.Saved, copy);
         if (result.EditedMod is not null)
         {
             _eventBus.Publish(new ModCopied(result.EditedMod));
@@ -193,7 +196,8 @@ public sealed class ModEditService
     }
 
     // Edits the mod with modId to start, sending the files and the preview of details that change.
-    private async Task<ModEditResult> EditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details)
+    private async Task<ModEditResult> EditAsync(
+        DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details, IReadOnlyList<ModGroupOverlap> agreedGroupOverlaps)
     {
         // A new preview gets a card image of its own, centred as the edit places it; it is created before the edit starts, which says whether one follows, and a preview
         //  Windows cannot read as an image gets none.
@@ -213,11 +217,18 @@ public sealed class ModEditService
         if (cardImage is not null)
             start.CardImageChange = ModPreviewChange.Replace;
 
-        return await SendEditAsync(api, modId, start, details, preview, cardImage);
+        return await SendEditAsync(api, modId, start, details, preview, cardImage, agreedGroupOverlaps);
     }
 
     // Edits the mod with modId to start: the files of details that change, the new preview and the new card image.
-    private async Task<ModEditResult> SendEditAsync(DiscoveredApi api, Guid modId, ModEditStart start, EditedModDetails details, byte[]? preview, byte[]? cardImage)
+    private async Task<ModEditResult> SendEditAsync(
+        DiscoveredApi api,
+        Guid modId,
+        ModEditStart start,
+        EditedModDetails details,
+        byte[]? preview,
+        byte[]? cardImage,
+        IReadOnlyList<ModGroupOverlap> agreedGroupOverlaps)
     {
         // Nothing cancels a save: a TaskCanceledException from the client means the mod server did not answer in time.
         await CancelLeftEditAsync(api, modId);
@@ -244,13 +255,19 @@ public sealed class ModEditService
         try
         {
             await SendFilesAsync(api, modId, details, preview, cardImage);
-            Mod editedMod = await _modEditClient.CommitAsync(api, modId, CancellationToken.None);
+            Mod editedMod = await _modEditClient.CommitAsync(api, modId, agreedGroupOverlaps, CancellationToken.None);
             return new ModEditResult(ModEditOutcome.Saved, editedMod);
         }
         // The mod was deleted meanwhile, which ended the edit.
         catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.NotFound)
         {
             return new ModEditResult(ModEditOutcome.ModGone, null);
+        }
+        // The edit does not stay open while the user decides: it would keep the mod from being edited elsewhere, so agreeing sends it again.
+        catch (ModGroupOverlapException exception)
+        {
+            await CancelEditAsync(api, modId);
+            return new ModEditResult(exception.GroupOverlaps);
         }
         // The name was taken meanwhile.
         catch (ModServerRefusedException exception) when (exception.Refusal == ModServerRefusal.Conflict)
