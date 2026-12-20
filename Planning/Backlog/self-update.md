@@ -323,8 +323,8 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - Still to try by hand on the Android app: a real phone.
 - Still to try by hand on the desktop app: "Update mod server" until the app uses the updated mod server, and an
   update of the mod server while a desktop app opened from the tray menu runs.
-- By hand, before the first release: a test release on a test repository (the real one is private, so GitHub refuses
-  its files as it refuses its releases), the desktop app and tray updated from it, and the APK installed on MuMu.
+- By hand, before the first release: two test releases in this repository, once it is public (decided 2026-12-20), with
+  the desktop app, the tray and the Android app (on MuMu and a real phone) updated from the first to the second.
 
 ## Decided (user, 2026-11-17)
 
