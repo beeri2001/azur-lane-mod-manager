@@ -27,6 +27,8 @@ public static partial class DisplayableText
         public const string ApiNotFoundHint = "Tap to search again";
         public const string ApiVersionMismatch = "Version mismatch";
         public const string ApiVersionMismatchHint = "Update apps";
+        public const string ApiPermissionRequired = "Permission needed";
+        public const string ApiPermissionRequiredHint = "Tap to allow";
 
         public const string SyncTitle = "Library sync";
         public const string SyncNotSynced = "Not synced yet";
@@ -40,6 +42,7 @@ public static partial class DisplayableText
 
         public const string SyncNoApiFound = "No mod server found";
         public const string SyncApiVersionMismatch = "Version mismatch · update apps";
+        public const string SyncApiPermissionRequired = "Allow access on Mod server card";
         public const string SyncApiUnreachable = "Mod server not answering";
         public const string SyncApiError = "Mod server error";
         public const string SyncInvalidAnswer = "Unreadable answer from mod server";

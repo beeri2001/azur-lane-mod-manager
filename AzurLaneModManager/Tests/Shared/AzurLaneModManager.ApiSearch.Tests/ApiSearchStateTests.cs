@@ -77,6 +77,46 @@ public sealed class ApiSearchStateTests
     }
 
     [Fact]
+    public void ASearchWithoutPermissionForTheLocalNetworkEndsAsPermissionRequired()
+    {
+        int searchId = _searchState.BeginSearch();
+
+        Assert.True(_searchState.TryReportPermissionRequired(searchId));
+        Assert.False(_searchState.TryReportNotFound(searchId));
+
+        Assert.False(_searchState.IsCurrent(searchId));
+        Assert.Equal(ApiDiscoveryState.PermissionRequired, _searchState.State);
+        Assert.Null(_searchState.Api);
+        Assert.Null(_searchState.AnsweringApi);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.PermissionRequired], GetPublishedStates());
+    }
+
+    // A saved address outside the local network (a VPN) answers without the permission.
+    [Fact]
+    public void AnApiThatAnsweredWithoutThePermissionStaysFound()
+    {
+        int searchId = _searchState.BeginSearch();
+        _searchState.TryReportFound(searchId, CreateApi("http://100.64.0.20:36363/"));
+
+        Assert.False(_searchState.TryReportPermissionRequired(searchId));
+
+        Assert.Equal(ApiDiscoveryState.Found, _searchState.State);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.Found], GetPublishedStates());
+    }
+
+    [Fact]
+    public void ASearchAfterThePermissionWasGivenCanFindTheApi()
+    {
+        _searchState.TryReportPermissionRequired(_searchState.BeginSearch());
+
+        int searchId = _searchState.BeginSearch();
+
+        Assert.Equal(ApiDiscoveryState.Searching, _searchState.State);
+        Assert.True(_searchState.TryReportFound(searchId, CreateApi("http://192.168.1.20:36363/")));
+        Assert.Equal(ApiDiscoveryState.Found, _searchState.State);
+    }
+
+    [Fact]
     public void ANewSearchForgetsTheApiOfAnotherBuild()
     {
         _searchState.ReportOtherVersion(CreateApi("http://192.168.1.21:36363/"));

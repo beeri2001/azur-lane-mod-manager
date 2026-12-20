@@ -62,6 +62,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly ShizukuService _shizukuService;
     private readonly ShizukuFormLauncher _shizukuFormLauncher;
     private readonly MobileApiDiscovery _apiDiscovery;
+    private readonly LocalNetworkPermissionRequester _localNetworkPermissionRequester;
     private readonly ModSyncService _modSyncService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
     private readonly ModCatalogStore _modCatalogStore;
@@ -157,6 +158,7 @@ public sealed class MainViewModel : ViewModelBase
         ShizukuService shizukuService,
         ShizukuFormLauncher shizukuFormLauncher,
         MobileApiDiscovery apiDiscovery,
+        LocalNetworkPermissionRequester localNetworkPermissionRequester,
         ModSyncService modSyncService,
         FetchableResourceVersionService fetchableResourceVersionService,
         ModCatalogStore modCatalogStore,
@@ -174,6 +176,7 @@ public sealed class MainViewModel : ViewModelBase
         _shizukuService = shizukuService;
         _shizukuFormLauncher = shizukuFormLauncher;
         _apiDiscovery = apiDiscovery;
+        _localNetworkPermissionRequester = localNetworkPermissionRequester;
         _modSyncService = modSyncService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
         _modCatalogStore = modCatalogStore;
@@ -221,6 +224,7 @@ public sealed class MainViewModel : ViewModelBase
         if (!_startupDone)
         {
             _startupDone = true;
+            await _localNetworkPermissionRequester.RequestAsync();
             _apiDiscovery.Start();
         }
         else
@@ -236,7 +240,8 @@ public sealed class MainViewModel : ViewModelBase
         await FavouritesInstall.RefreshAsync();
     }
 
-    // With a notice of the update check, or a mod server of another version, the settings show the update row; otherwise the mod server is searched for again.
+    // With a notice of the update check, or a mod server of another version, the settings show the update row.
+    // Without the permission for the local network, it is asked for again; otherwise the mod server is searched for again.
     private async Task TapApiCardAsync()
     {
         bool hasNotice = _apiDiscovery.State == ApiDiscoveryState.Found && _updateCard.ModServerNotice is not null;
@@ -244,6 +249,13 @@ public sealed class MainViewModel : ViewModelBase
         {
             _updateCard.RequestShow();
             await _navigationService.PushAsync<SettingsViewModel>();
+            return;
+        }
+
+        if (_apiDiscovery.State == ApiDiscoveryState.PermissionRequired)
+        {
+            await _localNetworkPermissionRequester.RequestAgainAsync();
+            _apiDiscovery.StartIfPermitted();
             return;
         }
 
@@ -343,6 +355,9 @@ public sealed class MainViewModel : ViewModelBase
             case ApiDiscoveryState.NotFound:
                 ApiCard.Show(DisplayableText.Home.ApiNotFound, DisplayableText.Home.ApiNotFoundHint, AppColors.StatusWarning, needsAttention: true);
                 break;
+            case ApiDiscoveryState.PermissionRequired:
+                ApiCard.Show(DisplayableText.Home.ApiPermissionRequired, DisplayableText.Home.ApiPermissionRequiredHint, AppColors.StatusWarning, needsAttention: true);
+                break;
             case ApiDiscoveryState.OtherVersion:
                 ApiCard.Show(DisplayableText.Home.ApiVersionMismatch, DisplayableText.Home.ApiVersionMismatchHint, AppColors.StatusProblem, needsAttention: true);
                 break;
@@ -382,11 +397,15 @@ public sealed class MainViewModel : ViewModelBase
     private static string DescribeResult(ModSyncResult result) =>
         DisplayableText.Home.SyncResult(result.ModCount, result.AddedModCount + result.ChangedModCount + result.RemovedModCount, result.DownloadedFileCount);
 
-    // A sync finds no mod server when only one of another version answered; it says so then, with what to do instead of a retry, which cannot help.
+    // A sync finds no mod server when only one of another version answered, or without the permission for the local network.
+    // It says so then, with what to do instead of a retry, which cannot help.
     private string DescribeFailure(ModSyncFailure? failure)
     {
         if (failure == ModSyncFailure.NoApiFound && _apiDiscovery.State == ApiDiscoveryState.OtherVersion)
             return DisplayableText.Home.SyncApiVersionMismatch;
+
+        if (failure == ModSyncFailure.NoApiFound && _apiDiscovery.State == ApiDiscoveryState.PermissionRequired)
+            return DisplayableText.Home.SyncApiPermissionRequired;
 
         string text = failure is ModSyncFailure knownFailure && TextsBySyncFailure.TryGetValue(knownFailure, out string? knownText)
             ? knownText

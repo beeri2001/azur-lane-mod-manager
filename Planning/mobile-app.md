@@ -58,6 +58,9 @@ plan in [Tasks/find-mods-already-in-the-game.md](Tasks/find-mods-already-in-the-
 
 - Discover the Api automatically via mDNS/DNS-SD (Android `NsdManager`), falling back to manual IP entry if
   discovery fails (blocked multicast, etc.) - see [architecture-overview.md](architecture-overview.md).
+  Android 17 (API 37) and up need the `ACCESS_LOCAL_NETWORK` permission for it (`LocalNetworkPermission`). It is asked
+  for once at the first start; without it, only the saved address is asked, and the search ends as
+  `ApiDiscoveryState.PermissionRequired`. A tap on the Mod server card asks again, or opens Android's settings.
 - Cache the catalog and its own last-known install state locally in SQLite, so the app works (read-only)
   even when the Api is unreachable, and has something to diff against once it reconnects. Decided
   2026-09-23 (user) - see [mobile-api-contract.md](mobile-api-contract.md).
@@ -67,8 +70,6 @@ plan in [Tasks/find-mods-already-in-the-game.md](Tasks/find-mods-already-in-the-
 
 ## Open questions
 
-- Whether NsdManager discovery needs any extra Android permission handling beyond what Shizuku access
-  already requires (to verify once discovery is actually implemented).
 - Exact schema for the local SQLite cache - see [mobile-api-contract.md](mobile-api-contract.md)'s open
   questions.
 - How this connects to the planned full UI redesign (out of scope here; not to be conflated with it).

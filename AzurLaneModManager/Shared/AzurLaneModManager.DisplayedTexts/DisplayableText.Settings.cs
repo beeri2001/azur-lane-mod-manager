@@ -28,6 +28,7 @@ public static partial class DisplayableText
         public const string ServerChecking = "Checking connection…";
         public const string ServerNotFound = "Not found";
         public const string ServerVersionMismatch = "Version mismatch · update apps";
+        public const string ServerPermissionRequired = "Permission needed · allow Nearby devices in Android settings";
         public const string ServerAddressPlaceholder = "Empty to search automatically";
         public const string Connect = "Connect";
         public const string Shizuku = "Shizuku";

@@ -107,6 +107,13 @@ public sealed class ApiSearchState
         TryReport(searchId, ApiDiscoveryState.NotFound, null, finishes: true);
 
     /// <summary>
+    /// The search <paramref name="searchId"/> may not reach the local network (<see cref="ApiDiscoveryState.PermissionRequired"/>), which finishes it.
+    /// Returns false when the search was no longer current, so nothing changed.
+    /// </summary>
+    public bool TryReportPermissionRequired(int searchId) =>
+        TryReport(searchId, ApiDiscoveryState.PermissionRequired, null, finishes: true);
+
+    /// <summary>
     /// The search <paramref name="searchId"/> found only <paramref name="otherBuildApi"/>, an Api of another build (<see cref="ApiDiscoveryState.OtherVersion"/>),
     ///  which finishes it; there is no Api to use, and <paramref name="otherBuildApi"/> is the <see cref="AnsweringApi"/>.
     /// Returns false when the search was no longer current, so nothing changed.
