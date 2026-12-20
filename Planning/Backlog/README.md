@@ -12,7 +12,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | Item | Status |
 |---|---|
 | [The library's first row gets taller each time a card leaves the list](library-row-grows-when-a-card-leaves.md) | Open (bug, 2026-12-19), to be fixed right after the favourites: with a filter on, each install adds a little empty space under the first row's cards |
-| [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Open (bug, 2026-12-19): the mod's pictures are deleted while the library still shows its card |
 | [The home page counts installed mods that the library's "Installed" filter does not show](installed-count-differs-from-the-filter.md) | Open (bug, 2026-12-19): mods deleted on the mod server, or with an update, are counted but have a status of their own in the library |
 | [The desktop library's filters shift to the right when a filter is applied](desktop-filters-shift-with-the-mod-count.md) | Open (2026-12-19): the search box gets wider when its count goes from "11 mods" to "3 of 11 mods"; the count should grow to the left instead |
 | [The filter buttons show the letter "v" instead of a chevron](filter-buttons-real-chevrons.md) | Open (2026-12-19): the icon font already has the chevron, and both apps share the button |
@@ -55,6 +54,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Done (2026-12-20): the card keeps its picture until it is gone, and the uninstall of such a mod reports one change instead of two |
 | [Faces in the import's previews](faces-in-import-previews.md) | Done (2026-12-09): a layout's shown `face` piece whose picture is not among the mod's files gets the lowest-numbered expression of the mod's face bundle, as a rebuilt face bundle is no longer the one the layout names; most previews had their face already |
 | [The status bar's icons are dark on the Android app's dark header](status-bar-icons-on-the-dark-header.md) | Done (2026-12-09): the icons are light over the header in both themes; the details page's preview reaches under the status bar again, and the icons there turn dark over a light top and light over a dark one |
 | ["Choose files" fails before the import starts](choose-files-picker-fails.md) | Done (2026-12-09): Windows' older pickers failed on anything under the Temp directory, whatever the number of files; the desktop app now uses the Windows App SDK's pickers, which return paths |

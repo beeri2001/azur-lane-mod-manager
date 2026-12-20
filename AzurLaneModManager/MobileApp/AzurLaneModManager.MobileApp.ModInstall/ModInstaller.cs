@@ -436,7 +436,7 @@ public sealed class ModInstaller
         // Nothing of a mod that is not installed is in the game, and the files at its paths are the game's own or another mod's.
         if (mod.InstallState is null || mod.InstallState.Status == ModInstallStatus.NotInstalled)
         {
-            await RemoveIfDeletedOnModServerAsync(mod.Id, cancellationToken);
+            await TryRemoveDeletedOnModServerAsync(mod.Id);
             return;
         }
 
@@ -457,22 +457,25 @@ public sealed class ModInstaller
             throw new ModUninstallFailedException(mod, exception);
         }
 
-        await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
-        await RemoveIfDeletedOnModServerAsync(mod.Id, cancellationToken);
+        if (!await TryRemoveDeletedOnModServerAsync(mod.Id))
+            await SetStateAsync(mod.Id, ModInstallStatus.NotInstalled);
     }
 
     // A mod the mod server no longer has was only kept to be uninstalled; once it is, it goes, as a sync would have removed it.
+    // False when the mod server still has the mod (or the catalog no longer does), and nothing was removed.
     // Its gate is held by whoever called this, and dropping it from the dictionary does not take it from them.
-    private async Task RemoveIfDeletedOnModServerAsync(Guid modId, CancellationToken cancellationToken)
+    // It cannot be cancelled: the mod's files are out of the game already, and stopping here would leave it "uninstalling".
+    private async Task<bool> TryRemoveDeletedOnModServerAsync(Guid modId)
     {
-        Mod? current = await _modCatalogStore.GetModAsync(modId, cancellationToken);
+        Mod? current = await _modCatalogStore.GetModAsync(modId);
         if (current is null || current.InstallState is null || !current.InstallState.IsDeletedOnModServer)
-            return;
+            return false;
 
-        await _modCatalogStore.RemoveModAsync(modId, cancellationToken);
+        await _modCatalogStore.RemoveModAsync(modId);
         _localModStorage.DeleteModDirectory(current);
         _modGates.TryRemove(modId, out _);
         _eventBus.Publish(new ModInstallStateChanged(modId));
+        return true;
     }
 
     // An installed mod is compared against the files its install wrote.

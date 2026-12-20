@@ -279,6 +279,15 @@ public sealed class ModListViewModel : ViewModelBase
     // A mod the list already has keeps its card, which updates itself; only a new mod gets a new card.
     private ModListItem ShowMod(Mod mod, Dictionary<Guid, ModListItem> itemsById, bool isGameInstalled)
     {
+        // The mod server has no new pictures or files for it, and its own may be deleted right now: the uninstall that removes it can run while this list is read.
+        if (mod.InstallState is not null && mod.InstallState.IsDeletedOnModServer && itemsById.TryGetValue(mod.Id, out ModListItem? deletedItem))
+        {
+            deletedItem.UpdateState(mod);
+            deletedItem.SetGameInstalled(isGameInstalled);
+            deletedItem.SetInstallStateUnknown(_isInstallStateUnknown);
+            return deletedItem;
+        }
+
         _localModStorage.StampImages(mod);
         string? previewPath = _localModStorage.FindPreview(mod);
         string? cardImagePath = mod.HasCardImage ? _localModStorage.FindCardImage(mod) : null;
