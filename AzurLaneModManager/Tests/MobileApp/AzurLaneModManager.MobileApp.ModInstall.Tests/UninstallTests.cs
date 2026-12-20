@@ -1,4 +1,5 @@
 using AzurLaneModManager.AzurLaneFiles.Exceptions;
+using AzurLaneModManager.Events;
 using AzurLaneModManager.MobileApp.ModInstall.Exceptions;
 using AzurLaneModManager.MobileApp.Tests.Support;
 using AzurLaneModManager.Mods;
@@ -125,6 +126,31 @@ public sealed class UninstallTests
         Assert.True(fixture.IsNotInGame(mod));
         Assert.Null(await fixture.ModCatalogStore.GetModAsync(mod.Id, TestContext.Current.CancellationToken));
         Assert.False(Directory.Exists(fixture.LocalModStorage.GetModDirectory(mod)));
+    }
+
+    [Fact]
+    public async Task UninstallingAModDeletedOnTheModServerReportsNoChangeWhileItsFilesAreGoneAndItIsStillInTheCatalog()
+    {
+        await using ModInstallerFixture fixture = new ModInstallerFixture();
+        Mod mod = await fixture.AddModAsync("Mod", [FirstPath, SecondPath]);
+        await fixture.InstallAsync(mod);
+        await fixture.ModCatalogStore.TryMarkDeletedOnModServerAsync(mod.Id, TestContext.Current.CancellationToken);
+        Lock statusLock = new Lock();
+        List<ModInstallStatus?> reportedStatuses = [];
+        fixture.EventBus.Subscribe<ModInstallStateChanged>(RecordStatus, EventDelivery.OnPublishingThread);
+
+        await fixture.UninstallAsync(mod);
+
+        // A mod that is reported as "not installed" first would show as one that can be installed, just before it goes.
+        Assert.Equal([ModInstallStatus.Uninstalling, null], reportedStatuses);
+        Assert.Empty(fixture.HandlerFailures);
+
+        void RecordStatus(ModInstallStateChanged change)
+        {
+            Mod? current = fixture.ModCatalogStore.GetModAsync(change.ModId).GetAwaiter().GetResult();
+            lock (statusLock)
+                reportedStatuses.Add(current?.InstallState?.Status);
+        }
     }
 
     [Fact]

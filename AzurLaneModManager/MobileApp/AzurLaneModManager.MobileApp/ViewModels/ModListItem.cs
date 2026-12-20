@@ -198,6 +198,16 @@ public sealed class ModListItem : ObservableObject
         Card.ShowPreview(cardPicturePath is null ? null : ImageSource.FromFile(cardPicturePath));
     }
 
+    /// <summary>
+    /// Show the mod as it is now as <see cref="Update"/> does, but keep the pictures, and whether its files are on this phone, as they were.
+    /// For a mod the mod server no longer has: nothing new comes in for it, and its directory is deleted just before its card goes.
+    /// </summary>
+    public void UpdateState(Mod mod)
+    {
+        Card.Update(mod);
+        ShowDescribedStatus();
+    }
+
     // The status follows from the mod's install state, unless the last check could not reach the game's files.
     private void ShowDescribedStatus()
     {
