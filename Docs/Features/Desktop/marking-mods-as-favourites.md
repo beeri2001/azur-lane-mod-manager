@@ -13,6 +13,9 @@ A mod can be added or removed with:
 
 The heart with a number, next to the search, shows only the favourites.
 
+*Favourites in the mod library:*<br>
+<img src="../../Resources/Images/desktop-favourites.png" alt="Mod library with a heart on each favourite" width="640">
+
 ## Mods that change the same game files
 
 Two favourites cannot change the same game files, as only one of them can be in the game.<br>
