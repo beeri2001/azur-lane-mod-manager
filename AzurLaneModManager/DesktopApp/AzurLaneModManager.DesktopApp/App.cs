@@ -13,6 +13,7 @@ namespace AzurLaneModManager.DesktopApp;
 
 public class App : Application
 {
+    // The size at the first start; later the window opens as the user left it (WindowPlacementService).
     private const double StartWidth = 1280;
     private const double StartHeight = 800;
 
@@ -67,6 +68,7 @@ public class App : Application
         // The window lives as long as the app, so the handler is never removed.
         window.Activated += OnWindowActivated;
         _services.GetRequiredService<CloseConfirmation>().Attach(window);
+        _services.GetRequiredService<WindowPlacementService>().Attach(window);
 
         return window;
     }

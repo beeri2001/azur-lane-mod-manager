@@ -18,6 +18,11 @@ public enum Setting
     /// </summary>
     ModCardSize = 11,
 
+    /// <summary>
+    /// The size and position the desktop app's window had last time, and whether it was maximised.
+    /// </summary>
+    WindowPlacement = 12,
+
     #endregion
 
     #region The mod server
