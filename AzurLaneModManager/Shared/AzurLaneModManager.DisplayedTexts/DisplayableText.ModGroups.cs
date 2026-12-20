@@ -4,7 +4,7 @@ public static partial class DisplayableText
 {
     /// <summary>
     /// Putting mods in a group and taking them out (the favourites), the group's filter, and installing a whole group.
-    /// The group's name comes from the mod server, so every text gets it.
+    /// The group's name comes from the mod server, so every text that names a group gets it, except <see cref="NoFavourites"/>.
     /// </summary>
     public static class ModGroups
     {
@@ -22,7 +22,9 @@ public static partial class DisplayableText
 
         public const string NotSavedYet = "Not saved yet · same game files";
 
-        public const string Empty = "No mods yet · tap heart on a mod's details page to add it";
+        /// <summary>The home page's line while the favourites have no mods.</summary>
+        public const string NoFavourites = "No favourites yet";
+
         public const string Install = "Install";
         public const string Uninstall = "Uninstall";
         public const string Installing = "Installing…";

@@ -183,7 +183,7 @@ public sealed class FavouritesInstallViewModel : ViewModelBase
 
         Title = favourites.Name;
         HasFavourites = mods.Count > 0;
-        CountText = mods.Count == 0 ? DisplayableText.ModGroups.Empty : DisplayableText.ModGroups.InstalledCount(installedCount, mods.Count);
+        CountText = mods.Count == 0 ? DisplayableText.ModGroups.NoFavourites : DisplayableText.ModGroups.InstalledCount(installedCount, mods.Count);
         _needsInstall = mods.Any(_modGroupInstaller.NeedsInstall);
         _needsUninstall = mods.Any(_modGroupInstaller.NeedsUninstall);
         ShowButtons();
