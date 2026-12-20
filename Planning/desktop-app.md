@@ -79,7 +79,8 @@ server differ), and the library says so in place of "not connected". That Api is
 one on another device, or an old tray program still running, does not keep the app from finding its own; the shipped
 Api is not started while any other answers, on this PC or on the network (since 2026-12-09; before, only one on this
 PC kept it from starting), so an Api of another build shows as "Version mismatch" and gets updated instead of being
-quietly replaced by the shipped one.
+quietly replaced by the shipped one. Since 2026-12-20 the Api is asked again for its build and the latest release when
+the home page or the settings open and when the window comes to the front (`VersionRecheckService`).
 
 **The settings** (built 2026-10-17, the last part of step 1; `SettingsPage`, `SettingsViewModel`), as in the mockup,
 in a column 640 wide on the left: the theme ("Follow Windows", light, dark); the mod server, with its status (the same

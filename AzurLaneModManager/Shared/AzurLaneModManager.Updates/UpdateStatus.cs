@@ -39,4 +39,17 @@ public sealed class UpdateStatus
         IsShipOrCharacterListTooNew = isShipOrCharacterListTooNew;
         OfferedFileKinds = offeredFileKinds;
     }
+
+    /// <summary>
+    /// Whether <paramref name="other"/> says the same, so an app has nothing new to show.
+    /// </summary>
+    public bool SaysTheSameAs(UpdateStatus other) =>
+        State == other.State
+            && Release?.Tag == other.Release?.Tag
+            && Release?.Name == other.Release?.Name
+            && Release?.Commit == other.Release?.Commit
+            && Release?.PageUrl == other.Release?.PageUrl
+            && IsModServerOutdated == other.IsModServerOutdated
+            && IsShipOrCharacterListTooNew == other.IsShipOrCharacterListTooNew
+            && OfferedFileKinds.SetEquals(other.OfferedFileKinds);
 }

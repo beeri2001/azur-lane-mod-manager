@@ -210,6 +210,7 @@ public static partial class DisplayableText
             $"{arrivedCount} of {Mod.FileCount(fileCount)} arrived · last change {lastChange:g}";
 
         public const string NotConnected = "Not connected to mod server · names already on it are not checked";
+        public const string VersionMismatch = DesktopLibrary.VersionMismatch;
         public const string TakenNamesFailed = "Could not read mod server's names · they are not checked";
         public const string ShipOrCharacterListTooNew = "Ship, character and skin lists can no longer be updated · mods of newer skins are not recognised";
 

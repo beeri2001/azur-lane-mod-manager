@@ -218,6 +218,34 @@ public sealed class ApiSearchStateTests
         Assert.Null(_searchState.Api);
     }
 
+    [Fact]
+    public void AFoundApiThatBecameAnotherBuildIsTheOtherVersion()
+    {
+        DiscoveredApi api = FindApi("http://192.168.1.20:36363/");
+
+        Assert.True(_searchState.TryReportOtherBuild(api));
+
+        Assert.Equal(ApiDiscoveryState.OtherVersion, _searchState.State);
+        Assert.Null(_searchState.Api);
+        Assert.Same(api, _searchState.AnsweringApi);
+        Assert.Equal([ApiDiscoveryState.Searching, ApiDiscoveryState.Found, ApiDiscoveryState.OtherVersion], GetPublishedStates());
+    }
+
+    [Fact]
+    public void AnApiThatIsNoLongerTheFoundOneDoesNotBecomeTheOtherVersion()
+    {
+        DiscoveredApi api = FindApi("http://192.168.1.20:36363/");
+        _searchState.BeginSearch();
+
+        Assert.False(_searchState.TryReportOtherBuild(api));
+        Assert.Equal(ApiDiscoveryState.Searching, _searchState.State);
+
+        DiscoveredApi newApi = FindApi("http://192.168.1.22:36363/");
+        Assert.False(_searchState.TryReportOtherBuild(api));
+
+        Assert.Same(newApi, _searchState.Api);
+    }
+
     private DiscoveredApi FindApi(string baseUri)
     {
         DiscoveredApi api = CreateApi(baseUri);

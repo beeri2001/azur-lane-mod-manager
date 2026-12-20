@@ -737,9 +737,22 @@ public sealed class ImportReviewViewModel : ViewModelBase
 
     // A mod server found while the review shows takes the place of the one before (or of none): its names and its disk's space count from now on.
     // One that is lost stays, as the upload says then that it failed; so does the one an upload went to.
+    // One that became another version is no longer used: it still answers, so an upload to it would not fail.
     private async Task OnApiDiscoveryStateChanged(ApiDiscoveryStateChanged discoveryChange)
     {
-        if (discoveryChange.Api is not DiscoveredApi api || _mods.Count == 0 || _isUploadStarted)
+        if (_mods.Count == 0 || _isUploadStarted)
+            return;
+
+        if (discoveryChange.State == ApiDiscoveryState.OtherVersion)
+        {
+            _api = null;
+            _diskSpace = null;
+            TakenNamesNote = DisplayableText.Import.VersionMismatch;
+            CheckMods();
+            return;
+        }
+
+        if (discoveryChange.Api is not DiscoveredApi api)
             return;
 
         _api = api;

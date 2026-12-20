@@ -21,6 +21,13 @@ public partial class HomePage : ContentPage
         Loaded += OnFirstLoaded;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        _viewModel.AppearingCommand.Execute(null);
+    }
+
     private void OnFirstLoaded(object? sender, EventArgs eventArgs)
     {
         Loaded -= OnFirstLoaded;

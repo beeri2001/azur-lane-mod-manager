@@ -68,6 +68,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
     private readonly IGameLauncher _gameLauncher;
     private readonly UpdateCardViewModel _updateCard;
+    private readonly VersionRecheckService _versionRecheckService;
 
     // A check of the found mod server that takes a while (ApiConnectionCheckChanged): shown instead of "Connected" until it ends.
     private bool _isCheckingApi;
@@ -133,7 +134,7 @@ public sealed class MainViewModel : ViewModelBase
 
     /// <summary>
     /// What the page does whenever it appears: check whether the game is installed and count the library's mods.
-    /// The first time it also searches for the Api.
+    /// The first time it also searches for the Api; after that it asks the Api again for its version and the latest release.
     /// </summary>
     public ICommand AppearingCommand { get; }
 
@@ -162,6 +163,7 @@ public sealed class MainViewModel : ViewModelBase
         INavigationService navigationService,
         IGameLauncher gameLauncher,
         UpdateCardViewModel updateCard,
+        VersionRecheckService versionRecheckService,
         MobileUpdateViewModel mobileUpdate,
         GameFileImportViewModel gameFileImport,
         FavouritesInstallViewModel favouritesInstall,
@@ -178,6 +180,7 @@ public sealed class MainViewModel : ViewModelBase
         _navigationService = navigationService;
         _gameLauncher = gameLauncher;
         _updateCard = updateCard;
+        _versionRecheckService = versionRecheckService;
         GameFileImport = gameFileImport;
         FavouritesInstall = favouritesInstall;
 
@@ -219,6 +222,10 @@ public sealed class MainViewModel : ViewModelBase
         {
             _startupDone = true;
             _apiDiscovery.Start();
+        }
+        else
+        {
+            _versionRecheckService.Start();
         }
 
         // The game may have been installed, or Shizuku allowed, since the page last showed.

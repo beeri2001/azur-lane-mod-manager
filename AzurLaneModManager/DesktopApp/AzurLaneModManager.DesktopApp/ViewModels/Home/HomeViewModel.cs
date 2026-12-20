@@ -6,6 +6,7 @@ using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Mvvm;
 using AzurLaneModManager.Ui.Services;
 using AzurLaneModManager.Ui.ViewModels;
+using AzurLaneModManager.Updates;
 
 namespace AzurLaneModManager.DesktopApp.ViewModels.Home;
 
@@ -39,6 +40,11 @@ public sealed class HomeViewModel : ViewModelBase
     /// </summary>
     public WaitingGameFilesViewModel WaitingGameFiles { get; }
 
+    /// <summary>
+    /// The page is shown: the mod server is asked again for its version and the latest release.
+    /// </summary>
+    public ICommand AppearingCommand { get; }
+
     public ICommand OpenLibraryCommand { get; }
 
     public ICommand OpenImportCommand { get; }
@@ -61,6 +67,7 @@ public sealed class HomeViewModel : ViewModelBase
         WaitingGameFilesViewModel waitingGameFiles,
         UpdateCardViewModel updateCard,
         DesktopUpdateViewModel desktopUpdate,
+        VersionRecheckService versionRecheckService,
         IErrorReporter errorReporter,
         ICommandFailureHandler commandFailureHandler)
         : base(errorReporter, commandFailureHandler)
@@ -74,6 +81,7 @@ public sealed class HomeViewModel : ViewModelBase
         WaitingGameFiles = waitingGameFiles;
         UpdatesCard = updateCard.CreateOverviewCard(CreateAsyncCommand(DisplayableText.Actions.Home.ClickUpdates, OpenUpdatesAsync));
         ReportFinishedUpdateCommand = desktopUpdate.ReportFinishedUpdateCommand;
+        AppearingCommand = CreateCommand(DisplayableText.Actions.Home.Start, versionRecheckService.Start);
         OpenLibraryCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenModLibrary, DesktopSection.ModLibrary);
         OpenImportCommand = CreateSectionCommand(DisplayableText.Actions.Navigation.OpenImport, DesktopSection.Import);
         OpenMaintenanceCommand = CreateAsyncCommand(DisplayableText.Actions.Navigation.OpenLibraryMaintenance, OpenMaintenanceAsync);
