@@ -15,9 +15,11 @@
 // Every run replaces what an earlier one published: copying a publish over an older one leaves old files behind.
 //
 // Run from the repository's root:
-//   dotnet run Scripts/publish-release.cs -- --keystore <path> [--key-alias <alias>] [--zip] [--output <directory>]
-//       [--java-sdk <directory>] [--android-sdk <directory>] [--skip-mobile-app]
+//   dotnet run Scripts/publish-release.cs -- --version <major.minor.patch> --keystore <path> [--key-alias <alias>] [--zip]
+//       [--output <directory>] [--java-sdk <directory>] [--android-sdk <directory>] [--skip-mobile-app]
 //
+// --version is the release's version, as in its tag ("1.2.3" or "v1.2.3"), with minor and patch from 0 to 999; the file list records it.
+// Android shows it as the app's version, and gets a version code from it that grows with every release (major × 1000000 + minor × 1000 + patch).
 // --output defaults to AzurLaneModManager/Release (ignored by git).
 // The Android app is signed with the release key in --keystore (or AZLM_KEYSTORE_PATH); its password is asked for, or read from AZLM_KEYSTORE_PASSWORD.
 // Android only installs an update over an earlier install when both are signed with the same key, so the keystore is kept (and backed up) outside the repository.
@@ -31,6 +33,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -84,8 +87,10 @@ internal sealed class ReleaseOptions
 
     public string? AndroidSdkDirectory { get; }
 
+    public ReleaseVersion Version { get; }
+
     public ReleaseOptions(string repositoryDirectory, string outputDirectory, bool createsZip, bool skipsMobileApp, string? keystorePath, string keyAlias,
-        string? javaSdkDirectory, string? androidSdkDirectory)
+        string? javaSdkDirectory, string? androidSdkDirectory, ReleaseVersion version)
     {
         RepositoryDirectory = repositoryDirectory;
         OutputDirectory = outputDirectory;
@@ -95,6 +100,7 @@ internal sealed class ReleaseOptions
         KeyAlias = keyAlias;
         JavaSdkDirectory = javaSdkDirectory;
         AndroidSdkDirectory = androidSdkDirectory;
+        Version = version;
     }
 
     /// <summary>
@@ -105,12 +111,14 @@ internal sealed class ReleaseOptions
         private const string DefaultKeyAlias = "azurlanemodmanager";
 
         private static readonly HashSet<string> Switches = ["--zip", "--skip-mobile-app"];
-        private static readonly HashSet<string> ValueOptions = ["--output", "--keystore", "--key-alias", "--java-sdk", "--android-sdk"];
+        private static readonly HashSet<string> ValueOptions = ["--version", "--output", "--keystore", "--key-alias", "--java-sdk", "--android-sdk"];
 
         /// <summary>
         /// The options in <paramref name="arguments"/>, with the environment variables and defaults for the ones not given.
         /// </summary>
-        /// <exception cref="ArgumentException">An argument is not known, or an option has no value.</exception>
+        /// <exception cref="ArgumentException">
+        /// An argument is not known, an option has no value, or the version is missing or is not a valid release version.
+        /// </exception>
         public static ReleaseOptions FromArguments(string[] arguments)
         {
             HashSet<string> switches = [];
@@ -135,6 +143,8 @@ internal sealed class ReleaseOptions
 
             string repositoryDirectory = FindRepositoryDirectory();
             string outputDirectory = Path.GetFullPath(values.GetValueOrDefault("--output") ?? Path.Combine(repositoryDirectory, "AzurLaneModManager", "Release"));
+            string versionText = values.GetValueOrDefault("--version")
+                ?? throw new ArgumentException("--version is needed: the release's version, such as 1.2.3.");
 
             return new ReleaseOptions(
                 repositoryDirectory,
@@ -144,7 +154,8 @@ internal sealed class ReleaseOptions
                 FullPathOrNull(values.GetValueOrDefault("--keystore") ?? Environment.GetEnvironmentVariable("AZLM_KEYSTORE_PATH")),
                 values.GetValueOrDefault("--key-alias") ?? DefaultKeyAlias,
                 FullPathOrNull(values.GetValueOrDefault("--java-sdk") ?? Environment.GetEnvironmentVariable("AZLM_JAVA_SDK_DIR")),
-                FullPathOrNull(values.GetValueOrDefault("--android-sdk") ?? Environment.GetEnvironmentVariable("AZLM_ANDROID_SDK_DIR")));
+                FullPathOrNull(values.GetValueOrDefault("--android-sdk") ?? Environment.GetEnvironmentVariable("AZLM_ANDROID_SDK_DIR")),
+                ReleaseVersion.Factory.FromText(versionText));
         }
 
         // The script is in the repository's Scripts directory; a file-based app is told where its file is.
@@ -158,6 +169,69 @@ internal sealed class ReleaseOptions
 
         private static string? FullPathOrNull(string? path) =>
             string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path.Trim());
+    }
+}
+
+/// <summary>
+/// A release's version (major.minor.patch), and the version code Android compares between installs, which grows with every release.
+/// </summary>
+internal sealed class ReleaseVersion
+{
+    private const int MaximumMinorOrPatch = 999;
+
+    // Android's highest version code is 2100000000.
+    private const int MaximumMajor = 2099;
+
+    /// <summary>
+    /// The version as Android shows it: "1.2.3".
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Major × 1000000 + minor × 1000 + patch, so a later release always has a higher code.
+    /// </summary>
+    public int AndroidVersionCode { get; }
+
+    public ReleaseVersion(int major, int minor, int patch)
+    {
+        Name = $"{major}.{minor}.{patch}";
+        AndroidVersionCode = major * 1000000 + minor * 1000 + patch;
+    }
+
+    /// <summary>
+    /// Reads a version from the command line.
+    /// </summary>
+    public static class Factory
+    {
+        /// <summary>
+        /// The version in <paramref name="text"/>: "1.2.3", or the tag's "v1.2.3".
+        /// </summary>
+        /// <exception cref="ArgumentException">
+        /// <paramref name="text"/> is not three whole numbers, major is above 2099, minor or patch is above 999, or the version is 0.0.0 (Android needs a code above 0).
+        /// </exception>
+        public static ReleaseVersion FromText(string text)
+        {
+            string[] parts = text.Trim().TrimStart('v').Split('.');
+            if (parts.Length != 3)
+                throw new ArgumentException($"--version must be major.minor.patch, such as 1.2.3, not \"{text}\".");
+
+            int major = ParsePart(parts[0], MaximumMajor);
+            int minor = ParsePart(parts[1], MaximumMinorOrPatch);
+            int patch = ParsePart(parts[2], MaximumMinorOrPatch);
+            if (major == 0 && minor == 0 && patch == 0)
+                throw new ArgumentException("--version cannot be 0.0.0.");
+
+            return new ReleaseVersion(major, minor, patch);
+
+            int ParsePart(string part, int maximum)
+            {
+                if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out int value) || value > maximum)
+                    throw new ArgumentException(
+                        $"--version \"{text}\" needs whole numbers, with major from 0 to {MaximumMajor} and minor and patch from 0 to {MaximumMinorOrPatch}.");
+
+                return value;
+            }
+        }
     }
 }
 
@@ -432,6 +506,8 @@ internal sealed class ReleasePublisher
                 "--framework", MobileAppTargetFramework,
                 "--output", publishDirectory,
                 "-p:AndroidPackageFormat=apk",
+                $"-p:ApplicationDisplayVersion={_options.Version.Name}",
+                $"-p:ApplicationVersion={_options.Version.AndroidVersionCode}",
                 "-p:AndroidKeyStore=true",
                 $"-p:AndroidSigningKeyStore={_options.KeystorePath}",
                 $"-p:AndroidSigningKeyAlias={_options.KeyAlias}",
@@ -494,6 +570,7 @@ internal sealed class ReleasePublisher
     }
 
     // The list the mod server reads to find the release's files, with the commit the release is built from so a list of another release is refused.
+    // It also records the release's version, which the mod server does not read yet.
     private void WriteFileList(string commit)
     {
         Console.WriteLine();
@@ -508,6 +585,7 @@ internal sealed class ReleasePublisher
         JsonObject fileList = new JsonObject
         {
             ["format"] = FileListFormat,
+            ["version"] = _options.Version.Name,
             ["commit"] = commit,
             ["files"] = files
         };
