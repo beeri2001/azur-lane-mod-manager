@@ -33,7 +33,7 @@ public sealed class WindowPlacementService
 
     /// <summary>
     /// Give <paramref name="window"/> the saved placement before it shows, and remember its changes from then on.
-    /// Without a saved placement the window keeps the size it was given.
+    /// Without a saved placement the window keeps the size it was given, made smaller and moved onto the main screen when that screen is too small for it.
     /// </summary>
     public void Attach(Window window)
     {
@@ -58,12 +58,11 @@ public sealed class WindowPlacementService
         }
     }
 
+    // At the first start there is nothing saved: the window's first size and Windows' own position are fitted the same way, so they fit a small screen too.
     private WindowPlacement Restore(AppWindow appWindow)
     {
-        if (_savedPlacement.Read() is not WindowPlacement saved)
-            return ReadRestoredPlacement(appWindow);
-
-        WindowPlacement placement = _placementFitter.Fit(saved, _screenReader.ReadAll());
+        WindowPlacement wantedPlacement = _savedPlacement.Read() ?? ReadRestoredPlacement(appWindow);
+        WindowPlacement placement = _placementFitter.Fit(wantedPlacement, _screenReader.ReadAll());
         ScreenRectangle bounds = placement.Bounds;
         RectInt32 nativeBounds = new RectInt32(bounds.X, bounds.Y, bounds.Width, bounds.Height);
 
