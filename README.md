@@ -63,11 +63,20 @@ Android app:
 
 ## Download and set up
 
-Releases will be on the [releases page](https://github.com/beeri2001/azur-lane-mod-manager/releases): the desktop app with its mod server, and the Android app as an APK you install yourself.
+Download the latest release:
 
-Start the desktop app on your PC. It starts the mod server for you.<br>
+- [Desktop app and mod server for Windows](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-desktop-and-api-win-x64.zip) (zip file).
+- [Android app](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager.apk) (APK file).
+
+The Android app is not in an app store: you install the APK yourself.<br>
+Older versions and release notes are on the [releases page](https://github.com/beeri2001/azur-lane-mod-manager/releases).
+
+Extract the zip file on your PC and start `AzurLaneModManager - Desktop`.<br>
+The desktop app starts the mod server for you.<br>
 Install the Android app on your phone or emulator and follow its Shizuku setup.<br>
-Then import mods on the PC, sync them in the Android app and tap a mod to install it.
+Then import mods on the PC, sync them in the Android app and tap a mod to install it.<br>
+The apps show when an update is available.<br>
+Nothing updates until you click or tap to start it.
 
 [Getting started](Docs/getting-started.md) covers each step, including what to do when the Android app cannot find the mod server.
 

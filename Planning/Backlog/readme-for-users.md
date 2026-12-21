@@ -1,7 +1,7 @@
 # A root README for users
 
-- **Status:** Written (2026-11-14): the root README for users with screenshots, and `Docs/getting-started.md`; the
-  download waits for the first release (see "Open")
+- **Status:** Done (2026-12-21): the root README for users with screenshots, `Docs/getting-started.md`, and the
+  download section with links to the latest release's files
 - **Origin:** user, 2026-10-07
 - **Related:** [clean-up-the-repository-root.md](clean-up-the-repository-root.md), [update-check.md](update-check.md)
 
@@ -32,4 +32,5 @@ which is for developers and is in [AzurLaneModManager/README.md](../../AzurLaneM
 
 ## Open
 
-- The download section and the start of the getting-started guide, once there are releases.
+Nothing. The download section links to `releases/latest/download/<file>`, so it stays right for every release as long as
+the file names stay the same (the mod server relies on them too, see [self-update.md](self-update.md)).
