@@ -34,7 +34,6 @@ findable. New items go here as a new file, plus a line in the tables below.
 | [What is needed before a first release](first-release-checklist.md) | Open (2026-11-29): a checklist: make the repository public, tag and publish the release, and the download steps in the README and the guide; no licence, and nothing depends on version numbers (decided) |
 | [Mod groups and group installing](mod-groups.md) | In progress (2026-12-18): needed before the first release; the Api keeps the groups, and both apps have the favourites, with "Install" and "Uninstall" for all of them on the Android app's home page (2026-12-19); creating other groups comes later |
 | [Restart the mod server from another machine](restart-mod-server-remotely.md) | In progress: the Api has `POST /server/restart` and `POST /server/stop` (2026-11-17); the desktop settings restart it (2026-11-30); the Linux try is left |
-| [A root README for users](readme-for-users.md) | Written (2026-11-14): the README for users with screenshots, and the getting-started guide; the download waits for the first release |
 | [Survey Azur Lane's AssetBundles directories](assetbundles-directory-survey.md) | Survey done (2026-10-16, MuMu): 118 directories, 58,241 files, 29.2 GB; one key per skin across the skin directories, only `loadingbg` rotates; what to build from it is not decided |
 | [Azur Lane's own hash manifest files (hashes*.csv)](game-hash-manifest-files.md) | Researched (2026-10-16): MD5, one list per download group, they name exactly the game's files and show the ones that are not its own; not used by the apps yet |
 | [Support or detect other Azur Lane clients (JP, CN, ...)](other-azur-lane-clients.md) | Idea, not planned; depends on demand |
@@ -52,6 +51,7 @@ findable. New items go here as a new file, plus a line in the tables below.
 
 | Item | Status |
 |---|---|
+| [A root README for users](readme-for-users.md) | Done (2026-12-21): the README for users with screenshots, the getting-started guide, and the download links to the latest release |
 | [The desktop library's filters shift to the right when a filter is applied](desktop-filters-shift-with-the-mod-count.md) | Done (2026-12-20): the search box has one width, whatever is in it, and the count grows to the left |
 | [The home page counts installed mods that the library's "Installed" filter does not show](installed-count-differs-from-the-filter.md) | Done (2026-12-20): the "Installed" filter also shows installed mods that have an update or were deleted on the mod server |
 | [The card of a mod deleted on the mod server loses its picture while it is uninstalled](deleted-mod-card-loses-its-picture.md) | Done (2026-12-20): the card keeps its picture until it is gone, and the uninstall of such a mod reports one change instead of two |

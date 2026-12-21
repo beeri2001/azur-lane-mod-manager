@@ -58,8 +58,8 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 ## The texts for users
 
-- [ ] **The root README's download section** says releases "will be" on the releases page. Once there is a release,
-  it links to it.
+- [x] **The root README's download section** (done 2026-12-21): it links straight to the latest release's zip and APK,
+  and to the releases page for older versions.
 - [x] **The getting-started guide** (done 2026-12-20): it says to unzip the release and start
   `AzurLaneModManager - Desktop.exe`, that `ApiData\` keeps the mod library, and how to answer Windows Firewall's
   question.
