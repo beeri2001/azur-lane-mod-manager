@@ -34,9 +34,13 @@ Google Play Protect shows this for app versions it has not seen before, so it ca
 2. Start `AzurLaneModManager - Desktop`.<br>
    If **Windows protected your PC** appears, click **More info** and then **Run anyway**.<br>
    Windows shows this for apps from publishers it does not know.
-3. If Windows Firewall asks, allow access on private networks.<br>
-   The Android app needs this to reach the mod server.<br>
-   Public networks are not needed: the apps and the mod server only connect to each other over the home network.
+3. If Windows Firewall asks, allow the mod server on both private and public networks.<br>
+   On Windows 11, click **Allow**.<br>
+   On Windows 10, tick both **Private networks** and **Public networks**, then click **Allow access**.<br>
+   The Android app needs this access to reach the mod server.<br>
+   Windows may label your home network as either kind.<br>
+   Only devices on the same network can reach the mod server, not anyone on the internet.<br>
+   On a laptop that joins other networks, such as a café's, people on those networks can reach the mod server too while it runs.
 
 The desktop app looks for its mod server and, if none is running, starts the one shipped with it.<br>
 The **Mod server** card on **Home** should say **Connected**.
@@ -199,10 +203,10 @@ Try these in order:
 1. If the **Mod server** card says **Permission needed**, tap it and allow the app to connect to nearby devices.<br>
    If Android's settings open instead, allow **Nearby devices** in the app's permissions there, then come back.
 2. Connect the phone or emulator and the PC to the same local network.
-3. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on private networks.
-4. In Windows, check that the home network is set to private.<br>
-   On a public network, Windows Firewall blocks the mod server.
-5. Still no connection? Type the address yourself.<br>
+3. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on both private and public networks.<br>
+   Windows may label your home network as either kind.<br>
+   Windows Firewall lets the mod server through only on the kinds that are ticked.
+4. Still no connection? Type the address yourself.<br>
    In the Android app, go to **Settings > Mod server address** and enter your PC's address, for example `192.168.1.20`.<br>
    If the mod server uses another port, add it: `192.168.1.20:6000`.
 
