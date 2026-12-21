@@ -44,7 +44,7 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 - [x] **Back up the release key** (done 2026-11-29): an APK signed with another key does not install over the earlier
   one.
-- [ ] **Build the release** with `Scripts/publish-release.cs --zip` from the release's commit, and test it once more
+- [ ] **Build the release** with `Scripts/publish-release.cs --version 1.0.0 --zip` from the release's commit, and test it once more
   from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
   app.
 - [ ] **Try the update on a test release** (decided 2026-12-20: in this repository, once it is public and before it is

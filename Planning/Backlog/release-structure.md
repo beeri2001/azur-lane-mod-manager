@@ -40,7 +40,10 @@ What a release still has to deal with:
 
 ## Built (2026-11-16)
 
-- `Scripts/publish-release.cs` (`dotnet run Scripts/publish-release.cs -- --keystore <path> [--zip]`): publishes the
+- `Scripts/publish-release.cs` (`dotnet run Scripts/publish-release.cs -- --version <1.2.3> --keystore <path> [--zip]`):
+  `--version` (since 2026-12-21, always required; minor and patch from 0 to 999) becomes the Android app's version
+  name, and its version code major × 1000000 + minor × 1000 + patch, which grows with every release (before, every
+  release was 1.0 with code 1); the file list records it as `version`. It publishes the
   desktop app into `Release/AzurLaneModManager/DesktopApp`, the tray program into `.../Api` (through
   `ShippedApiPublishDir`), sets the published mod server's `DataDirectory` to `..\ApiData`, publishes the Android app
   as a signed APK into `.../MobileApp` and next to the zip, and with `--zip` zips the release directory without

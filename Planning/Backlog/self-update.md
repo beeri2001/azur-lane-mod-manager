@@ -73,6 +73,7 @@ A GitHub release has two files for the apps, and a list of them:
   ```json
   {
     "format": 1,
+    "version": "1.2.3",
     "commit": "<the commit the release is built from>",
     "files": {
       "desktop-and-api-win-x64": { "name": "AzurLaneModManager-desktop-and-api-win-x64.zip", "size": 123, "hashes": { "sha256": "<hex>" } },
@@ -90,6 +91,8 @@ number included) and a new kind is only a new entry. `GitHubReleaseClient` reads
   older mod server ignores. A change an older mod server cannot read goes into another file next to it, and the
   release keeps this one; otherwise the older mod servers would stop finding updates.
 - `commit` must be the commit of the release's tag: a list copied from another release is refused.
+- `version` (added 2026-12-21) is the release's version as given to `publish-release.cs --version`; the mod server
+  does not read it yet.
 - Of the listed files, the Api takes the kinds it knows. Each must be a file of the same release, offered over HTTPS,
   with the size the list gives and its SHA-256 digest (`hashes` holds the digest by its algorithm, so a stronger one
   can be added later); when GitHub gives a digest for it too, the two must be the same. A file that does not fit is
