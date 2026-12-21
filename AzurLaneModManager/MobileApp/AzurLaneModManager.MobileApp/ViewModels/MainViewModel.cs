@@ -232,6 +232,13 @@ public sealed class MainViewModel : ViewModelBase
         // The game may have been installed or removed since the page last showed.
         IsGameInstalled = _gameLauncher.IsInstalled;
 
+        // The game may have been installed, or Shizuku allowed, since the page last showed.
+        if (_shizukuService.State == ShizukuState.Ready)
+            GameFileImport.ScanIfNeverScanned();
+
+        // The library is read while Android asks for the permission at the first start, so its cards do not wait for the user's answer.
+        Task libraryRefresh = RefreshLibraryAsync();
+
         if (!_startupDone)
         {
             _startupDone = true;
@@ -243,12 +250,13 @@ public sealed class MainViewModel : ViewModelBase
             _versionRecheckService.Start();
         }
 
-        // The game may have been installed, or Shizuku allowed, since the page last showed.
-        if (_shizukuService.State == ShizukuState.Ready)
-            GameFileImport.ScanIfNeverScanned();
+        await libraryRefresh;
 
-        await RefreshLibraryCountsAsync();
-        await FavouritesInstall.RefreshAsync();
+        async Task RefreshLibraryAsync()
+        {
+            await RefreshLibraryCountsAsync();
+            await FavouritesInstall.RefreshAsync();
+        }
     }
 
     // With a notice of the update check, or a mod server of another version, the settings show the update row.
