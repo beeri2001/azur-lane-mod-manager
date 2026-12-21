@@ -105,7 +105,8 @@ public abstract class SettingsPageBase : ContentPage
             }
         }
 
+        // Centred rather than just made visible, which leaves the row against the bottom edge with the rest of its card cut off.
         Task ScrollAsync() =>
-            SettingsScrollView.ScrollToAsync(UpdateRow, ScrollToPosition.MakeVisible, animated: true);
+            SettingsScrollView.ScrollToAsync(UpdateRow, ScrollToPosition.Center, animated: true);
     }
 }
