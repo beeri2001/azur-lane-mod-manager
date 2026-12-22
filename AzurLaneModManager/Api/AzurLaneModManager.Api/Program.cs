@@ -1,32 +1,15 @@
 using System.Runtime.InteropServices;
 using AzurLaneModManager.Api;
-using AzurLaneModManager.Api.Networking;
 using AzurLaneModManager.Api.Server;
 
-const string FirewallCommand = "firewall";
-
-// Only "--key=value" settings go to the web host; the firewall command is read further down.
+// Only "--key=value" settings go to the web host; any other argument is ignored.
 // (The import and remove commands for test catalogs are in AzurLaneModManager.Api.PrototypingApp.)
 IEnumerable<string> settingArgumentQuery =
     from argument in args
     where argument.StartsWith("--")
     select argument;
 
-IEnumerable<string> commandArgumentQuery =
-    from argument in args
-    where !argument.StartsWith("--")
-    select argument;
-
 string[] settingArguments = settingArgumentQuery.ToArray();
-string[] commandArguments = commandArgumentQuery.ToArray();
-
-// The command only prints; the server is never started for it, so it does not listen or advertise.
-if (commandArguments.Length > 0 && commandArguments[0] == FirewallCommand)
-{
-    await using ApiServer firewallServer = ApiServer.Factory.Create(settingArguments);
-    PrintFirewallHelp(firewallServer.NetworkSettings);
-    return;
-}
 
 // A restart builds a new server in this process, which reads the settings again.
 // A stop ends the process with exit code 0, so a service manager that restarts it only after a failure (systemd's Restart=on-failure) leaves it stopped.
@@ -44,13 +27,6 @@ while (ending == ServerEnding.Restart && !processStopping.IsCancellationRequeste
 
 void OnStopSignal(PosixSignalContext context) =>
     processStopping.Cancel();
-
-void PrintFirewallHelp(ApiNetworkSettings networkSettings)
-{
-    Console.WriteLine($"Letting the phone reach the Api (port {networkSettings.Port}):");
-    foreach (string line in FirewallHelp.Describe(networkSettings.Port))
-        Console.WriteLine(line);
-}
 
 // Public so the integration tests can start the Api in-process through it (the class of top-level statements is internal).
 public partial class Program;

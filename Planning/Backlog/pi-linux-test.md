@@ -14,7 +14,7 @@ So the Api has to stay cross-platform, and its data lives with the Api.
 
 - Run the Api on Linux (`net11.0`, ARM64) for the first time.
 - Check the mDNS advertising with `Makaretu.Dns.Multicast.New` on Linux (avahi may be running on port 5353).
-- Check the `firewall` command output (`ufw` / `firewalld`).
+- Check that the firewall rules in [api.md](../api.md) (`ufw` / `firewalld`) let the phone through.
 - A real phone finding it over the LAN (mDNS, then the fallback scan).
 - Getting mods onto it: the upload endpoints are not built, so copy directories and run `import` on the Pi.
 - Optionally a systemd service.
