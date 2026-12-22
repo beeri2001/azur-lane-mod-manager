@@ -172,9 +172,10 @@ two ways, both in `AzurLaneModManager.ApiSearch` and used by both apps:
   `ApiConnectionLost` once, however many requests failed; the apps search again on it (the desktop's
   `FindModServer`, the phone's `MobileApiDiscovery`). An answer, also an error one, a connection that broke after it
   was made and a cancelled request lose nothing. The request still fails for its page, which says so as before.
-- The settings check the found Api each time they show (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the
-  identity question, with the search's timeout of three seconds (one second was tried; a busy mod server or a phone
-  saving power on Wi-Fi could miss it and be searched for for nothing). When it does not answer like the Api, it is
+- The settings check the found Api each time they show, and both apps before each change of the favourites
+  (`IApiDiscovery.CheckConnectionAsync`, `ApiConnectionCheck`): the identity question, with the search's timeout of
+  three seconds (one second was tried; a busy mod server or a phone saving power on Wi-Fi could miss it and be searched
+  for for nothing). When it does not answer like the Api, it is
   lost the same way. A
   check that takes longer than 100 ms says so (`ApiConnectionCheckChanged`), and the mod server cards show "Checking
   connection…" until it ends; one answered sooner says nothing, so the card does not flicker. Windows takes about two

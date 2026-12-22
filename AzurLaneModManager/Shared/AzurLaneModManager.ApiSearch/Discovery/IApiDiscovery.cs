@@ -22,7 +22,8 @@ public interface IApiDiscovery
     DiscoveredApi? AnsweringApi { get; }
 
     /// <summary>
-    /// Ask the found Api whether it is still there (<see cref="ApiConnectionCheck"/>), for a page that shows the connection; when it is not, the app searches again.
+    /// Ask the found Api whether it is still there (<see cref="ApiConnectionCheck"/>), for a page that shows the connection or before a change the user waits for; when it is
+    ///  not, the app searches again.
     /// Nothing is asked while no Api is found.
     /// </summary>
     Task CheckConnectionAsync();
