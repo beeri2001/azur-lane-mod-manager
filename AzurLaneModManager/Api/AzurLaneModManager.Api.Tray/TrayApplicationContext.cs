@@ -178,7 +178,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         ApiServer server;
         try
         {
-            server = ApiServer.Factory.CreateIn(AppContext.BaseDirectory, _settingArguments, new ServerHost(canUpdateItself: _releaseDirectory is not null));
+            server = ApiServer.Factory.Create(_settingArguments, new ServerHost(canUpdateItself: _releaseDirectory is not null));
         }
         catch (Exception)
         {

@@ -92,6 +92,5 @@ repository, which was still private, so the test used copies of them.
 
 - A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
   program; the Api itself runs on Linux.
-- Started as `dotnet AzurLaneModManager.Api.dll` from another directory, the Api (unlike the tray program) reads its
-  settings files from the current directory, so it misses `appsettings.json` and uses `%LocalAppData%`. For the
-  headless Api (a Linux server, for example) the service has to start it in its own directory.
+- ~~Started from another directory, the Api on its own misses its settings files~~ (fixed 2026-12-22): like the tray
+  program, it reads them from its own directory, so a Linux service can start it from anywhere.

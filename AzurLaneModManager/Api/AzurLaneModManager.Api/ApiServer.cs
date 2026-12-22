@@ -133,23 +133,14 @@ public sealed class ApiServer : IAsyncDisposable
     public static class Factory
     {
         /// <summary>
-        /// A server that reads its settings files from the current directory, as "dotnet run" does; the program running it cannot update itself.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
-        public static ApiServer Create(string[] settingArguments) =>
-            Build(new WebApplicationOptions { Args = settingArguments }, new ServerHost(canUpdateItself: false));
-
-        /// <summary>
-        /// A server that reads its settings files from <paramref name="contentRootPath"/>, for a program that does not control its current directory (the tray program,
-        ///  started by the desktop app or by Windows).
+        /// A server that reads its settings files from the running program's own directory, not from the current directory: that can be any directory when Windows, the
+        ///  desktop app or a systemd service starts the program.
         /// <paramref name="host"/> says what that program can do.
         /// </summary>
         /// <exception cref="InvalidOperationException">A setting is not valid, such as a port out of range.</exception>
-        public static ApiServer CreateIn(string contentRootPath, string[] settingArguments, ServerHost host) =>
-            Build(new WebApplicationOptions { Args = settingArguments, ContentRootPath = contentRootPath }, host);
-
-        private static ApiServer Build(WebApplicationOptions options, ServerHost host)
+        public static ApiServer Create(string[] settingArguments, ServerHost host)
         {
+            WebApplicationOptions options = new WebApplicationOptions { Args = settingArguments, ContentRootPath = AppContext.BaseDirectory };
             WebApplicationBuilder builder = WebApplication.CreateBuilder(options);
 
             // Machine-specific settings (such as where the database and files go) can live in a file that is not committed.
@@ -157,7 +148,7 @@ public sealed class ApiServer : IAsyncDisposable
 
             // Added after the local file, so that environment variables and command-line settings still win over it (a later source overrides an earlier one).
             builder.Configuration.AddEnvironmentVariables();
-            builder.Configuration.AddCommandLine(options.Args ?? []);
+            builder.Configuration.AddCommandLine(settingArguments);
 
             StorageLocations storageLocations = StorageLocations.Factory.FromConfiguration(builder.Configuration);
             storageLocations.CreateDirectories();

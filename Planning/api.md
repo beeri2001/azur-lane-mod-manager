@@ -32,9 +32,11 @@ write through it rather than holding their own independent copies of the truth. 
   below): each has a route template that the
   Api maps and the actual path of one request that a client sends, so the two cannot drift apart.
 - The server itself (its settings, services and endpoints) is built by `ApiServer` (2026-10-16): `Program` runs it from
-  the command line (`ApiServer.Factory.Create`, settings files read from the current directory, as `dotnet run` does),
-  and another program can run it in its own process (`ApiServer.Factory.CreateIn`, settings files read from a given
-  directory) with `StartAsync` and `StopAsync`. That is how the Windows tray program runs it (see below).
+  the command line, and another program can run it in its own process with `StartAsync` and `StopAsync`. That is how the
+  Windows tray program runs it (see below). Both read the settings files from the running program's own directory (since
+  2026-12-22; before that, `Program` read them from the current directory, and missed them when a systemd service
+  started it from another one). With `dotnet run` those are the copies in the build output, so a change to a settings file
+  in the project counts from the next build.
 - **The Windows tray program** (`AzurLaneModManager.Api.Tray`, built 2026-10-16; WinForms, `net11.0-windows`, so the Api
   itself stays cross-platform): runs the Api in its own process, with its settings files read from the tray program's
   own directory. Only one runs per Windows session (`SingleInstanceGate`, a named mutex): a second start exits at once.
