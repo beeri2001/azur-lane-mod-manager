@@ -45,7 +45,7 @@ they are only added to:
 - the routes `GET /`, `GET /version`, `GET /latest-version` and `GET /release-files/{kind}`, with the file route's
   headers (length, ranges, `ETag`, `If-Range`);
 - the file kinds: plain strings saying what a file holds and the platform it runs on, as .NET names runtimes
-  (`desktop-and-api-win-x64`, `android-arm64-and-x64`, later `api-linux-arm64` and `api-linux-x64`), never an enum, so
+  (`desktop-and-api-win-x64`, `android-arm64-and-x64`, `api-linux-arm64` and `api-linux-x64`), never an enum, so
   a kind added later does not break an older app;
 - the release's file list `release-files.json` and the meaning of each of its formats (see the next section);
 - their contract types get new properties only, never new enum values: `ApiJson` reads enums as strings, so an older
@@ -343,7 +343,9 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
   runs; each launcher updates only its own program; the desktop app starts the mod server through its launcher
   (2026-11-17).
 - The release's files are found through its file list `release-files.json`, not by their names, with the kinds
-  `desktop-and-api-win-x64` and `android-arm64-and-x64` (later `api-linux-arm64`, `api-linux-x64`).
+  `desktop-and-api-win-x64` and `android-arm64-and-x64`, and since 2026-12-22 `api-linux-arm64` and `api-linux-x64`.
+- Every mod server downloads every kind, also those of other systems (user, 2026-12-22): the desktop app gets the Windows
+  zip from a mod server on Linux too.
 - Not for now: the apps trusting only files the release signed. Noted in
   [signed-release-files.md](signed-release-files.md), not planned yet.
 
@@ -354,9 +356,9 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
   in the short time between the tray program ending and the swap's journal being written, it starts the old tray
   program, and the swap rolls back without a message; nothing is damaged and a later update works. A named mutex held
   by the applying launcher would close that gap.
-- Also from that review: with `DownloadReleaseFiles` off, "Update mod server" answers that no update is ready and
-  never starts the zip's download, since the up-to-date desktop app never asks for the zip. `POST /server/update`
-  could start that download when it answers 409 for an outdated mod server.
+- Also from that review, fixed (2026-12-22): with `DownloadReleaseFiles` off, "Update mod server" answered that no update
+  is ready and never started the zip's download, since the up-to-date desktop app never asks for the zip.
+  `POST /server/update` now starts that download when it answers 409 for an outdated mod server.
 - When the updated mod server never comes back, the desktop app keeps showing "Version mismatch" and keeps asking it;
   it does not search again or start its own mod server (2026-11-29).
 
@@ -370,11 +372,10 @@ with the Linux release.
 
 - The tray program on its own: as above, its "Update" item and the new release's launcher; it does not need the
   desktop app on the same PC.
-- Linux: a running program's files can be replaced there, so no launcher is needed. The proposal: the releases side by
-  side in `versions/<tag>/` with a `current` link to the one in use, and the data outside them (as `ApiData` now). The
-  Api downloads its own Linux package from the same GitHub release (`api-linux-arm64` or `api-linux-x64`),
-  unpacks it into a new `versions/<tag>/`, points `current` at it and ends; systemd, set to restart the service, starts the new version.
-  When it does not start, pointing `current` back is the way back.
+- Linux: a start script in the release swaps the files and starts the mod server again, with or without systemd (user,
+  2026-12-22); the plan is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+  An earlier proposal, not chosen because it needs systemd: the releases side by side in `versions/<tag>/`, with a
+  `current` link to the one in use.
 - Other ways for Linux, not chosen: a Docker image (an update is a new image, also automatic with a tool that watches
   for one), or a `.deb` package from an apt repository of our own (more to keep up).
 

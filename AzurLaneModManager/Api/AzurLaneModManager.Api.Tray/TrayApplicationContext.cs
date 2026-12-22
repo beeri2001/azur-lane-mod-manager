@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security;
 using AzurLaneModManager.Api.Server;
 using AzurLaneModManager.Api.Updates;
+using AzurLaneModManager.ApiContract.Updates;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Releases;
@@ -178,7 +179,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         ApiServer server;
         try
         {
-            server = ApiServer.Factory.Create(_settingArguments, new ServerHost(canUpdateItself: _releaseDirectory is not null));
+            server = ApiServer.Factory.Create(_settingArguments, new ServerHost(updateFileKind: _releaseDirectory is null ? null : ReleaseFileKinds.DesktopAndApiWindowsX64));
         }
         catch (Exception)
         {

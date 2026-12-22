@@ -1,8 +1,7 @@
 # Test the Api on the Raspberry Pi (Linux)
 
-- **Status:** Waiting for the user to set the Pi up
+- **Status:** In progress: tested on the Pi (2026-12-22); a Linux release that updates itself is being built
 - **Origin:** user, 2026-09-25 ("I do have a Pi, but can't set it up right now, remind me later")
-- **Reminder:** remind the user at a sensible moment (when the Api, discovery or sync work resumes, or before merging the discovery work), not on every message
 - **Related:** [discovery-port-limit.md](discovery-port-limit.md), [api.md](../api.md)
 
 ## Why
@@ -16,8 +15,13 @@ So the Api has to stay cross-platform, and its data lives with the Api.
 - Check the mDNS advertising with `Makaretu.Dns.Multicast.New` on Linux (avahi may be running on port 5353).
 - Check that the firewall rules in [api.md](../api.md) (`ufw` / `firewalld`) let the phone through.
 - A real phone finding it over the LAN (mDNS, then the fallback scan).
-- Getting mods onto it: the upload endpoints are not built, so copy directories and run `import` on the Pi.
+- Getting mods onto it with the desktop app's import.
 - Optionally a systemd service.
+
+All of it was tested on 2026-12-22, except the firewall rules: the Pi has no firewall set up. The Android app on a phone
+finds the mod server by itself, syncs and saves favourites; the desktop app imports into it and restarts it; as a systemd
+service it restarts after a crash and stays stopped after a stop; the tests that run on Linux pass on the Pi. The one
+bug found, settings files ignored when the mod server was started from another directory, is fixed.
 
 ## A Linux release that updates itself
 
@@ -25,12 +29,9 @@ Wanted, after the first release is tested on Windows and Android (user, 2026-12-
 finds and downloads a new release, but nothing replaces its files: on Windows the tray program and the launcher do that,
 so `POST /server/update` answers 501 on Linux. It needs:
 
-- a Linux download in the release: a new kind next to the Windows zip and the APK (`ReleaseFileKinds`,
-  `Scripts/publish-release.cs`), and `ServerUpdateFinder` choosing the zip of the system it runs on;
+- Linux downloads in the release: two kinds next to the Windows zip and the APK (the mod server knows them since
+  2026-12-22; `Scripts/publish-release.cs` does not build them yet);
 - the unpacking in the Api's own `Program`, instead of only in the tray program;
-- something that swaps the files and starts the server again: a launcher for Linux, or systemd.
+- a start script that swaps the files and starts the mod server again.
 
-## When reminding
-
-Offer to prepare what the user needs to bring: the publish command for `linux-arm64` and a short setup checklist, so the
-test is quick.
+The plan, with the decisions: [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
