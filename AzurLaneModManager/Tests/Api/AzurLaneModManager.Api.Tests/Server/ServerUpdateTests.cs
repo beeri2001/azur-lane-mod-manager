@@ -20,6 +20,7 @@ public sealed class ServerUpdateTests : IDisposable
     private const string ZipKind = ReleaseFileKinds.DesktopAndApiWindowsX64;
     private const string ZipName = "AzurLaneModManager-desktop-and-api-win-x64.zip";
     private static readonly byte[] ZipContent = Encoding.UTF8.GetBytes("the zip of a newer release");
+    private static readonly string[] EveryApiKind = [ReleaseFileKinds.DesktopAndApiWindowsX64, ReleaseFileKinds.ApiLinuxArm64, ReleaseFileKinds.ApiLinuxX64];
 
     private readonly FakeGitHub _gitHub = new FakeGitHub();
     private readonly FakeDownloads _downloads = new FakeDownloads();
@@ -84,6 +85,70 @@ public sealed class ServerUpdateTests : IDisposable
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.False(requested);
+    }
+
+    // The release holds a file for each system; the program the server runs in says which one it unpacks.
+    [Theory]
+    [InlineData(ReleaseFileKinds.DesktopAndApiWindowsX64)]
+    [InlineData(ReleaseFileKinds.ApiLinuxArm64)]
+    [InlineData(ReleaseFileKinds.ApiLinuxX64)]
+    public async Task TheUpdateUsesTheFileOfTheProgramsOwnKind(string updateFileKind)
+    {
+        await using ApiTestHost host = await StartWithEveryFileAsync(updateFileKind, downloadsReleaseFiles: true);
+        AnswerComparison("ahead");
+        await host.Services.GetRequiredService<LatestVersionService>().GetAsync(null, TestContext.Current.CancellationToken);
+        foreach (string kind in EveryApiKind)
+            await host.Services.GetRequiredService<ReleaseFileService>().DownloadAsync(kind);
+
+        using HttpResponseMessage response = await host.SendAsync(new UpdateServerRequest());
+        ReadyReleaseFile file = await host.Services.GetRequiredService<ServerUpdateService>().Requested.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal(ContentOf(updateFileKind), await File.ReadAllBytesAsync(file.Path, TestContext.Current.CancellationToken));
+    }
+
+    // No app asks a mod server for a Linux file, so without this a mod server that does not download by itself could never update.
+    [Theory]
+    [InlineData(ReleaseFileKinds.DesktopAndApiWindowsX64)]
+    [InlineData(ReleaseFileKinds.ApiLinuxArm64)]
+    public async Task AskingForAnUpdateThatIsNotDownloadedStartsOnlyItsOwnDownload(string updateFileKind)
+    {
+        await using ApiTestHost host = await StartWithEveryFileAsync(updateFileKind, downloadsReleaseFiles: false);
+        AnswerComparison("ahead");
+        _downloads.HoldAnswers();
+
+        using HttpResponseMessage response = await host.SendAsync(new UpdateServerRequest());
+        ReleaseFileService files = host.Services.GetRequiredService<ReleaseFileService>();
+        IEnumerable<string> downloadingQuery =
+            from status in files.GetStatuses()
+            where status.Value.State == ReleaseFileState.Downloading
+            select status.Key;
+
+        List<string> downloadingKinds = downloadingQuery.ToList();
+        // The download the request started ends before the Api is released, so it does not log to a released logger.
+        _downloads.ReleaseAnswers();
+        await files.DownloadAsync(updateFileKind);
+        using HttpResponseMessage laterResponse = await host.SendAsync(new UpdateServerRequest());
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal([updateFileKind], downloadingKinds);
+        Assert.Equal(HttpStatusCode.Accepted, laterResponse.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("identical")]
+    [InlineData("behind")]
+    public async Task AskingForAnUpdateToAReleaseThatIsNotNewerStartsNoDownload(string comparison)
+    {
+        await using ApiTestHost host = await StartWithEveryFileAsync(ReleaseFileKinds.ApiLinuxArm64, downloadsReleaseFiles: false);
+        AnswerComparison(comparison);
+
+        using HttpResponseMessage response = await host.SendAsync(new UpdateServerRequest());
+        IReadOnlyDictionary<string, ReleaseFileStatus> statuses = host.Services.GetRequiredService<ReleaseFileService>().GetStatuses();
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(EveryApiKind.Length, statuses.Count);
+        Assert.All(statuses.Values, status => Assert.Equal(ReleaseFileState.NotDownloaded, status.State));
     }
 
     [Fact]
@@ -218,11 +283,28 @@ public sealed class ServerUpdateTests : IDisposable
         return ApiTestHost.StartAsync(_directory.Path, services => ReplaceServices(services, canUpdateItself));
     }
 
+    // A release with the mod server for every system, each file with its own content.
+    private Task<ApiTestHost> StartWithEveryFileAsync(string updateFileKind, bool downloadsReleaseFiles)
+    {
+        (string Kind, string Name, byte[] Content)[] files = EveryApiKind.Select(kind => (kind, $"{kind}.file", ContentOf(kind))).ToArray();
+        new FakeRelease(_gitHub, _downloads, UpdateSettings.DefaultRepository).Answer("v1.0", ReleaseCommit, files);
+
+        return ApiTestHost.StartAsync(_directory.Path, services =>
+        {
+            ReplaceServices(services, canUpdateItself: true);
+            services.AddSingleton(new ServerHost(updateFileKind));
+            services.AddSingleton(new UpdateSettings(UpdateSettings.DefaultRepository, TimeSpan.FromHours(6), TimeSpan.FromMinutes(15), downloadsReleaseFiles: downloadsReleaseFiles));
+        });
+    }
+
+    private static byte[] ContentOf(string kind) =>
+        Encoding.UTF8.GetBytes($"the {kind} file of a newer release");
+
     private void ReplaceServices(IServiceCollection services, bool canUpdateItself)
     {
         services.AddSingleton(new GitHubReleaseClient(new FakeHttpClientFactory(new HttpClient(_gitHub))));
         services.AddHttpClient(ReleaseFileDownloader.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => _downloads);
-        services.AddSingleton(new ServerHost(canUpdateItself));
+        services.AddSingleton(new ServerHost(canUpdateItself ? ZipKind : null));
     }
 
     // How GitHub compares the mod server's own build with the release: "ahead" when the release is newer.

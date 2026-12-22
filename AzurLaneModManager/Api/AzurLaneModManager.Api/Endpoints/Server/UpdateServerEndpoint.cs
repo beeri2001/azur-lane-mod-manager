@@ -5,7 +5,7 @@ using AzurLaneModManager.ApiContract.Requests.Server;
 namespace AzurLaneModManager.Api.Endpoints.Server;
 
 /// <summary>
-/// Asks the program the server runs in to update it from the newer release's zip (<see cref="UpdateServerRequest"/>).
+/// Asks the program the server runs in to update it from the newer release's file (<see cref="UpdateServerRequest"/>).
 /// </summary>
 public sealed class UpdateServerEndpoint : ApiEndpoint
 {
@@ -17,11 +17,16 @@ public sealed class UpdateServerEndpoint : ApiEndpoint
         if (!host.CanUpdateItself)
             return TypedResults.StatusCode(StatusCodes.Status501NotImplemented);
 
-        ReadyReleaseFile? zip = await updateFinder.FindAsync(cancellationToken);
-        if (zip is null)
-            return TypedResults.Conflict();
+        ReadyReleaseFile? updateFile = await updateFinder.FindAsync(cancellationToken);
+        if (updateFile is null)
+        {
+            // Not every app asks for this file itself, so a mod server that does not download by itself would otherwise never have it ready.
+            await updateFinder.StartDownloadAsync(cancellationToken);
 
-        updates.Request(zip);
+            return TypedResults.Conflict();
+        }
+
+        updates.Request(updateFile);
 
         return TypedResults.StatusCode(StatusCodes.Status202Accepted);
     }

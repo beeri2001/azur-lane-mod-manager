@@ -35,7 +35,15 @@ public sealed class GitHubReleaseClient
     private const int FileListFormat = 1;
     private const long LargestFileListSize = 64 * 1024;
     private static readonly byte[] Utf8ByteOrderMark = [0xEF, 0xBB, 0xBF];
-    private static readonly HashSet<string> KnownKinds = [ReleaseFileKinds.DesktopAndApiWindowsX64, ReleaseFileKinds.AndroidArm64AndX64];
+
+    // Those of every system, whichever this one is: the desktop app gets the Windows zip from a mod server on Linux too.
+    private static readonly HashSet<string> KnownKinds =
+    [
+        ReleaseFileKinds.DesktopAndApiWindowsX64,
+        ReleaseFileKinds.ApiLinuxArm64,
+        ReleaseFileKinds.ApiLinuxX64,
+        ReleaseFileKinds.AndroidArm64AndX64
+    ];
 
     private static readonly IReadOnlyDictionary<string, BuildFreshness> FreshnessByCompareStatus = new Dictionary<string, BuildFreshness>
     {

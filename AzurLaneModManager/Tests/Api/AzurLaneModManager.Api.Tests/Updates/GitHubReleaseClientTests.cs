@@ -39,6 +39,21 @@ public sealed class GitHubReleaseClientTests
         Assert.Equal((ApkName, 2000L, new Uri(DownloadAddress + ApkName), ApkDigest), (apk.Name, apk.Size, apk.DownloadAddress, apk.Sha256));
     }
 
+    // Every mod server offers the Linux files too, whatever system it runs on.
+    [Theory]
+    [InlineData(ReleaseFileKinds.ApiLinuxArm64, "AzurLaneModManager-api-linux-arm64.tar.gz")]
+    [InlineData(ReleaseFileKinds.ApiLinuxX64, "AzurLaneModManager-api-linux-x64.tar.gz")]
+    public async Task ReadsTheLinuxFilesTheReleasesFileListNames(string kind, string name)
+    {
+        string fileList = FileList([ListedFile(ReleaseFileKinds.DesktopAndApiWindowsX64, ZipName, 1000, ZipDigest), ListedFile(kind, name, 2000, ApkDigest)]);
+        AnswerRelease(fileList, Asset(ZipName, 1000, Digest(ZipDigest)), Asset(name, 2000, Digest(ApkDigest)));
+
+        GitHubRelease release = await FindReleaseAsync();
+
+        Assert.Equal(new[] { kind, ReleaseFileKinds.DesktopAndApiWindowsX64 }.Order(), release.Files.Keys.Order());
+        Assert.Equal((name, 2000L, ApkDigest), (release.Files[kind].Name, release.Files[kind].Size, release.Files[kind].Sha256));
+    }
+
     // GitHub gives digests only for files uploaded since it started to; the list's own digests are enough.
     [Fact]
     public async Task FindsTheFilesWithoutGitHubsDigests()
@@ -311,8 +326,8 @@ public sealed class GitHubReleaseClientTests
     [Fact]
     public async Task AKindThisVersionDoesNotKnowIsLeftOut()
     {
-        string fileList = FileList([ListedFile("api-linux-arm64", "AzurLaneModManager-api-linux-arm64.zip", 500, ApkDigest), ListedFile(ReleaseFileKinds.DesktopAndApiWindowsX64, ZipName, 1000, ZipDigest)]);
-        AnswerRelease(fileList, Asset("AzurLaneModManager-api-linux-arm64.zip", 500, Digest(ApkDigest)), Asset(ZipName, 1000, Digest(ZipDigest)));
+        string fileList = FileList([ListedFile("a-kind-of-a-later-version", "AzurLaneModManager-a-kind-of-a-later-version.zip", 500, ApkDigest), ListedFile(ReleaseFileKinds.DesktopAndApiWindowsX64, ZipName, 1000, ZipDigest)]);
+        AnswerRelease(fileList, Asset("AzurLaneModManager-a-kind-of-a-later-version.zip", 500, Digest(ApkDigest)), Asset(ZipName, 1000, Digest(ZipDigest)));
 
         GitHubRelease release = await FindReleaseAsync();
 

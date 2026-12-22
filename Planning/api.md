@@ -90,11 +90,12 @@ write through it rather than holding their own independent copies of the truth. 
   ready is answered 503 with its `ReleaseFileStatus` and its download starts, and a kind the release does not have is
   404. `ReleaseFileDownloader` downloads a file into `Updates\Files\<digest>.downloading` with its own `HttpClient`
   (failing after a minute without data, not after a fixed time for the whole file), stops past the listed size, checks
-  the size and the digest, and only then names it `Updates\Files\<digest>` (`ReleaseFileStorage`). The files are
-  downloaded as soon as the Api's own build is behind the release, unless `Updates:DownloadReleaseFiles` is `false`;
-  then a file is downloaded when an app first asks for it. A file whose download failed is tried again when it is asked
-  for or GitHub gives the release again. Only the latest release's files are kept: an older release's are deleted as
-  soon as a newer one is known, and all of them when the kept release is deleted.
+  the size and the digest, and only then names it `Updates\Files\<digest>` (`ReleaseFileStorage`). The files, those
+  of every system (`ReleaseFileKinds`), are downloaded as soon as the Api's own build is behind the release, unless
+  `Updates:DownloadReleaseFiles` is `false`; then a file is downloaded when an app first asks for it. A file whose
+  download failed is tried again when it is asked for or GitHub gives the release again. Only the latest
+  release's files are kept: an older release's are deleted as soon as a newer one is known, and all of them when the
+  kept release is deleted.
   These four routes stay the same in every version, so an app can ask them of an Api of another version: they are
   only ever added to.
 - **Stop and restart** (`StopServerEndpoint`, `RestartServerEndpoint`, 2026-11-17): `POST /server/stop`
@@ -112,8 +113,10 @@ write through it rather than holding their own independent copies of the truth. 
 - **Update** (`UpdateServerEndpoint`, 2026-11-17): `POST /server/update` (`UpdateServerRequest`) answers 501 when the
   program the server runs in cannot update itself (`ServerHost.CanUpdateItself`: only the tray program of a release,
   with its launcher one directory up; never `Program`, so also not on Linux), 409 when the latest release is not newer
-  than the Api's build or its Windows zip is not ready, and otherwise 202, and asks that program to update
-  (`ServerUpdateService`; the first request counts). The tray program unpacks its part of the zip into `Update\Api\`
+  than the Api's build or the file the program updates itself from is not ready (`ServerHost.UpdateFileKind`: the
+  Windows zip for the tray program), and otherwise 202, and asks that program to update
+  (`ServerUpdateService`; the first request counts). With a 409 for a newer release it also starts that file's download
+  (2026-12-22), since no app may ask for it when `Updates:DownloadReleaseFiles` is `false`. The tray program unpacks its part of the zip into `Update\Api\`
   while the server runs on (`ReleaseZipUnpacker`; one unpacking at a time, also across a restart), starts the new
   launcher with `--apply-update` and ends; when that fails, it says so in a notification, keeps running, and follows a
   later request. A swap that was cut off and not finished yet (its journal is still in `Update\Api\`) is left alone.
