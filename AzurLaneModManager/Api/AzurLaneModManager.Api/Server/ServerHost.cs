@@ -14,8 +14,9 @@ public sealed class ServerHost
     public string? UpdateFileKind { get; }
 
     /// <summary>
-    /// Whether the program follows an update request (<see cref="ServerUpdateService"/>): only the tray program of a release does, which has its launcher one
-    ///  directory up.
+    /// Whether the program follows an update request (<see cref="ServerUpdateService"/>).
+    /// Only a program of a release does: the tray program with its launcher one directory up, and on Linux the Api on its own, started by its start script
+    ///  (<see cref="StandaloneRelease"/>).
     /// </summary>
     [MemberNotNullWhen(true, nameof(UpdateFileKind))]
     public bool CanUpdateItself => UpdateFileKind is not null;

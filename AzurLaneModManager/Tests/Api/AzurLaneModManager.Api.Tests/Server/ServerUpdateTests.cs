@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AzurLaneModManager.Api.Tests.Server;
 
-// Through ApiTestHost: the Api's own program never follows an update request (only the tray program does), so a request that is accepted leaves the test's Api running.
+// Through ApiTestHost: the Api's own program only follows an update request when its start script started it, so a request that is accepted leaves the test's Api running.
 public sealed class ServerUpdateTests : IDisposable
 {
     private const string ReleaseCommit = "1111111111111111111111111111111111111111";
@@ -27,7 +27,7 @@ public sealed class ServerUpdateTests : IDisposable
     private readonly TemporaryDirectory _directory = new TemporaryDirectory();
     private readonly AppBuild _appBuild = new AppBuild();
 
-    // The Api on Linux, and a build from the source code.
+    // A build from the source code, and the Api on Linux without its start script.
     [Fact]
     public async Task AModServerThatCannotUpdateItselfAnswersNotImplemented()
     {

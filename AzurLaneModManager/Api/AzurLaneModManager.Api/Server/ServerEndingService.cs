@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Api.Server;
 
 /// <summary>
-/// Whether the server was asked, through its routes, to stop or restart.
+/// Whether the server was asked to end: through its routes, to stop or restart, or for an update that is unpacked (<see cref="StandaloneServerUpdater"/>).
 /// The server does not end itself: the program it runs in waits for <see cref="Requested"/> and stops it (<see cref="ApiServer.RunAsync"/>, the tray program).
 /// </summary>
 public sealed class ServerEndingService : IDisposable

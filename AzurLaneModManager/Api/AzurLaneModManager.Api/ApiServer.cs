@@ -22,6 +22,7 @@ using AzurLaneModManager.Characters.Fetching;
 using AzurLaneModManager.Databases;
 using AzurLaneModManager.Mods.Data;
 using AzurLaneModManager.Mods.Directories;
+using AzurLaneModManager.Releases;
 using AzurLaneModManager.Ships.Data;
 using AzurLaneModManager.Ships.Fetching;
 using Microsoft.AspNetCore.Http.Json;
@@ -74,7 +75,8 @@ public sealed class ApiServer : IAsyncDisposable
         _application.StopAsync(cancellationToken);
 
     /// <summary>
-    /// Completes when the server is asked, through its routes, to stop or restart; the program running it then stops it, and for a restart builds a new one.
+    /// Completes when the server is asked to end: through its routes, to stop or restart, or for an update that is unpacked (<see cref="FollowUpdateRequestsAsync"/>).
+    /// The program running it then stops it, and for a restart builds a new one.
     /// It is cancelled when the server is released without such a request.
     /// </summary>
     public Task<ServerEnding> EndingRequested =>
@@ -87,19 +89,22 @@ public sealed class ApiServer : IAsyncDisposable
         _application.Services.GetRequiredService<ServerUpdateService>();
 
     /// <summary>
-    /// Finds the zip the server can update itself from, for a program that offers the update itself.
+    /// Finds the release's file the server can update itself from, for a program that offers the update itself.
     /// </summary>
     public ServerUpdateFinder UpdateFinder =>
         _application.Services.GetRequiredService<ServerUpdateFinder>();
 
     /// <summary>
-    /// Start the server and run it until it is asked to stop or restart through its routes, or the process is asked to stop (Ctrl+C, or the operating system ending
-    ///  it); the task completes once it has stopped.
+    /// Start the server and run it until it is asked to end (<see cref="EndingRequested"/>), or the process is asked to stop (Ctrl+C, or the operating system ending it);
+    ///  the task completes once it has stopped.
     /// </summary>
     /// <param name="processStopping">
     /// Cancelled when the process is asked to stop, also while the server is already stopping for a restart, when the server's own handling of it does nothing.
     /// </param>
-    /// <returns><see cref="ServerEnding.Restart"/> when the server was asked to restart: the caller then builds a new one, which reads its settings again.</returns>
+    /// <returns>
+    /// <see cref="ServerEnding.Restart"/> when the server was asked to restart: the caller then builds a new one, which reads its settings again.
+    /// <see cref="ServerEnding.Update"/> when a new version is unpacked (<see cref="FollowUpdateRequestsAsync"/>).
+    /// </returns>
     public async Task<ServerEnding> RunAsync(CancellationToken processStopping)
     {
         await _application.StartAsync();
@@ -115,6 +120,24 @@ public sealed class ApiServer : IAsyncDisposable
         await shutDown;
 
         return processStopping.IsCancellationRequested ? ServerEnding.Stop : await requested;
+    }
+
+    /// <summary>
+    /// Follows the server's update requests for a mod server on its own: unpacks the new version into <paramref name="release"/>'s update directory, and then has
+    ///  <see cref="RunAsync"/> end with <see cref="ServerEnding.Update"/>.
+    /// The task completes once that is done, or the server is released.
+    /// </summary>
+    /// <returns>Whether an update is unpacked, also when the server was asked to stop or restart while it was unpacking.</returns>
+    public Task<bool> FollowUpdateRequestsAsync(StandaloneRelease release)
+    {
+        StandaloneServerUpdater updater = new StandaloneServerUpdater(
+            UpdateRequests,
+            _application.Services.GetRequiredService<ServerEndingService>(),
+            new ReleaseTarUnpacker(ReleaseUnpacker.MaximumReleaseSize),
+            release.ReleaseDirectory,
+            _application.Services.GetRequiredService<ILogger<StandaloneServerUpdater>>());
+
+        return updater.FollowRequestsAsync();
     }
 
     /// <summary>

@@ -217,7 +217,8 @@ Both buttons refuse to go on while an upload, edit or export runs, because the r
 `POST /server/update` answers 202 when the mod server can update itself: it is the tray program, runs from a release,
 and has the newer release's zip ready (the file it downloaded in point 1).
 Otherwise it answers 409 Conflict when no newer zip is ready, and 501 Not Implemented when it cannot update itself
-(a build from the source code, and the Api on Linux for now).
+(a build from the source code). The mod server on Linux updates itself too, with a start script in the place of the
+launcher: see [A mod server on its own](#a-mod-server-on-its-own).
 After the 202, the tray program unpacks its own part, `Api\` and `AzurLaneModManager - Api.exe`, into `Update\Api\`
 (with the same checks as the desktop app, `ReleaseZipUnpacker`), while the server runs on. Then it starts
 `Update\Api\AzurLaneModManager - Api.exe --apply-update --wait-for-process=<its own process id>`, with its own settings
@@ -300,7 +301,7 @@ The entry that starts the mod server with Windows starts that launcher too, so a
 An app older or newer than the mod server still asks it for the release and the files through the routes that stay the
 same, so no part has to be updated first; the desktop app asks its mod server to update with it.
 The phone may be updated before or after.
-A mod server that cannot update itself (on a Pi, for now) no longer matches the updated apps, so the apps warn before updating.
+A mod server that cannot update itself (on Linux without its start script) no longer matches the updated apps, so the apps warn before updating.
 
 ## Tests
 
@@ -351,7 +352,7 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 
 ## Open points
 
-- A mod server without the desktop app next to it, designed with the Linux release (see below).
+- A mod server that updates without being asked, or by a command over SSH (see below).
 - Found in the review of the whole branch (2026-11-18), not fixed: when the desktop app's search finds no mod server
   in the short time between the tray program ending and the swap's journal being written, it starts the old tray
   program, and the swap rolls back without a message; nothing is damaged and a later update works. A named mutex held
@@ -362,18 +363,18 @@ A mod server that cannot update itself (on a Pi, for now) no longer matches the 
 - When the updated mod server never comes back, the desktop app keeps showing "Version mismatch" and keeps asking it;
   it does not search again or start its own mod server (2026-11-29).
 
-## Later: a mod server on its own
+## A mod server on its own
 
 A mod server that runs without the desktop app next to it (the tray program on another Windows PC, or the Api on a Pi)
-has two questions: who replaces its files, and who decides that it updates. Worked out on 2026-11-17, to design in full
-with the Linux release.
+has two questions: who replaces its files, and who decides that it updates. Worked out on 2026-11-17.
 
 **Replacing the files:**
 
 - The tray program on its own: as above, its "Update" item and the new release's launcher; it does not need the
   desktop app on the same PC.
 - Linux: a start script in the release swaps the files and starts the mod server again, with or without systemd (user,
-  2026-12-22); the plan is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+  2026-12-22). The script and the mod server's part are built; the downloads are not. The plan is
+  [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
   An earlier proposal, not chosen because it needs systemd: the releases side by side in `versions/<tag>/`, with a
   `current` link to the one in use.
 - Other ways for Linux, not chosen: a Docker image (an update is a new image, also automatic with a tool that watches
@@ -381,12 +382,12 @@ with the Linux release.
 
 **Deciding to update:** an app asks the mod server it is connected to to update itself, through `POST /server/update`,
 also on another machine (user, 2026-11-17: no auth yet, as for every other route and
-[restart-mod-server-remotely.md](restart-mod-server-remotely.md)). A mod server without an app can also update by
-itself:
+[restart-mod-server-remotely.md](restart-mod-server-remotely.md)). The tray program also updates when the user clicks
+"Update" on that PC.
 
-- the tray program when the user clicks "Update" on that PC;
+Not built, only ideas:
+
 - the Api on a Pi through a setting (for example `"Updates": { "Install": "automatic" }`), which installs a newer
   release once its files are downloaded, or a command for a manual update over SSH (for example `--update`);
-  until then, the Api on Linux answers `POST /server/update` with 501 Not Implemented.
-- Copying the databases in `ApiData\` before the new mod server's first start, as a safety net against a migration
+- copying the databases in `ApiData\` before the new mod server's first start, as a safety net against a migration
   that fails (a review suggestion, not decided).

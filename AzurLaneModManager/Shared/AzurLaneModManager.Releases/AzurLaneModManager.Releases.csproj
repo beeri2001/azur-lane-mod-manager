@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- A release's shape (Scripts/publish-release.cs) and unpacking a program's part of its zip for an update, for the launchers and the tray program.
+  <!-- A release's shape (Scripts/publish-release.cs) and unpacking a program's part of its archive for an update, for the launchers and the programs they start.
        No dependencies, so the launchers stay small under Native AOT. -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>

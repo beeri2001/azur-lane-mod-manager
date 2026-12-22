@@ -25,13 +25,13 @@ bug found, settings files ignored when the mod server was started from another d
 
 ## A Linux release that updates itself
 
-Wanted, after the first release is tested on Windows and Android (user, 2026-12-20). On Linux the mod server already
-finds and downloads a new release, but nothing replaces its files: on Windows the tray program and the launcher do that,
-so `POST /server/update` answers 501 on Linux. It needs:
+Wanted, after the first release is tested on Windows and Android (user, 2026-12-20). On Windows the tray program and the
+launcher replace the mod server's files; on Linux nothing did. It needs:
 
+- the unpacking in the Api's own `Program`, instead of only in the tray program (built, 2026-12-22);
+- a start script that swaps the files and starts the mod server again (built, 2026-12-22:
+  `Scripts/azurlanemodmanager-api.sh`);
 - Linux downloads in the release: two kinds next to the Windows zip and the APK (the mod server knows them since
-  2026-12-22; `Scripts/publish-release.cs` does not build them yet);
-- the unpacking in the Api's own `Program`, instead of only in the tray program;
-- a start script that swaps the files and starts the mod server again.
+  2026-12-22; `Scripts/publish-release.cs` does not build them yet).
 
 The plan, with the decisions: [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).

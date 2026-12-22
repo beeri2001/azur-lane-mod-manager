@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The start script of a Linux release, which the tests run. -->
+    <None Include="..\..\..\..\Scripts\azurlanemodmanager-api.sh" Link="azurlanemodmanager-api.sh" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
