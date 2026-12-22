@@ -112,16 +112,21 @@ write through it rather than holding their own independent copies of the truth. 
   tests' host runs `Program`, which would act on the request.
 - **Update** (`UpdateServerEndpoint`, 2026-11-17): `POST /server/update` (`UpdateServerRequest`) answers 501 when the
   program the server runs in cannot update itself (`ServerHost.CanUpdateItself`: only the tray program of a release,
-  with its launcher one directory up; never `Program`, so also not on Linux), 409 when the latest release is not newer
-  than the Api's build or the file the program updates itself from is not ready (`ServerHost.UpdateFileKind`: the
-  Windows zip for the tray program), and otherwise 202, and asks that program to update
+  with its launcher one directory up, and `Program` in a Linux release when its start script started it), 409 when the
+  latest release is not newer than the Api's build or the file the program updates itself from is not ready
+  (`ServerHost.UpdateFileKind`: the Windows zip for the tray program, the `tar.gz` of its own system for `Program`), and
+  otherwise 202, and asks that program to update
   (`ServerUpdateService`; the first request counts). With a 409 for a newer release it also starts that file's download
   (2026-12-22), since no app may ask for it when `Updates:DownloadReleaseFiles` is `false`. The tray program unpacks its part of the zip into `Update\Api\`
   while the server runs on (`ReleaseZipUnpacker`; one unpacking at a time, also across a restart), starts the new
   launcher with `--apply-update` and ends; when that fails, it says so in a notification, keeps running, and follows a
   later request. A swap that was cut off and not finished yet (its journal is still in `Update\Api\`) is left alone.
+  On Linux (2026-12-22) `Program` does the same through `StandaloneServerUpdater` (`ReleaseTarUnpacker`): it logs a
+  failure instead of showing it, and ends with exit code 75, after which the start script
+  `azurlanemodmanager-api.sh` swaps in the new version and starts it. A release's `Program` that was started directly
+  hands over to that script first (`StandaloneRelease.Factory.FindSkippedStartScript`, `LinuxProcessReplacer`).
   This route stays the same in every version too; no auth yet, as for every other route. Its tests run through the
-  tests' host, since `Program` never follows an update request.
+  tests' host, since `Program` only follows an update request when the start script started it.
 - **Ships** (`GetShipsEndpoint`, since 2026-10-23): `GET /ships` (`GetShipsRequest`) answers a `ShipData`, the game's
   ships with their skins and the version of that data; see "Ship catalog" below.
 - **Characters** (`GetCharactersEndpoint`, since 2026-11-15): `GET /characters` (`GetCharactersRequest`) answers a

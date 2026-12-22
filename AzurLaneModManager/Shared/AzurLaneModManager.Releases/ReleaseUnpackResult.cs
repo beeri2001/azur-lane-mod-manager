@@ -1,7 +1,7 @@
 namespace AzurLaneModManager.Releases;
 
 /// <summary>
-/// What <see cref="ReleaseZipUnpacker.Unpack"/> did with a program's part of the release zip.
+/// What <see cref="ReleaseUnpacker.Unpack"/> did with a program's part of a release's archive.
 /// </summary>
 public enum ReleaseUnpackResult
 {
@@ -14,7 +14,7 @@ public enum ReleaseUnpackResult
     #region Refused: nothing is left in the update directory
 
     /// <summary>
-    /// The zip has no launcher or no program file for the program.
+    /// The archive has no launcher or no program file for the program.
     /// </summary>
     PartMissing = 20,
 
@@ -29,7 +29,7 @@ public enum ReleaseUnpackResult
     TooLarge = 22,
 
     /// <summary>
-    /// The file is not a zip, or an entry in it is damaged.
+    /// The file is not an archive of its format, an entry in it is damaged, or it holds something a release never does, such as a link.
     /// </summary>
     Damaged = 23,
 

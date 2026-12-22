@@ -7,6 +7,7 @@
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Characters.Data\AzurLaneModManager.Characters.Data.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods\AzurLaneModManager.Mods.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Mods.Data\AzurLaneModManager.Mods.Data.csproj" />
+    <ProjectReference Include="..\..\Shared\AzurLaneModManager.Releases\AzurLaneModManager.Releases.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships\AzurLaneModManager.Ships.csproj" />
     <ProjectReference Include="..\..\Shared\AzurLaneModManager.Ships.Data\AzurLaneModManager.Ships.Data.csproj" />
   </ItemGroup>
@@ -17,6 +18,8 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <!-- Linux's exec is called through LibraryImport (LinuxProcessReplacer), whose generated code is unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- The Api's data goes into %LocalAppData%\AzurLaneModManager\Api\Data by default (AppStorageSettings); a release
          sets "..\ApiData" instead (Scripts/publish-release.cs). -->
     <Company>AzurLaneModManager</Company>

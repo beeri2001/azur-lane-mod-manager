@@ -75,3 +75,5 @@ to publish. This list collects what a first GitHub release still needs, from the
   done 2026-11-30, an invalid mod is skipped and the others sync.
 - [ ] **A Linux version of the mod server** in the release (for later), and the Pi test
   ([pi-linux-test.md](pi-linux-test.md)).
+- [ ] **The Windows programs hand over to their launcher when an update was cut off**
+  ([windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)).

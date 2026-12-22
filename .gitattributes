@@ -1,0 +1,2 @@
+# Linux refuses to start a script with Windows line endings, so these keep theirs in a Windows checkout too.
+*.sh text eol=lf

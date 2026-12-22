@@ -4,14 +4,14 @@
   updates itself"
 - **Branches:** `feature/linux-release-files`, `feature/linux-self-update`, `feature/linux-release-bundles`, one after
   the other from `develop`
-- **Status:** In progress: step 1 is built (2026-12-22)
+- **Status:** In progress: steps 1 and 2 are built (2026-12-22)
 
 ## Goal
 
 A release also offers the mod server for Linux (a Raspberry Pi or a home server), as one download per processor kind.
 A mod server started from it updates itself the way the Windows one does: the desktop app's **Update** or **Update mod
 server** (`POST /server/update`) unpacks the newer release and starts the new version, keeping `ApiData` and the
-settings files. Today `POST /server/update` answers 501 on Linux.
+settings files. Before this plan, `POST /server/update` answered 501 on Linux.
 
 ## What exists, and what Linux still needs
 
@@ -62,27 +62,31 @@ names.
 
 A plain `sh` script (Debian's `sh` is dash, not bash), which finds its own directory, so it can be started from anywhere.
 
-1. When a complete update waits in `Update/Api/`, it swaps it in: `Api/` moves aside, the new `Api/` takes its place, and
-   `appsettings.json` and `appsettings.Local.json` are copied from the old one. When a step fails, it moves the old
-   `Api/` back and starts that.
-2. The new script is moved over the old one in one step, and started with `exec`. The running shell never reads a
-   changed file, and systemd keeps following the same process.
-3. It deletes the old version and starts the mod server with the arguments it was given.
-4. Exit code 75 (update requested) goes back to step 1. Any other exit code ends the script with that code, so
-   `Restart=on-failure` still restarts a crash and leaves a stop stopped.
+1. It starts the mod server with the arguments it was given, and waits for it to end. Exit code 75 (update requested)
+   starts the update in `Update/Api/`. Any other exit code ends the script with that code, so `Restart=on-failure` still
+   restarts a crash and leaves a stop stopped.
+2. The new script is moved over the old one in one step, the journal is written, and the new script is started with
+   `exec`. The running shell never reads a changed file, and systemd keeps following the same process.
+3. The new script finds the journal and does the swap, as the new release's launcher does on Windows: `Api/` moves aside,
+   the new `Api/` takes its place, and `appsettings.json` and `appsettings.Local.json` are copied from the old one. When
+   a step fails, it moves the old `Api/` back and starts that.
+4. It deletes the old version, the journal last, and goes on with step 1.
 
 - It passes a stop (`kill`, `systemctl stop`, Ctrl+C) on to the mod server and waits for it.
-- Every step checks what is already done, so a start after a power cut finishes or undoes the swap. The unpacker writes
-  a marker file last, so half an unpacked update is never swapped in.
+- Every step checks what is already done, so a start after a power cut finishes or undoes the swap.
+- Half an unpacked update is never swapped in: a swap only starts after exit code 75, which the mod server gives once
+  everything is unpacked, or when there is a journal.
 - It tells the mod server through an environment variable that it was started by the script. A mod server started
-  without it would end for an update and never come back, so that one keeps answering 501.
+  directly, by accident or in a systemd unit, hands over to the script first (user, 2026-12-22): it replaces its own
+  process with it (`LinuxProcessReplacer`), so the process id stays the same. Without a script to hand over to, it would
+  end for an update and never come back, so that one answers 501 and says why in its log.
 
 ## The mod server
 
 - `ReleaseFileKinds` and `GitHubReleaseClient.KnownKinds`: the two kinds. Nothing else changes in what is downloaded.
 - `ServerHost.UpdateFileKind`: the program the server runs in says which kind it updates itself from, and
-  `ServerUpdateFinder` finds that file. The tray program says the Windows zip; `Program` will say the kind of the Linux
-  it runs on. A Linux without a download (32-bit ARM, Alpine's musl) has none, and answers 501.
+  `ServerUpdateFinder` finds that file. The tray program says the Windows zip; `Program` says the kind of the Linux it
+  runs on (`StandaloneRelease`). A Linux without a download (32-bit ARM, Alpine's musl) has none, and answers 501.
 - `POST /server/update` starts the download of its own file when it answers 409. No app ever asks for a Linux file, so
   with `DownloadReleaseFiles` off a Linux mod server could otherwise never update. This also closes that open point in
   `self-update.md` for Windows.
@@ -128,7 +132,10 @@ Tests first in each branch; every commit passes `Scripts/validate-commit.ps1`.
 1. **`feature/linux-release-files`:** the kinds, the kind a mod server updates itself from, and the download that
    `POST /server/update` starts. Built (2026-12-22).
 2. **`feature/linux-self-update`:** tar.gz in the unpacker, the mod server's update handling, and the script.
-   The script's tests run it with a stand-in program and skip themselves on Windows, so they run on the Pi.
+   The script's tests run it with a stand-in program and skip themselves on Windows, so they run on the Pi. Built
+   (2026-12-22), and tried on the Pi with two debug builds and a fake GitHub: an update under systemd keeps the library
+   and the settings, a restart while it unpacks still starts the new version, and a crash and a stop behave as before.
+   The desktop app's part of the test is left for step 4.
 3. **`feature/linux-release-bundles`:** the release tool, the guide and the README's download links.
 4. **On the Pi and on an x64 Linux**, with debug builds of two versions and a fake GitHub (`Updates:GitHubApiAddress`,
    debug builds only):

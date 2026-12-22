@@ -9,6 +9,7 @@ public sealed class ReleaseDirectoryLocatorTests : IDisposable
     [Theory]
     [InlineData(LaunchedProgram.ModServer, "Api", "AzurLaneModManager - Api.exe")]
     [InlineData(LaunchedProgram.DesktopApp, "DesktopApp", "AzurLaneModManager - Desktop.exe")]
+    [InlineData(LaunchedProgram.LinuxModServer, "Api", "azurlanemodmanager-api.sh")]
     public void AProgramInItsReleaseFindsTheReleaseDirectory(LaunchedProgram program, string programDirectoryName, string launcherFileName)
     {
         string programDirectory = CreateRelease(programDirectoryName, launcherFileName);
