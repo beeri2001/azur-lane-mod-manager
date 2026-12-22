@@ -350,12 +350,16 @@ Tested in `GameFileImport/GameFileImportTests`.
   is typed in. Details in [desktop-app.md](desktop-app.md).
 - **Known limit:** the fallback scan only tries the default port, so a changed `Api:Port` is found through mDNS or
   the manual address only.
-- **Firewall:** the Api never changes it. `dotnet run --project AzurLaneModManager/Api/AzurLaneModManager.Api -- firewall` prints the
-  rules for the current OS (Windows `netsh`, Linux `ufw`/`firewalld`). On Windows the first run also shows the
-  system's "allow this app" prompt, and a network marked "Public" blocks incoming connections unless allowed.
+- **Firewall:** the Api never changes it. On Windows the first run shows the system's "allow this app" prompt; the
+  getting-started guide says to allow both private and public networks, since Windows may label a home network as
+  either kind. The Api's `firewall` command, which printed the rules, was removed (2026-12-22): its Windows advice
+  (private only) no longer matched the guide. On Linux with a firewall active, the port and mDNS need allowing:
+  `sudo ufw allow 36363/tcp` and `sudo ufw allow 5353/udp`, or
+  `sudo firewall-cmd --permanent --add-port=36363/tcp --add-service=mdns && sudo firewall-cmd --reload` (with the
+  configured `Api:Port`); a Linux guide should give these.
   **Not verified on a default Windows install:** on the development PC the Public profile's default for incoming
-  connections was changed to Allow, so the phone got through without any prompt or rule; the prompt and the `firewall`
-  command still need testing on a PC with default settings.
+  connections was changed to Allow, so the phone got through without any prompt or rule; the prompt still needs
+  testing on a PC with default settings.
 - **Running the Api on another machine** (a Raspberry Pi or a home server, so it is always available) is expected to
   be a real setup, for the user as well as other users, so keep it working: the data (database, mod files, previews) lives where the Api runs, and the test import
   command (`AzurLaneModManager.Api.PrototypingApp`) reads directories on that machine, so mods would have to be copied

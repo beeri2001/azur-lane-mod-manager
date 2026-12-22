@@ -73,7 +73,6 @@ While going through the code, also look for the other design rules in `CLAUDE.md
 - **Conveniences on a type:** `SettingsStoreExtensions` (reading an enum setting), `SkinSubTypes` (an enum's stored
   text), `ShizukuStateExtensions` and `ModListStatusExtensions` (the label and colour of a state).
 - **`ApiJson`:** the JSON settings the Api and its clients share.
-- **`FirewallHelp`:** the text the Api's "firewall" command prints.
 - **Internal helpers of one public service:** the importer's `ModNameRules` and `ModCategoryRules`
   (behind `ImportPlanner`), and `ShizukuListingParser` and `ShizukuCommandFailure` (behind the Shizuku reader and
   writer). Making them injectable would thread them through several classes for nothing.

@@ -31,8 +31,9 @@ repeated below with the details a test needs.
      exists (`?.` or an `is not null` check), with a comment that not every server has a request body limit. Check this
      first, and mention it in the report either way.
   Anything else that looks wrong in the Api: keep the test, skip it with `Skip = "Bug: ..."`, and report it.
-- **No command-line commands.** The Api still has `import`, `remove`, `formats` and `firewall` commands, but they will be
-  removed. Tests never run them and never go through `Program`'s argument handling. A test fills its catalog through
+- **No command-line commands.** The Api had `import`, `remove`, `formats` and `firewall` commands; none are left
+  in the Api (`import` and `remove` are in `AzurLaneModManager.Api.PrototypingApp`; `firewall`, the last, was removed
+  on 2026-12-22). Tests never run them and never go through `Program`'s argument handling. A test fills its catalog through
   the draft endpoints (start, upload, commit). For setups the endpoints cannot make, such as a directory with no catalog
   entry, it uses the services from `factory.Services` (`ModCatalogStore`, `ModDraftStore`, `ModLibraryStorage`) or plain
   file operations inside its temporary directory.
