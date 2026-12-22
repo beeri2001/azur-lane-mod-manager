@@ -21,7 +21,7 @@ using PosixSignalRegistration terminateRegistration = PosixSignalRegistration.Cr
 ServerEnding ending = ServerEnding.Restart;
 while (ending == ServerEnding.Restart && !processStopping.IsCancellationRequested)
 {
-    await using ApiServer server = ApiServer.Factory.Create(settingArguments);
+    await using ApiServer server = ApiServer.Factory.Create(settingArguments, new ServerHost(canUpdateItself: false));
     ending = await server.RunAsync(processStopping.Token);
 }
 
