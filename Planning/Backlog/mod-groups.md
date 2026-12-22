@@ -41,6 +41,10 @@ Favourites are the first example: the user marks mods as favourites and installs
 - **Both apps** read the groups through `ModGroupService` (the `ModGroups` project). A change goes to the Api first, and the
   app then reads the groups again. The phone keeps a copy in its catalog, renewed with every sync, so the favourites show
   without the mod server; changing them needs it. A favourite whose mod is not on the phone yet shows after the next sync.
+  Before each change the app checks that the mod server is still there (2026-12-22, user): a phone gets no answer at all
+  from a PC whose mod server stopped, so the change and then reading the groups again each took their whole 30 seconds,
+  and a tap on a heart seemed to do nothing. Now the notice comes within the check's three seconds, and at once for the
+  next heart.
 - **The heart** is on the cards of the favourites and on a mod's details page. In the desktop
   library it also shows on another card while the pointer is over it; in the Android library another card has none, so a
   mod is added on its details page (2026-12-19, user). The favourites filter, a heart with their number, stands before

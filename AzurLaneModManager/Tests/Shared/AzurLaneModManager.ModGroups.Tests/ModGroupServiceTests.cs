@@ -135,6 +135,34 @@ public sealed class ModGroupServiceTests
         Assert.Empty(Assert.Single(await host.GetModGroupsAsync()).Members);
     }
 
+    /// <summary>
+    /// A request to an Api that is gone can take its whole time limit, so the change is not even sent, also while another request still waits for its answer.
+    /// </summary>
+    [Fact]
+    public async Task NoticesThatTheApiIsGoneWithoutSendingTheChange()
+    {
+        using TemporaryDirectory directory = new TemporaryDirectory();
+        await using ApiTestHost host = await ApiTestHost.StartAsync(directory.Path);
+        FakeApiDiscovery discovery = CreateDiscovery(host);
+        SilentApiHandler handler = new SilentApiHandler();
+        using HttpClient silentClient = new HttpClient(handler);
+        ModGroupClient client = new ModGroupClient(new FakeHttpClientFactory(silentClient));
+        ModGroupService service = new ModGroupService(client, new InMemoryModGroupCache(), discovery, new EventBus(null, exception => throw exception));
+        using CancellationTokenSource waitingRequest = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        Task refresh = service.RefreshAsync(discovery.Api!, waitingRequest.Token);
+        await handler.FirstRequest.Task;
+        discovery.IsApiGone = true;
+
+        // The limit only ends the test when the change waits for the other request after all.
+        ModGroupChangeResult result = await service.AddModsAsync(Guid.NewGuid(), [Guid.NewGuid()], [], TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModGroupChangeOutcome.NotConnected, result.Outcome);
+        Assert.Equal(1, handler.RequestCount);
+        await waitingRequest.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => refresh);
+    }
+
     [Fact]
     public async Task SaysWhenTheApiCannotBeReached()
     {
@@ -257,8 +285,18 @@ public sealed class ModGroupServiceTests
 
         public DiscoveredApi? AnsweringApi => Api;
 
-        public Task CheckConnectionAsync() =>
-            Task.CompletedTask;
+        /// <summary>
+        /// Whether the Api went away; the app only notices when it checks the connection.
+        /// </summary>
+        public bool IsApiGone { get; set; }
+
+        public Task CheckConnectionAsync()
+        {
+            if (IsApiGone)
+                Api = null;
+
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>
@@ -278,6 +316,30 @@ public sealed class ModGroupServiceTests
             bool isFailingRemoval = request.Method == HttpMethod.Delete && request.RequestUri!.AbsolutePath.Contains(_modId.ToString(), StringComparison.OrdinalIgnoreCase);
 
             return isFailingRemoval ? throw new HttpRequestException("The connection broke.") : base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Never answers, like the address of a computer that drops the requests.
+    /// </summary>
+    private sealed class SilentApiHandler : HttpMessageHandler
+    {
+        private int _requestCount;
+
+        public int RequestCount => _requestCount;
+
+        /// <summary>
+        /// Completed once a request waits for its answer.
+        /// </summary>
+        public TaskCompletionSource FirstRequest { get; } = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _requestCount);
+            FirstRequest.TrySetResult();
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+
+            throw new InvalidOperationException("The wait only ends when the request is cancelled.");
         }
     }
 

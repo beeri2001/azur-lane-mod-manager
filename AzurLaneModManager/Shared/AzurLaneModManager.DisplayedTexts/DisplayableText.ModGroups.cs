@@ -16,7 +16,7 @@ public static partial class DisplayableText
         public const string Replace = "Replace";
 
         public const string ClashTitle = "Not added · same game files";
-        public const string NotConnectedTitle = "Not changed · not connected to mod server";
+        public const string NotConnectedTitle = "Unchanged · mod server unreachable";
         public const string GoneTitle = "Not changed · no longer on mod server";
         public const string FailedTitle = "Mod server could not be reached, or failed";
 
@@ -55,7 +55,7 @@ public static partial class DisplayableText
             $"{NameMods(clashingNames)} change the same game files, so they cannot all be in {groupName}. Select only one of them.";
 
         public static string NotConnected(string groupName) =>
-            $"{groupName} can only be changed while the mod server is connected.";
+            $"{groupName} are updated live on the mod server.";
 
         /// <summary>The change may have been made all the same, so it does not say that nothing changed.</summary>
         public static string Failed(string groupName) =>

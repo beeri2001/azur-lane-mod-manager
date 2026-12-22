@@ -147,13 +147,16 @@ public sealed class ModGroupService
     // Makes the change on the Api, then reads the groups again, also when the change was refused or failed: the app's copy may be out of date, or part of the change made.
     private async Task<ModGroupChangeResult> ChangeAsync(Func<DiscoveredApi, Task<ModGroupChangeResult>> changeAsync, CancellationToken cancellationToken)
     {
+        // A request to an Api that went away can take its whole time limit, and the user would see nothing until then; this check is short.
+        // It comes before the lock, which another such request may hold just as long.
+        await _apiDiscovery.CheckConnectionAsync();
+        DiscoveredApi? api = _apiDiscovery.Api;
+        if (api is null)
+            return new ModGroupChangeResult(ModGroupChangeOutcome.NotConnected);
+
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            DiscoveredApi? api = _apiDiscovery.Api;
-            if (api is null)
-                return new ModGroupChangeResult(ModGroupChangeOutcome.NotConnected);
-
             ModGroupChangeResult result = await ChangeOnApiAsync(api, changeAsync, cancellationToken);
             await ReadFromApiAsync(api, cancellationToken);
 

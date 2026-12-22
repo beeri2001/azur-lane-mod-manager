@@ -5,9 +5,9 @@ using AzurLaneModManager.Events;
 namespace AzurLaneModManager.ApiSearch.Connection;
 
 /// <summary>
-/// Asks the found Api whether it is still there, for a page that shows the connection (the settings): when it no longer answers like the Api (nothing listens, another
-///  program answers, or no answer in time), the Api is lost (<see cref="ApiSearchState.TryReportLost(Uri, out DiscoveredApi)"/>) and <see cref="ApiConnectionLost"/> is published, so the
-///  app searches again.
+/// Asks the found Api whether it is still there, for a page that shows the connection (the settings) or before a change the user waits for (the favourites): when it no
+///  longer answers like the Api (nothing listens, another program answers, or no answer in time), the Api is lost
+///  (<see cref="ApiSearchState.TryReportLost(Uri, out DiscoveredApi)"/>) and <see cref="ApiConnectionLost"/> is published, so the app searches again.
 /// A check that is not done within its quiet period says that it checks (<see cref="ApiConnectionCheckChanged"/>), so the apps show it; one answered sooner (an Api
 ///  on the local network answers within milliseconds) says nothing, so the card does not flicker.
 /// Nothing is asked while no Api is found.
