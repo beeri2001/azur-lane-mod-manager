@@ -50,8 +50,9 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [ ] **Try the update on a test release** (decided 2026-12-20: in this repository, once it is public and before it is
   announced): publish 0.1.0 and then 0.1.1 as normal releases, with "Test release" in their titles, and update the
   desktop app, the tray program and the Android app (on MuMu and on a real phone) from the first to the second.
-- [ ] **Publish the GitHub release** with the zip, the APK and `release-files.json`: the mod server finds the files to
-  update from through that list.
+- [ ] **Publish the GitHub release** with the zip, the APK, the two Linux downloads and `release-files.json`: the mod
+  server finds the files to update from through that list. The Linux downloads are tested before they are uploaded, ARM64
+  on the Pi and x64 on an x64 Linux ([linux-release-self-update.md](../Tasks/linux-release-self-update.md)).
 - [x] **Where the user edits the mod server's settings** (open point of the release structure): the tray's "Open
   settings file" opens the file next to the program, inside `Api\`, and an update carries that file over into the new
   `Api\` ([self-update.md](self-update.md)).
@@ -73,7 +74,7 @@ to publish. This list collects what a first GitHub release still needs, from the
 
 - [x] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
   done 2026-11-30, an invalid mod is skipped and the others sync.
-- [ ] **A Linux version of the mod server** in the release (for later), and the Pi test
-  ([pi-linux-test.md](pi-linux-test.md)).
+- [ ] **A Linux version of the mod server** in the release, and the Pi test ([pi-linux-test.md](pi-linux-test.md)):
+  built 2026-12-22, its last tests are still to do.
 - [ ] **The Windows programs hand over to their launcher when an update was cut off**
   ([windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)).

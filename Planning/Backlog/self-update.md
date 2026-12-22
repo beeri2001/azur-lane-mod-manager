@@ -61,13 +61,16 @@ they are only added to:
 
 ### The files of a release
 
-A GitHub release has two files for the apps, and a list of them:
+A GitHub release has two files for the apps, two for a mod server on Linux, and a list of them:
 
 - **The Windows zip** (`desktop-and-api-win-x64`), now `AzurLaneModManager-desktop-and-api-win-x64.zip`: the release
   directory without `ApiData` (`DesktopApp\`, `Api\`, `MobileApp\`, the launchers).
 - **The APK** (`android-arm64-and-x64`), now `AzurLaneModManager.apk`: the Android app for phones and emulators, signed
   with the release key.
-- **The file list** `release-files.json`, which `publish-release.cs` writes next to the zip and the APK; all three are
+- **The Linux downloads** (`api-linux-arm64` and `api-linux-x64`, 2026-12-22), now
+  `AzurLaneModManager-api-linux-arm64.tar.gz` and `AzurLaneModManager-api-linux-x64.tar.gz`: the mod server alone, with
+  its start script.
+- **The file list** `release-files.json`, which `publish-release.cs` writes next to these files; all five are
   uploaded to the release. Its shape follows other updaters' release lists (user, 2026-11-17):
 
   ```json
@@ -77,7 +80,9 @@ A GitHub release has two files for the apps, and a list of them:
     "commit": "<the commit the release is built from>",
     "files": {
       "desktop-and-api-win-x64": { "name": "AzurLaneModManager-desktop-and-api-win-x64.zip", "size": 123, "hashes": { "sha256": "<hex>" } },
-      "android-arm64-and-x64": { "name": "AzurLaneModManager.apk", "size": 456, "hashes": { "sha256": "<hex>" } }
+      "android-arm64-and-x64": { "name": "AzurLaneModManager.apk", "size": 456, "hashes": { "sha256": "<hex>" } },
+      "api-linux-arm64": { "name": "AzurLaneModManager-api-linux-arm64.tar.gz", "size": 789, "hashes": { "sha256": "<hex>" } },
+      "api-linux-x64": { "name": "AzurLaneModManager-api-linux-x64.tar.gz", "size": 789, "hashes": { "sha256": "<hex>" } }
     }
   }
   ```
@@ -96,7 +101,7 @@ number included) and a new kind is only a new entry. `GitHubReleaseClient` reads
 - Of the listed files, the Api takes the kinds it knows. Each must be a file of the same release, offered over HTTPS,
   with the size the list gives and its SHA-256 digest (`hashes` holds the digest by its algorithm, so a stronger one
   can be added later); when GitHub gives a digest for it too, the two must be the same. A file that does not fit is
-  left out; the other one is still offered.
+  left out; the others are still offered.
 - A release without a usable list is still found, with no files: the apps then link to the release's page as today.
 - A failed download of the list (other than a list that is not there) counts as GitHub failing, so it is tried again
   with the rest after a quarter of an hour.
@@ -373,7 +378,7 @@ has two questions: who replaces its files, and who decides that it updates. Work
 - The tray program on its own: as above, its "Update" item and the new release's launcher; it does not need the
   desktop app on the same PC.
 - Linux: a start script in the release swaps the files and starts the mod server again, with or without systemd (user,
-  2026-12-22). The script and the mod server's part are built; the downloads are not. The plan is
+  2026-12-22). The script, the mod server's part and the downloads are built; no release has them yet. The plan is
   [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
   An earlier proposal, not chosen because it needs systemd: the releases side by side in `versions/<tag>/`, with a
   `current` link to the one in use.

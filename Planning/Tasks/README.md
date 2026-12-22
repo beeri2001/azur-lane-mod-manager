@@ -17,7 +17,7 @@ A task comes from a backlog item in [../Backlog/](../Backlog/README.md); the bac
 | [Implement the new importer](importer-implementation.md) | [Importer: recognize formats by itself](../Backlog/importer-format-detection.md) | `feature/importer` (on top of the tests) | Done (2026-10-04), implemented and reviewed locally; merged together with the tests |
 | [Tests for the phone's sync](tests-mod-sync.md) | [Automated tests in the repository](../Backlog/automated-tests.md) | `feature/mobile-service-tests` | Done (2026-10-07), implemented locally; the MuMu check found the Android `WebException` |
 | [Find mods that are already in the game](find-mods-already-in-the-game.md) | [Find mods that are already in the game](../Backlog/find-mods-already-in-the-game.md) | `feature/find-mods-already-in-the-game` | Built and checked (2026-12-06) on MuMu and in the Sandbox |
-| [A Linux release of the mod server that updates itself](linux-release-self-update.md) | [Test the Api on the Raspberry Pi (Linux)](../Backlog/pi-linux-test.md) | `feature/linux-release-files`, then two more | In progress (2026-12-22): the mod server on Linux can update itself; the release has no Linux downloads yet |
+| [A Linux release of the mod server that updates itself](linux-release-self-update.md) | [Test the Api on the Raspberry Pi (Linux)](../Backlog/pi-linux-test.md) | `feature/linux-release-files`, then two more | In progress (2026-12-22): everything is built; the tests before the first release with the Linux downloads are still to do |
 
 ## Layout of a task file
 

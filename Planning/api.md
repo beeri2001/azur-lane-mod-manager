@@ -366,7 +366,7 @@ Tested in `GameFileImport/GameFileImportTests`.
   (private only) no longer matched the guide. On Linux with a firewall active, the port and mDNS need allowing:
   `sudo ufw allow 36363/tcp` and `sudo ufw allow 5353/udp`, or
   `sudo firewall-cmd --permanent --add-port=36363/tcp --add-service=mdns && sudo firewall-cmd --reload` (with the
-  configured `Api:Port`); a Linux guide should give these.
+  configured `Api:Port`), which the getting-started guide gives.
   **Not verified on a default Windows install:** on the development PC the Public profile's default for incoming
   connections was changed to Allow, so the phone got through without any prompt or rule; the prompt still needs
   testing on a PC with default settings.

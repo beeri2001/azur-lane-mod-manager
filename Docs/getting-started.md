@@ -20,6 +20,8 @@ Download the latest release from the [releases page](https://github.com/beeri200
 
 - `AzurLaneModManager-desktop-and-api-win-x64.zip` is the desktop app, with the mod server, for the PC.
 - `AzurLaneModManager.apk` is the Android app, for the phone or emulator.
+- `AzurLaneModManager-api-linux-arm64.tar.gz` and `AzurLaneModManager-api-linux-x64.tar.gz` are the mod server alone, for Linux.<br>
+  You only need one if you want to [run the mod server on Linux](#run-the-mod-server-on-linux).
 
 The Android app is not in an app store: you install the APK yourself.<br>
 Copy it to your phone or emulator and open it there.<br>
@@ -138,6 +140,119 @@ In **Mod library** you can select mods: Ctrl+click a card, Shift+click to select
 With one or more mods selected, you can export them or delete them.<br>
 Export saves one mod, or several as a mod pack, to a directory you can import from again.
 
+## Run the mod server on Linux
+
+You can skip this section if you use the mod server that comes with the desktop app.
+
+The mod server can also run on a Raspberry Pi, a home server or another Linux computer.
+
+The Linux computer needs a 64-bit system, internet access and the same local network as your other devices.<br>
+Alpine Linux is not supported.<br>
+The mod server uses the ICU and OpenSSL libraries, which most Linux systems already have.
+
+### Start it
+
+1. Check that the system is 64-bit, also on a Raspberry Pi, and whether it is ARM64 or x64.
+2. Download and unpack the mod server in the directory where it should stay, such as your home directory.
+
+   ARM64:
+
+   ```
+   wget https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-api-linux-arm64.tar.gz
+   tar -xzf AzurLaneModManager-api-linux-arm64.tar.gz
+   ```
+
+   x64:
+
+   ```
+   wget https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-api-linux-x64.tar.gz
+   tar -xzf AzurLaneModManager-api-linux-x64.tar.gz
+   ```
+
+3. Start the mod server:
+
+   ```
+   ./AzurLaneModManager/azurlanemodmanager-api.sh
+   ```
+
+   Or start it detached, so it keeps running after you close the terminal:
+
+   ```
+   nohup ./AzurLaneModManager/azurlanemodmanager-api.sh > azurlanemodmanager.log 2>&1 &
+   ```
+
+   To stop a detached mod server, run `pkill -f azurlanemodmanager-api.sh`.<br>
+   The mod server can also [start with the computer](#start-it-with-the-computer).
+
+The mod library is kept in `AzurLaneModManager/ApiData`, so do not delete that.<br>
+The settings are in `AzurLaneModManager/Api/appsettings.json`.<br>
+After changing the settings, restart the mod server.
+
+If the Linux computer has a firewall, allow the mod server's port (36363 by default) and mDNS (port 5353), which the apps use to find the mod server.<br>
+With `ufw`:
+
+```
+sudo ufw allow 36363/tcp
+sudo ufw allow 5353/udp
+```
+
+With `firewalld`:
+
+```
+sudo firewall-cmd --permanent --add-port=36363/tcp --add-service=mdns
+sudo firewall-cmd --reload
+```
+
+### Connect the apps to it
+
+The mod server on Linux starts with an empty library.<br>
+To move your mods to it, [export them](#edit-and-export-mods) before you start with these steps.
+
+1. In the desktop app, open **Settings**, enter the Linux computer's address in **Mod server address**, for example `192.168.1.20`, and click **Connect**.
+2. Right-click the tray icon of the mod server on your PC and turn off **Start with Windows**.<br>
+   Then click **Stop** in the same menu, so the Android app does not connect to that one.
+3. Import the mods you exported.
+
+The Android app on a phone finds the mod server on Linux by itself.<br>
+On an emulator, enter the same address in the Android app, in **Settings > Mod server address**, and tap **Connect**.
+
+The desktop app remembers the address.<br>
+When it cannot reach any mod server, it starts the one on your PC again.
+
+### Start it with the computer
+
+On a Linux system with `systemd`, a service starts the mod server together with the computer, and again if it crashes.
+
+1. Create `/etc/systemd/system/azurlanemodmanager.service` with this text.<br>
+   Replace `pi` with your user name, and the path with the place where you unpacked the mod server:
+
+   ```
+   [Unit]
+   Description=Azur Lane Mod Manager mod server
+   Wants=network-online.target
+   After=network-online.target
+
+   [Service]
+   User=pi
+   ExecStart=/bin/sh /home/pi/AzurLaneModManager/azurlanemodmanager-api.sh
+   Restart=on-failure
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+2. Stop the mod server if it is still running, then start the service:
+
+   ```
+   sudo systemctl enable --now azurlanemodmanager
+   ```
+
+`sudo systemctl restart azurlanemodmanager` restarts the mod server, and `journalctl -u azurlanemodmanager` shows its messages.
+
+### Update it
+
+The mod server on Linux updates from the desktop app, like the one on Windows: see [Update the apps and mod server](#update-the-apps-and-mod-server).
+
 ## Resources the mod server downloads
 
 The mod server downloads additional resources from this project's GitHub repository, so they stay current without a new release.<br>
@@ -206,9 +321,10 @@ Try these in order:
 2. Connect the phone or emulator and the PC to the same local network.
 3. In the PC's firewall, allow the mod server (`AzurLaneModManager.Api.Tray`, port 36363 by default) on both private and public networks.<br>
    Windows may label your home network as either kind.<br>
-   Windows Firewall lets the mod server through only on the kinds that are ticked.
+   Windows Firewall lets the mod server through only on the kinds that are ticked.<br>
+   For a mod server on Linux, see [Run the mod server on Linux](#run-the-mod-server-on-linux).
 4. Still no connection? Type the address yourself.<br>
-   In the Android app, go to **Settings > Mod server address** and enter your PC's address, for example `192.168.1.20`.<br>
+   In the Android app, go to **Settings > Mod server address** and enter the address of the computer the mod server runs on, for example `192.168.1.20`.<br>
    If the mod server uses another port, add it: `192.168.1.20:6000`.
 
 If the apps say **Version mismatch**, the mod server and one of the apps are different versions.<br>

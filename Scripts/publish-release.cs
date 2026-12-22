@@ -8,9 +8,11 @@
 //   <output>/AzurLaneModManager/ApiData/      the mod server's data, created by the mod server itself; a new release leaves it alone
 //   <output>/AzurLaneModManager-desktop-and-api-win-x64.zip   with --zip: the release directory without ApiData
 //   <output>/AzurLaneModManager.apk           a copy of the APK, to offer on its own (it installs straight onto a phone)
-//   <output>/release-files.json               with --zip: the list of the zip and the APK, which the mod server reads to download them
+//   <output>/AzurLaneModManager-api-linux-arm64.tar.gz   with --zip: the mod server for Linux on 64-bit ARM, such as a Raspberry Pi
+//   <output>/AzurLaneModManager-api-linux-x64.tar.gz     with --zip: the mod server for Linux on x64
+//   <output>/release-files.json               with --zip: the list of the files above to download, which the mod server reads
 //
-// The zip, the APK and release-files.json are the files to upload to the GitHub release.
+// The files next to the release directory are the ones to upload to the GitHub release.
 //
 // Every run replaces what an earlier one published: copying a publish over an older one leaves old files behind.
 //
@@ -33,6 +35,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -267,15 +270,44 @@ internal sealed class ReleasePublisher
     };
     private const string MobileAppProject = "AzurLaneModManager/MobileApp/AzurLaneModManager.MobileApp/AzurLaneModManager.MobileApp.csproj";
     private const string MobileAppTargetFramework = "net11.0-android";
+    private const string ApiProject = "AzurLaneModManager/Api/AzurLaneModManager.Api/AzurLaneModManager.Api.csproj";
+    private const string ApiProgramFileName = "AzurLaneModManager.Api";
+    private const string ApiSettingsFileName = "appsettings.json";
+    private const string ApiDevelopmentSettingsFileName = "appsettings.Development.json";
+    private const string LinuxStartScriptFileName = "azurlanemodmanager-api.sh";
+    private const string LinuxNewLine = "\n";
+
+    // The kind of each Linux download, and the runtime its mod server is published for.
+    private static readonly IReadOnlyDictionary<string, string> LinuxRuntimeIdentifiers = new Dictionary<string, string>
+    {
+        ["api-linux-arm64"] = "linux-arm64",
+        ["api-linux-x64"] = "linux-x64"
+    };
+
+    private static readonly IReadOnlyList<string> ProgramBuildProperties =
+    [
+        // The debug symbols inside the assemblies, so an error log's stack traces keep their line numbers without a .pdb next to every one.
+        "-p:DebugType=embedded",
+        // The doc comments are for building against the code, not for running it.
+        "-p:PublishDocumentationFile=false",
+        "-p:PublishReferencesDocumentationFiles=false"
+    ];
 
     private readonly ReleaseOptions _options;
     private readonly string _releaseDirectory;
+    private readonly IReadOnlyList<string> _uploadPaths;
 
     public ReleasePublisher(ReleaseOptions options)
     {
         _options = options;
 
         _releaseDirectory = Path.Combine(options.OutputDirectory, ReleaseName);
+
+        string[] uploadFileNames = [ZipFileName, ApkFileName, .. LinuxRuntimeIdentifiers.Keys.Select(LinuxFileName), FileListName];
+        IEnumerable<string> uploadPaths =
+            from uploadFileName in uploadFileNames
+            select Path.Combine(options.OutputDirectory, uploadFileName);
+        _uploadPaths = uploadPaths.ToList();
     }
 
     /// <summary>
@@ -296,7 +328,7 @@ internal sealed class ReleasePublisher
         RemoveEarlierRelease();
 
         PublishDesktopAppAndApi();
-        PointApiToItsDataDirectory();
+        PointApiToItsDataDirectory(Path.Combine(_releaseDirectory, ApiDirectoryName), Path.Combine("..", ApiDataDirectoryName), Environment.NewLine);
         PublishLaunchers();
 
         if (keystorePassword is not null)
@@ -305,13 +337,19 @@ internal sealed class ReleasePublisher
         if (commit is not null)
         {
             CreateZip();
+            CreateLinuxDownloads();
             WriteFileList(commit);
         }
 
         Console.WriteLine();
         Console.WriteLine("The release is ready.");
         if (commit is not null)
+        {
             Console.WriteLine($"Tag commit {commit} for it: the mod server only takes the file list of the commit the release's tag points at.");
+            Console.WriteLine("Upload these files to its GitHub release:");
+            foreach (string uploadPath in _uploadPaths.Where(File.Exists))
+                Console.WriteLine($"  {uploadPath}");
+        }
     }
 
     private string ReadKeystorePassword()
@@ -415,8 +453,8 @@ internal sealed class ReleasePublisher
         foreach (string launcherFileName in LauncherFileNames.Values)
             File.Delete(Path.Combine(_releaseDirectory, launcherFileName));
 
-        foreach (string fileName in new[] { ZipFileName, ApkFileName, FileListName })
-            File.Delete(Path.Combine(_options.OutputDirectory, fileName));
+        foreach (string uploadPath in _uploadPaths)
+            File.Delete(uploadPath);
     }
 
     // The desktop app's project publishes the tray program along with it, here into the Api directory next to the app's.
@@ -433,11 +471,7 @@ internal sealed class ReleasePublisher
                 "--framework", DesktopAppTargetFramework,
                 $"-p:RuntimeIdentifierOverride={WindowsRuntimeIdentifier}",
                 "-p:SelfContained=true",
-                // The debug symbols inside the assemblies, so an error log's stack traces keep their line numbers without a .pdb next to every one.
-                "-p:DebugType=embedded",
-                // The doc comments are for building against the code, not for running it.
-                "-p:PublishDocumentationFile=false",
-                "-p:PublishReferencesDocumentationFiles=false",
+                .. ProgramBuildProperties,
                 "--output", Path.Combine(_releaseDirectory, DesktopAppDirectoryName),
                 $"-p:ShippedApiPublishDir={Path.Combine(_releaseDirectory, ApiDirectoryName)}{Path.DirectorySeparatorChar}"
             ],
@@ -445,18 +479,18 @@ internal sealed class ReleasePublisher
     }
 
     // A relative data directory is read from the program's directory, so "..\ApiData" is next to the Api directory.
-    private void PointApiToItsDataDirectory()
+    private void PointApiToItsDataDirectory(string apiDirectory, string dataDirectory, string newLine)
     {
-        string settingsPath = Path.Combine(_releaseDirectory, ApiDirectoryName, "appsettings.json");
+        string settingsPath = Path.Combine(apiDirectory, ApiSettingsFileName);
         if (!File.Exists(settingsPath))
             throw new ReleaseFailedException($"the mod server's settings are not at {settingsPath}.");
 
         JsonNode settings = JsonNode.Parse(File.ReadAllText(settingsPath))
             ?? throw new ReleaseFailedException($"{settingsPath} is empty.");
         JsonNode storage = settings["Storage"] ?? throw new ReleaseFailedException($"{settingsPath} has no Storage section.");
-        storage["DataDirectory"] = Path.Combine("..", ApiDataDirectoryName);
+        storage["DataDirectory"] = dataDirectory;
 
-        File.WriteAllText(settingsPath, settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+        File.WriteAllText(settingsPath, settings.ToJsonString(new JsonSerializerOptions { WriteIndented = true, NewLine = newLine }) + newLine);
     }
 
     // The same launcher once for each program, each into a directory of its own (the launcher's file name is the same for both), then renamed at the top of the release.
@@ -569,6 +603,77 @@ internal sealed class ReleasePublisher
         }
     }
 
+    // The mod server alone, once for each Linux it is offered for, self-contained like the Windows one.
+    // Each is published into a directory of its own, so the release directory, which runs on this PC, gets no Linux files.
+    private void CreateLinuxDownloads()
+    {
+        foreach (KeyValuePair<string, string> linux in LinuxRuntimeIdentifiers)
+        {
+            Console.WriteLine();
+            Console.WriteLine($"Publishing the mod server for {linux.Value}...");
+            string publishDirectory = Path.Combine(Path.GetTempPath(), $"{ReleaseName}-{linux.Value}-publish-{Guid.NewGuid():N}");
+            try
+            {
+                RunDotnet(
+                    [
+                        "publish", Path.Combine(_options.RepositoryDirectory, ApiProject),
+                        "--configuration", "Release",
+                        "--runtime", linux.Value,
+                        "--self-contained", "true",
+                        .. ProgramBuildProperties,
+                        "--output", publishDirectory
+                    ],
+                    environment: []);
+
+                File.Delete(Path.Combine(publishDirectory, ApiDevelopmentSettingsFileName));
+                // Always a forward slash: Linux reads a backslash as part of a name.
+                PointApiToItsDataDirectory(publishDirectory, $"../{ApiDataDirectoryName}", LinuxNewLine);
+                CreateTar(publishDirectory, Path.Combine(_options.OutputDirectory, LinuxFileName(linux.Key)));
+            }
+            finally
+            {
+                if (Directory.Exists(publishDirectory))
+                    Directory.Delete(publishDirectory, recursive: true);
+            }
+        }
+    }
+
+    // The start script and the mod server in the release's shape, as a tar.gz, because a zip created on Windows does not say which files are programs.
+    private void CreateTar(string apiDirectory, string tarPath)
+    {
+        using FileStream file = File.Create(tarPath);
+        using GZipStream gzip = new GZipStream(file, CompressionLevel.Optimal);
+        using TarWriter tar = new TarWriter(gzip);
+
+        // Linux does not start a script with Windows line endings, which a checkout on Windows can have.
+        string startScript = File.ReadAllText(Path.Combine(_options.RepositoryDirectory, "Scripts", LinuxStartScriptFileName)).ReplaceLineEndings(LinuxNewLine);
+        using (MemoryStream startScriptContent = new MemoryStream(Encoding.UTF8.GetBytes(startScript)))
+            AddToTar(tar, LinuxStartScriptFileName, startScriptContent, isProgram: true);
+
+        foreach (string filePath in Directory.EnumerateFiles(apiDirectory, "*", SearchOption.AllDirectories))
+        {
+            string relativePath = Path.GetRelativePath(apiDirectory, filePath).Replace(Path.DirectorySeparatorChar, '/');
+            using FileStream content = File.OpenRead(filePath);
+            AddToTar(tar, $"{ApiDirectoryName}/{relativePath}", content, isProgram: relativePath == ApiProgramFileName);
+        }
+    }
+
+    // Everyone may read the files, and only the user who unpacked them may change them.
+    private static void AddToTar(TarWriter tar, string relativePath, Stream content, bool isProgram)
+    {
+        const UnixFileMode FileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+        const UnixFileMode ProgramMode = FileMode | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+
+        tar.WriteEntry(new UstarTarEntry(TarEntryType.RegularFile, $"{ReleaseName}/{relativePath}")
+        {
+            Mode = isProgram ? ProgramMode : FileMode,
+            DataStream = content
+        });
+    }
+
+    private static string LinuxFileName(string kind) =>
+        $"{ReleaseName}-{kind}.tar.gz";
+
     // The list the mod server reads to find the release's files, with the commit the release is built from so a list of another release is refused.
     // It also records the release's version, which the mod server does not read yet.
     private void WriteFileList(string commit)
@@ -581,6 +686,8 @@ internal sealed class ReleasePublisher
         };
         if (File.Exists(Path.Combine(_options.OutputDirectory, ApkFileName)))
             files[AndroidKind] = DescribeFile(ApkFileName);
+        foreach (string linuxKind in LinuxRuntimeIdentifiers.Keys)
+            files[linuxKind] = DescribeFile(LinuxFileName(linuxKind));
 
         JsonObject fileList = new JsonObject
         {

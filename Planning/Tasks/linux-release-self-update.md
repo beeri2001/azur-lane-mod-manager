@@ -4,7 +4,7 @@
   updates itself"
 - **Branches:** `feature/linux-release-files`, `feature/linux-self-update`, `feature/linux-release-bundles`, one after
   the other from `develop`
-- **Status:** In progress: steps 1 and 2 are built (2026-12-22)
+- **Status:** In progress: steps 1 to 3 are built (2026-12-22); the tests in steps 4 to 6 are still to do
 
 ## Goal
 
@@ -136,7 +136,9 @@ Tests first in each branch; every commit passes `Scripts/validate-commit.ps1`.
    (2026-12-22), and tried on the Pi with two debug builds and a fake GitHub: an update under systemd keeps the library
    and the settings, a restart while it unpacks still starts the new version, and a crash and a stop behave as before.
    The desktop app's part of the test is left for step 4.
-3. **`feature/linux-release-bundles`:** the release tool, the guide and the README's download links.
+3. **`feature/linux-release-bundles`:** the release tool, the guide and the README's download links. Built (2026-12-22).
+   The mod server's own unpacker takes both files, and the packed ARM64 one runs on the Pi as the guide says: started by
+   hand and as the guide's systemd service, and again after a crash.
 4. **On the Pi and on an x64 Linux**, with debug builds of two versions and a fake GitHub (`Updates:GitHubApiAddress`,
    debug builds only):
    - the repository's own tests that run on Linux pass, with the script's tests among them;
