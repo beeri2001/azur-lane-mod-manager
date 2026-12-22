@@ -53,6 +53,11 @@ What a release still has to deal with:
   from `AZLM_KEYSTORE_PASSWORD`), and reaches the build through the environment; the JDK's keytool checks it and the alias before anything is built. The Android app's release build is
   removed first: an earlier one counts as up to date when only the keystore changed, and its APK, signed with the
   earlier key, was published again.
+- The Linux downloads (2026-12-22): with `--zip`, the tool also publishes the Api alone, self-contained, for linux-arm64
+  and linux-x64, and packs each with its start script (`Scripts/azurlanemodmanager-api.sh`) into
+  `AzurLaneModManager-api-linux-arm64.tar.gz` and `AzurLaneModManager-api-linux-x64.tar.gz` next to the zip, with
+  `DataDirectory` set to `../ApiData`. The release directory itself stays the Windows one. At the end it lists the files
+  to upload. The plan is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
 - The desktop app looks for the tray program in its own `Api` directory (a build) and then in `..\Api` (a release)
   (`ShippedApiLauncher`); the tray program looks for the desktop app one directory up (a build) and then in
   `..\DesktopApp` (a release) (`DesktopAppLocator`).

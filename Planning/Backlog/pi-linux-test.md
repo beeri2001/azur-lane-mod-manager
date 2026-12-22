@@ -1,6 +1,7 @@
 # Test the Api on the Raspberry Pi (Linux)
 
-- **Status:** In progress: tested on the Pi (2026-12-22); a Linux release that updates itself is being built
+- **Status:** In progress: tested on the Pi (2026-12-22); a Linux release that updates itself is built, and its tests
+  before the first release with it are still to do
 - **Origin:** user, 2026-09-25 ("I do have a Pi, but can't set it up right now, remind me later")
 - **Related:** [discovery-port-limit.md](discovery-port-limit.md), [api.md](../api.md)
 
@@ -31,7 +32,8 @@ launcher replace the mod server's files; on Linux nothing did. It needs:
 - the unpacking in the Api's own `Program`, instead of only in the tray program (built, 2026-12-22);
 - a start script that swaps the files and starts the mod server again (built, 2026-12-22:
   `Scripts/azurlanemodmanager-api.sh`);
-- Linux downloads in the release: two kinds next to the Windows zip and the APK (the mod server knows them since
-  2026-12-22; `Scripts/publish-release.cs` does not build them yet).
+- Linux downloads in the release: two kinds next to the Windows zip and the APK (built, 2026-12-22:
+  `Scripts/publish-release.cs`), and a guide for them
+  ([Run the mod server on Linux](../../Docs/getting-started.md#run-the-mod-server-on-linux)).
 
-The plan, with the decisions: [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+The plan, with the decisions and the tests still to do: [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).

@@ -68,6 +68,12 @@ Download the latest release:
 - [Desktop app and mod server for Windows](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-desktop-and-api-win-x64.zip) (zip file).
 - [Android app](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager.apk) (APK file).
 
+The mod server can also [run on Linux](Docs/getting-started.md#run-the-mod-server-on-linux), such as on a Raspberry Pi or a home server.<br>
+You do not need this if you use the mod server on your PC:
+
+- [Mod server for Linux on ARM64](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-api-linux-arm64.tar.gz) (tar.gz file).
+- [Mod server for Linux on x64](https://github.com/beeri2001/azur-lane-mod-manager/releases/latest/download/AzurLaneModManager-api-linux-x64.tar.gz) (tar.gz file).
+
 The Android app is not in an app store: you install the APK yourself.<br>
 Older versions and release notes are on the [releases page](https://github.com/beeri2001/azur-lane-mod-manager/releases).
 
