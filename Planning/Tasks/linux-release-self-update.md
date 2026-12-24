@@ -101,8 +101,8 @@ A plain `sh` script (Debian's `sh` is dash, not bash), which finds its own direc
 `Scripts/publish-release.cs` keeps its command. With `--zip` it also creates the Linux downloads, on Windows, with no
 extra tools (no Native AOT is involved). For `linux-arm64` and then `linux-x64`:
 
-1. Publish `AzurLaneModManager.Api` self-contained into a temporary directory, so the release directory the user runs
-   on Windows gets no Linux files.
+1. Publish `AzurLaneModManager.Api` self-contained into a build directory of its own (`Build/linux-arm64` and
+   `Build/linux-x64`), so the Windows build gets no Linux files.
 2. Leave out `appsettings.Development.json`, and set the data directory to `../ApiData`, always with a forward slash:
    the tool's current `Path.Combine` writes `..\ApiData` on Windows, which Linux reads as a file name.
 3. Add the start script from `Scripts/`, always with Linux line endings: Git gives a Windows checkout Windows ones,

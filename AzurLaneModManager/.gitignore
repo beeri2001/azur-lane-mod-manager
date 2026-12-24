@@ -17,6 +17,9 @@
 # Mono auto generated files
 mono_crash.*
 
+# The builds of the release tool (Scripts/publish-release.cs); its files to upload are in Release, ignored below
+/Build/
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

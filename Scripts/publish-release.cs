@@ -1,20 +1,24 @@
-// Builds a release of the whole suite into one directory, in the shape a user gets it:
+// Builds a release of the whole suite, in the shape a user gets it once unpacked:
 //
-//   <output>/AzurLaneModManager/AzurLaneModManager - Desktop.exe   starts the desktop app
-//   <output>/AzurLaneModManager/AzurLaneModManager - Api.exe       starts the mod server
-//   <output>/AzurLaneModManager/DesktopApp/   the desktop app
-//   <output>/AzurLaneModManager/Api/          the mod server (its Windows tray program and the Api), with its data set to ../ApiData
-//   <output>/AzurLaneModManager/MobileApp/    the Android app's APK
-//   <output>/AzurLaneModManager/ApiData/      the mod server's data, created by the mod server itself; a new release leaves it alone
-//   <output>/AzurLaneModManager-desktop-and-api-win-x64.zip   with --zip: the release directory without ApiData
-//   <output>/AzurLaneModManager.apk           a copy of the APK, to offer on its own (it installs straight onto a phone)
-//   <output>/AzurLaneModManager-api-linux-arm64.tar.gz   with --zip: the mod server for Linux on 64-bit ARM, such as a Raspberry Pi
-//   <output>/AzurLaneModManager-api-linux-x64.tar.gz     with --zip: the mod server for Linux on x64
-//   <output>/release-files.json               with --zip: the list of the files above to download, which the mod server reads
+//   <output>/Build/win-x64/AzurLaneModManager - Desktop.exe   starts the desktop app
+//   <output>/Build/win-x64/AzurLaneModManager - Api.exe       starts the mod server
+//   <output>/Build/win-x64/DesktopApp/   the desktop app
+//   <output>/Build/win-x64/Api/          the mod server (its Windows tray program and the Api), with its data set to ../ApiData
+//   <output>/Build/win-x64/MobileApp/    the Android app's APK
+//   <output>/Build/win-x64/ApiData/      the mod server's data, created by the mod server itself; a new build leaves it alone
+//   <output>/Build/linux-arm64/          with --zip: the mod server for Linux on 64-bit ARM, such as a Raspberry Pi, and its start script
+//   <output>/Build/linux-x64/            with --zip: the same for Linux on x64
 //
-// The files next to the release directory are the ones to upload to the GitHub release.
+// With --zip, it also creates the files to upload to the GitHub release from those builds, always without ApiData:
 //
-// Every run replaces what an earlier one published: copying a publish over an older one leaves old files behind.
+//   <output>/Release/AzurLaneModManager-desktop-and-api-win-x64.zip
+//   <output>/Release/AzurLaneModManager.apk           the APK on its own (it installs straight onto a phone)
+//   <output>/Release/AzurLaneModManager-api-linux-arm64.tar.gz
+//   <output>/Release/AzurLaneModManager-api-linux-x64.tar.gz
+//   <output>/Release/release-files.json               the list of the files above to download, which the mod server reads
+//
+// Every run replaces what an earlier one created: copying a publish over an older one leaves old files behind.
+// Without --zip, the files in Release stay as they are.
 //
 // Run from the repository's root:
 //   dotnet run Scripts/publish-release.cs -- --version <major.minor.patch> --keystore <path> [--key-alias <alias>] [--zip]
@@ -22,7 +26,7 @@
 //
 // --version is the release's version, as in its tag ("1.2.3" or "v1.2.3"), with minor and patch from 0 to 999; the file list records it.
 // Android shows it as the app's version, and gets a version code from it that grows with every release (major × 1000000 + minor × 1000 + patch).
-// --output defaults to AzurLaneModManager/Release (ignored by git).
+// --output defaults to AzurLaneModManager, where git ignores both directories.
 // The Android app is signed with the release key in --keystore (or AZLM_KEYSTORE_PATH); its password is asked for, or read from AZLM_KEYSTORE_PASSWORD.
 // Android only installs an update over an earlier install when both are signed with the same key, so the keystore is kept (and backed up) outside the repository.
 // One is created once with the JDK's keytool:
@@ -145,7 +149,7 @@ internal sealed class ReleaseOptions
             }
 
             string repositoryDirectory = FindRepositoryDirectory();
-            string outputDirectory = Path.GetFullPath(values.GetValueOrDefault("--output") ?? Path.Combine(repositoryDirectory, "AzurLaneModManager", "Release"));
+            string outputDirectory = Path.GetFullPath(values.GetValueOrDefault("--output") ?? Path.Combine(repositoryDirectory, "AzurLaneModManager"));
             string versionText = values.GetValueOrDefault("--version")
                 ?? throw new ArgumentException("--version is needed: the release's version, such as 1.2.3.");
 
@@ -244,6 +248,8 @@ internal sealed class ReleaseVersion
 internal sealed class ReleasePublisher
 {
     private const string ReleaseName = "AzurLaneModManager";
+    private const string BuildDirectoryName = "Build";
+    private const string ReleaseDirectoryName = "Release";
     private const string DesktopAppDirectoryName = "DesktopApp";
     private const string ApiDirectoryName = "Api";
     private const string ApiDataDirectoryName = "ApiData";
@@ -294,6 +300,8 @@ internal sealed class ReleasePublisher
     ];
 
     private readonly ReleaseOptions _options;
+    private readonly string _buildDirectory;
+    private readonly string _windowsBuildDirectory;
     private readonly string _releaseDirectory;
     private readonly IReadOnlyList<string> _uploadPaths;
 
@@ -301,17 +309,19 @@ internal sealed class ReleasePublisher
     {
         _options = options;
 
-        _releaseDirectory = Path.Combine(options.OutputDirectory, ReleaseName);
+        _buildDirectory = Path.Combine(options.OutputDirectory, BuildDirectoryName);
+        _windowsBuildDirectory = Path.Combine(_buildDirectory, WindowsRuntimeIdentifier);
+        _releaseDirectory = Path.Combine(options.OutputDirectory, ReleaseDirectoryName);
 
         string[] uploadFileNames = [ZipFileName, ApkFileName, .. LinuxRuntimeIdentifiers.Keys.Select(LinuxFileName), FileListName];
         IEnumerable<string> uploadPaths =
             from uploadFileName in uploadFileNames
-            select Path.Combine(options.OutputDirectory, uploadFileName);
+            select Path.Combine(_releaseDirectory, uploadFileName);
         _uploadPaths = uploadPaths.ToList();
     }
 
     /// <summary>
-    /// Publishes the release into the output directory, replacing an earlier one but not its data.
+    /// Publishes the builds, and the files to upload when the options ask for them, replacing earlier ones but not a mod server's data.
     /// </summary>
     /// <exception cref="ReleaseFailedException">A publish failed, or something it needs is missing.</exception>
     public void Publish()
@@ -324,11 +334,13 @@ internal sealed class ReleasePublisher
         // Read before the builds, which take the same commit for the programs.
         string? commit = _options.CreatesZip ? ReadCommit() : null;
 
-        Console.WriteLine($"Release directory: {_releaseDirectory}");
-        RemoveEarlierRelease();
+        Console.WriteLine($"Build directory: {_buildDirectory}");
+        RemoveEarlierWindowsBuild();
+        if (commit is not null)
+            RemoveEarlierUploads();
 
         PublishDesktopAppAndApi();
-        PointApiToItsDataDirectory(Path.Combine(_releaseDirectory, ApiDirectoryName), Path.Combine("..", ApiDataDirectoryName), Environment.NewLine);
+        PointApiToItsDataDirectory(Path.Combine(_windowsBuildDirectory, ApiDirectoryName), Path.Combine("..", ApiDataDirectoryName), Environment.NewLine);
         PublishLaunchers();
 
         if (keystorePassword is not null)
@@ -337,12 +349,13 @@ internal sealed class ReleasePublisher
         if (commit is not null)
         {
             CreateZip();
+            CopyApk();
             CreateLinuxDownloads();
             WriteFileList(commit);
         }
 
         Console.WriteLine();
-        Console.WriteLine("The release is ready.");
+        Console.WriteLine(commit is null ? "The build is ready." : "The release is ready.");
         if (commit is not null)
         {
             Console.WriteLine($"Tag commit {commit} for it: the mod server only takes the file list of the commit the release's tag points at.");
@@ -439,22 +452,29 @@ internal sealed class ReleasePublisher
         }
     }
 
-    // Everything but the data: a release that runs from this directory keeps its mods.
-    private void RemoveEarlierRelease()
+    // Everything but the data: a mod server that runs from this directory keeps its mods.
+    private void RemoveEarlierWindowsBuild()
     {
-        Directory.CreateDirectory(_releaseDirectory);
+        Directory.CreateDirectory(_windowsBuildDirectory);
         foreach (string directoryName in new[] { DesktopAppDirectoryName, ApiDirectoryName, MobileAppDirectoryName })
-        {
-            string directory = Path.Combine(_releaseDirectory, directoryName);
-            if (Directory.Exists(directory))
-                Directory.Delete(directory, recursive: true);
-        }
+            RemoveDirectory(Path.Combine(_windowsBuildDirectory, directoryName));
 
         foreach (string launcherFileName in LauncherFileNames.Values)
-            File.Delete(Path.Combine(_releaseDirectory, launcherFileName));
+            File.Delete(Path.Combine(_windowsBuildDirectory, launcherFileName));
+    }
 
+    // Before the builds, so a release that fails halfway leaves no files of an earlier one to upload.
+    private void RemoveEarlierUploads()
+    {
+        Directory.CreateDirectory(_releaseDirectory);
         foreach (string uploadPath in _uploadPaths)
             File.Delete(uploadPath);
+    }
+
+    private static void RemoveDirectory(string directory)
+    {
+        if (Directory.Exists(directory))
+            Directory.Delete(directory, recursive: true);
     }
 
     // The desktop app's project publishes the tray program along with it, here into the Api directory next to the app's.
@@ -472,8 +492,8 @@ internal sealed class ReleasePublisher
                 $"-p:RuntimeIdentifierOverride={WindowsRuntimeIdentifier}",
                 "-p:SelfContained=true",
                 .. ProgramBuildProperties,
-                "--output", Path.Combine(_releaseDirectory, DesktopAppDirectoryName),
-                $"-p:ShippedApiPublishDir={Path.Combine(_releaseDirectory, ApiDirectoryName)}{Path.DirectorySeparatorChar}"
+                "--output", Path.Combine(_windowsBuildDirectory, DesktopAppDirectoryName),
+                $"-p:ShippedApiPublishDir={Path.Combine(_windowsBuildDirectory, ApiDirectoryName)}{Path.DirectorySeparatorChar}"
             ],
             environment: []);
     }
@@ -513,12 +533,11 @@ internal sealed class ReleasePublisher
                     ],
                     environment: []);
 
-                File.Copy(Path.Combine(publishDirectory, LauncherProgramFileName), Path.Combine(_releaseDirectory, launcher.Value));
+                File.Copy(Path.Combine(publishDirectory, LauncherProgramFileName), Path.Combine(_windowsBuildDirectory, launcher.Value));
             }
             finally
             {
-                if (Directory.Exists(publishDirectory))
-                    Directory.Delete(publishDirectory, recursive: true);
+                RemoveDirectory(publishDirectory);
             }
         }
     }
@@ -558,15 +577,13 @@ internal sealed class ReleasePublisher
             string signedApkPath = Directory.EnumerateFiles(publishDirectory, "*-Signed.apk").SingleOrDefault()
                 ?? throw new ReleaseFailedException($"the Android publish made no signed APK in {publishDirectory}.");
 
-            string mobileAppDirectory = Path.Combine(_releaseDirectory, MobileAppDirectoryName);
+            string mobileAppDirectory = Path.Combine(_windowsBuildDirectory, MobileAppDirectoryName);
             Directory.CreateDirectory(mobileAppDirectory);
             File.Copy(signedApkPath, Path.Combine(mobileAppDirectory, ApkFileName));
-            File.Copy(signedApkPath, Path.Combine(_options.OutputDirectory, ApkFileName));
         }
         finally
         {
-            if (Directory.Exists(publishDirectory))
-                Directory.Delete(publishDirectory, recursive: true);
+            RemoveDirectory(publishDirectory);
         }
     }
 
@@ -575,26 +592,22 @@ internal sealed class ReleasePublisher
     {
         string projectDirectory = Path.GetDirectoryName(Path.Combine(_options.RepositoryDirectory, MobileAppProject))!;
         foreach (string outputDirectoryName in new[] { "bin", "obj" })
-        {
-            string directory = Path.Combine(projectDirectory, outputDirectoryName, "Release");
-            if (Directory.Exists(directory))
-                Directory.Delete(directory, recursive: true);
-        }
+            RemoveDirectory(Path.Combine(projectDirectory, outputDirectoryName, "Release"));
     }
 
-    // The release directory under its own name, so it unpacks into one directory; without the data, which is the user's own.
+    // The Windows build under the release's name, so it unpacks into one directory; without the data, which is the user's own.
     private void CreateZip()
     {
         Console.WriteLine();
         Console.WriteLine("Creating the zip...");
-        string zipPath = Path.Combine(_options.OutputDirectory, ZipFileName);
+        string zipPath = Path.Combine(_releaseDirectory, ZipFileName);
         using ZipArchive zip = ZipFile.Open(zipPath, ZipArchiveMode.Create);
         foreach (string launcherFileName in LauncherFileNames.Values)
-            AddToZip(zip, Path.Combine(_releaseDirectory, launcherFileName));
+            AddToZip(zip, Path.Combine(_windowsBuildDirectory, launcherFileName));
 
         foreach (string directoryName in new[] { DesktopAppDirectoryName, ApiDirectoryName, MobileAppDirectoryName })
         {
-            string directory = Path.Combine(_releaseDirectory, directoryName);
+            string directory = Path.Combine(_windowsBuildDirectory, directoryName);
             if (!Directory.Exists(directory))
                 continue;
 
@@ -603,58 +616,62 @@ internal sealed class ReleasePublisher
         }
     }
 
+    // A build without the Android app has no APK to offer.
+    private void CopyApk()
+    {
+        string apkPath = Path.Combine(_windowsBuildDirectory, MobileAppDirectoryName, ApkFileName);
+        if (File.Exists(apkPath))
+            File.Copy(apkPath, Path.Combine(_releaseDirectory, ApkFileName));
+    }
+
     // The mod server alone, once for each Linux it is offered for, self-contained like the Windows one.
-    // Each is published into a directory of its own, so the release directory, which runs on this PC, gets no Linux files.
     private void CreateLinuxDownloads()
     {
         foreach (KeyValuePair<string, string> linux in LinuxRuntimeIdentifiers)
         {
             Console.WriteLine();
             Console.WriteLine($"Publishing the mod server for {linux.Value}...");
-            string publishDirectory = Path.Combine(Path.GetTempPath(), $"{ReleaseName}-{linux.Value}-publish-{Guid.NewGuid():N}");
-            try
-            {
-                RunDotnet(
-                    [
-                        "publish", Path.Combine(_options.RepositoryDirectory, ApiProject),
-                        "--configuration", "Release",
-                        "--runtime", linux.Value,
-                        "--self-contained", "true",
-                        .. ProgramBuildProperties,
-                        "--output", publishDirectory
-                    ],
-                    environment: []);
+            string buildDirectory = Path.Combine(_buildDirectory, linux.Value);
+            string apiDirectory = Path.Combine(buildDirectory, ApiDirectoryName);
+            RemoveDirectory(apiDirectory);
+            RunDotnet(
+                [
+                    "publish", Path.Combine(_options.RepositoryDirectory, ApiProject),
+                    "--configuration", "Release",
+                    "--runtime", linux.Value,
+                    "--self-contained", "true",
+                    .. ProgramBuildProperties,
+                    "--output", apiDirectory
+                ],
+                environment: []);
 
-                File.Delete(Path.Combine(publishDirectory, ApiDevelopmentSettingsFileName));
-                // Always a forward slash: Linux reads a backslash as part of a name.
-                PointApiToItsDataDirectory(publishDirectory, $"../{ApiDataDirectoryName}", LinuxNewLine);
-                CreateTar(publishDirectory, Path.Combine(_options.OutputDirectory, LinuxFileName(linux.Key)));
-            }
-            finally
-            {
-                if (Directory.Exists(publishDirectory))
-                    Directory.Delete(publishDirectory, recursive: true);
-            }
+            File.Delete(Path.Combine(apiDirectory, ApiDevelopmentSettingsFileName));
+            // Always a forward slash: Linux reads a backslash as part of a name.
+            PointApiToItsDataDirectory(apiDirectory, $"../{ApiDataDirectoryName}", LinuxNewLine);
+            // Linux does not start a script with Windows line endings, which a checkout on Windows can have.
+            string startScript = File.ReadAllText(Path.Combine(_options.RepositoryDirectory, "Scripts", LinuxStartScriptFileName));
+            File.WriteAllText(Path.Combine(buildDirectory, LinuxStartScriptFileName), startScript.ReplaceLineEndings(LinuxNewLine));
+
+            CreateTar(buildDirectory, Path.Combine(_releaseDirectory, LinuxFileName(linux.Key)));
         }
     }
 
-    // The start script and the mod server in the release's shape, as a tar.gz, because a zip created on Windows does not say which files are programs.
-    private void CreateTar(string apiDirectory, string tarPath)
+    // The start script and the mod server, as a tar.gz, because a zip created on Windows does not say which files are programs.
+    private static void CreateTar(string buildDirectory, string tarPath)
     {
         using FileStream file = File.Create(tarPath);
         using GZipStream gzip = new GZipStream(file, CompressionLevel.Optimal);
         using TarWriter tar = new TarWriter(gzip);
 
-        // Linux does not start a script with Windows line endings, which a checkout on Windows can have.
-        string startScript = File.ReadAllText(Path.Combine(_options.RepositoryDirectory, "Scripts", LinuxStartScriptFileName)).ReplaceLineEndings(LinuxNewLine);
-        using (MemoryStream startScriptContent = new MemoryStream(Encoding.UTF8.GetBytes(startScript)))
-            AddToTar(tar, LinuxStartScriptFileName, startScriptContent, isProgram: true);
-
-        foreach (string filePath in Directory.EnumerateFiles(apiDirectory, "*", SearchOption.AllDirectories))
+        string startScriptPath = Path.Combine(buildDirectory, LinuxStartScriptFileName);
+        string apiDirectory = Path.Combine(buildDirectory, ApiDirectoryName);
+        string apiProgramPath = Path.Combine(apiDirectory, ApiProgramFileName);
+        string[] filePaths = [startScriptPath, .. Directory.EnumerateFiles(apiDirectory, "*", SearchOption.AllDirectories)];
+        foreach (string filePath in filePaths)
         {
-            string relativePath = Path.GetRelativePath(apiDirectory, filePath).Replace(Path.DirectorySeparatorChar, '/');
+            string relativePath = Path.GetRelativePath(buildDirectory, filePath).Replace(Path.DirectorySeparatorChar, '/');
             using FileStream content = File.OpenRead(filePath);
-            AddToTar(tar, $"{ApiDirectoryName}/{relativePath}", content, isProgram: relativePath == ApiProgramFileName);
+            AddToTar(tar, relativePath, content, isProgram: filePath == startScriptPath || filePath == apiProgramPath);
         }
     }
 
@@ -684,7 +701,7 @@ internal sealed class ReleasePublisher
         {
             [DesktopAndApiKind] = DescribeFile(ZipFileName)
         };
-        if (File.Exists(Path.Combine(_options.OutputDirectory, ApkFileName)))
+        if (File.Exists(Path.Combine(_releaseDirectory, ApkFileName)))
             files[AndroidKind] = DescribeFile(ApkFileName);
         foreach (string linuxKind in LinuxRuntimeIdentifiers.Keys)
             files[linuxKind] = DescribeFile(LinuxFileName(linuxKind));
@@ -696,12 +713,12 @@ internal sealed class ReleasePublisher
             ["commit"] = commit,
             ["files"] = files
         };
-        File.WriteAllText(Path.Combine(_options.OutputDirectory, FileListName), fileList.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
+        File.WriteAllText(Path.Combine(_releaseDirectory, FileListName), fileList.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine);
     }
 
     private JsonObject DescribeFile(string fileName)
     {
-        string filePath = Path.Combine(_options.OutputDirectory, fileName);
+        string filePath = Path.Combine(_releaseDirectory, fileName);
         string sha256;
         using (FileStream file = File.OpenRead(filePath))
             sha256 = Convert.ToHexStringLower(SHA256.HashData(file));
@@ -767,7 +784,7 @@ internal sealed class ReleasePublisher
 
     private void AddToZip(ZipArchive zip, string filePath)
     {
-        string entryName = Path.Combine(ReleaseName, Path.GetRelativePath(_releaseDirectory, filePath)).Replace(Path.DirectorySeparatorChar, '/');
+        string entryName = Path.Combine(ReleaseName, Path.GetRelativePath(_windowsBuildDirectory, filePath)).Replace(Path.DirectorySeparatorChar, '/');
         zip.CreateEntryFromFile(filePath, entryName, CompressionLevel.Optimal);
     }
 
