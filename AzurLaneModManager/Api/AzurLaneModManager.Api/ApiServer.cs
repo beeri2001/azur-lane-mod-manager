@@ -231,6 +231,7 @@ public sealed class ApiServer : IAsyncDisposable
             new GetCharactersEndpoint().Map(application);
             new GetFetchableResourceVersionsEndpoint().Map(application);
             new RefreshFetchableResourcesEndpoint().Map(application);
+            new RefreshOutdatedFetchableResourcesEndpoint().Map(application);
             // Stays the same in every version too, so an app can update itself from an Api of another version.
             new GetReleaseFileEndpoint().Map(application);
             // These three stay the same in every version too, so an app can stop, restart or update a mod server of another version.

@@ -862,7 +862,10 @@ settings, the credits and maintenance. Nothing is built until they are agreed.
    each list's version on the mod server and its last fetch since the mod server started (time and outcome; one that did
    not take the list in is in the warning colour), and "Fetch now" (`POST /fetchable-resources/refresh`), after which
    `FetchableResourceVersionService.CheckAsync` has the app read lists that changed. It is read when the page shows, when
-   the mod server is found, and after "Fetch now". The Android app does not show it.
+   the mod server is found, and after "Fetch now". The Android app does not show it. Since 2026-12-24 an import and
+   "Import again" first have the mod server fetch what it did not fetch in the last five minutes
+   (`OutdatedResourceRefresher`): the progress window says that the mod server is busy with it once it takes longer than
+   half a second, and after 15 seconds, or when it fails, the import goes on with the lists the mod server holds.
 
 ### Open questions
 

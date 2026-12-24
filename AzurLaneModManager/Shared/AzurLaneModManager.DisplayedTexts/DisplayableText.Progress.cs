@@ -31,6 +31,7 @@ public static partial class DisplayableText
         public const string DeletingMods = "Deleting mods";
         public const string ExportingMods = "Exporting mods";
         public const string DownloadingGameFiles = "Downloading game files";
+        public const string UpdatingOnlineResources = "Updating online resources";
 
         /// <param name="modName">The mod being installed.</param>
         public static string Installing(string modName) =>
@@ -43,6 +44,7 @@ public static partial class DisplayableText
         // The line under a job's bar: what the job works on right now.
         public const string FetchingModList = "Fetching mod list";
         public const string UpdatingLibrary = "Updating library";
+        public const string ModServerFetchingShipAndSkinLists = "Mod server is fetching ship and skin lists";
 
         /// <param name="modName">The mod whose preview or file is downloaded.</param>
         public static string Downloading(string modName) =>

@@ -1,8 +1,9 @@
 namespace AzurLaneModManager.ApiContract.Updates;
 
 /// <summary>
-/// The Api's answer to a <see cref="Requests.FetchableResources.GetFetchableResourceVersionsRequest"/> and a
-///  <see cref="Requests.FetchableResources.RefreshFetchableResourcesRequest"/>: the version of each fetchable resource it holds, and how its last fetch ended.
+/// The Api's answer to a <see cref="Requests.FetchableResources.GetFetchableResourceVersionsRequest"/>, a
+///  <see cref="Requests.FetchableResources.RefreshFetchableResourcesRequest"/> and a
+///  <see cref="Requests.FetchableResources.RefreshOutdatedFetchableResourcesRequest"/>: the version of each fetchable resource it holds, and how its last fetch ended.
 /// </summary>
 public sealed class FetchableResourceVersions
 {

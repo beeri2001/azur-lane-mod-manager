@@ -5,6 +5,7 @@ using AzurLaneModManager.ApiContract.LibraryStorage;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.FetchableResources;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Storage;
 using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ModUpload;
@@ -98,6 +99,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
     private readonly FailedUploadService _failedUploadService;
     private readonly ShipAndCharacterService _shipAndCharacterService;
     private readonly FetchableResourceVersionService _fetchableResourceVersionService;
+    private readonly OutdatedResourceRefresher _outdatedResourceRefresher;
     private readonly ModShipOrCharacterChooser _shipOrCharacterChooser;
     private readonly ShipOrCharacterNameFormatter _shipOrCharacterNameFormatter;
     private readonly ModCategoryNamer _categoryNamer;
@@ -540,6 +542,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         FailedUploadService failedUploadService,
         ShipAndCharacterService shipAndCharacterService,
         FetchableResourceVersionService fetchableResourceVersionService,
+        OutdatedResourceRefresher outdatedResourceRefresher,
         ModShipOrCharacterChooser shipOrCharacterChooser,
         ShipOrCharacterNameFormatter shipOrCharacterNameFormatter,
         ModCategoryNamer categoryNamer,
@@ -568,6 +571,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         _failedUploadService = failedUploadService;
         _shipAndCharacterService = shipAndCharacterService;
         _fetchableResourceVersionService = fetchableResourceVersionService;
+        _outdatedResourceRefresher = outdatedResourceRefresher;
         _shipOrCharacterChooser = shipOrCharacterChooser;
         _shipOrCharacterNameFormatter = shipOrCharacterNameFormatter;
         _categoryNamer = categoryNamer;
@@ -821,7 +825,7 @@ public sealed class ImportReviewViewModel : ViewModelBase
         try
         {
             // The plan depends on the game's ships and characters, as for the first import.
-            await _fetchableResourceVersionService.CheckAsync();
+            await _outdatedResourceRefresher.RefreshAsync(cancellationToken);
             if (!_shipAndCharacterService.Index.HasShipsAndCharacters)
             {
                 await _dialogService.AlertAsync(DisplayableText.Import.Reimport, DisplayableText.Import.NoShipOrCharacterList, DisplayableText.Common.Ok);

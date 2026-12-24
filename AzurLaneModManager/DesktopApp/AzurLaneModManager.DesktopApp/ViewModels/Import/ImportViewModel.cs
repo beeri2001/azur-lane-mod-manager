@@ -5,6 +5,7 @@ using AzurLaneModManager.ApiContract.GameFileImport;
 using AzurLaneModManager.ApiSearch.Discovery;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.FetchableResources;
 using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ModUpload;
 using AzurLaneModManager.DesktopApp.Navigation;
@@ -13,7 +14,6 @@ using AzurLaneModManager.DesktopApp.Storage;
 using AzurLaneModManager.DesktopApp.Uploads;
 using AzurLaneModManager.DisplayedTexts;
 using AzurLaneModManager.Events;
-using AzurLaneModManager.FetchableResources;
 using AzurLaneModManager.Importing.Models.Planning;
 using AzurLaneModManager.Importing.Models.Reviewing;
 using AzurLaneModManager.Importing.Planning;
@@ -43,7 +43,7 @@ public sealed class ImportViewModel : ViewModelBase
 
     private readonly ImportPlanner _importPlanner;
     private readonly ShipAndCharacterService _shipAndCharacterService;
-    private readonly FetchableResourceVersionService _fetchableResourceVersionService;
+    private readonly OutdatedResourceRefresher _outdatedResourceRefresher;
     private readonly PathPicker _pathPicker;
     private readonly INavigationService _navigationService;
     private readonly ImportReviewViewModel _importReviewViewModel;
@@ -232,7 +232,7 @@ public sealed class ImportViewModel : ViewModelBase
     public ImportViewModel(
         ImportPlanner importPlanner,
         ShipAndCharacterService shipAndCharacterService,
-        FetchableResourceVersionService fetchableResourceVersionService,
+        OutdatedResourceRefresher outdatedResourceRefresher,
         PathPicker pathPicker,
         INavigationService navigationService,
         ImportReviewViewModel importReviewViewModel,
@@ -252,7 +252,7 @@ public sealed class ImportViewModel : ViewModelBase
     {
         _importPlanner = importPlanner;
         _shipAndCharacterService = shipAndCharacterService;
-        _fetchableResourceVersionService = fetchableResourceVersionService;
+        _outdatedResourceRefresher = outdatedResourceRefresher;
         _pathPicker = pathPicker;
         _navigationService = navigationService;
         _importReviewViewModel = importReviewViewModel;
@@ -312,9 +312,9 @@ public sealed class ImportViewModel : ViewModelBase
         _readingCancellation = readingCancellation;
         try
         {
-            // The plan depends on the game's ships and characters: they are read again first when the mod server holds another version, and there is no import before
-            //  it has sent both.
-            await _fetchableResourceVersionService.CheckAsync();
+            // The plan depends on the game's ships and characters: the newest ones are fetched first, as mods are often imported right after the game added their skins,
+            //  and there is no import before the mod server has sent both.
+            await _outdatedResourceRefresher.RefreshAsync(readingCancellation.Token);
             if (!_shipAndCharacterService.Index.HasShipsAndCharacters)
             {
                 Problem = DisplayableText.Import.NoShipOrCharacterList;

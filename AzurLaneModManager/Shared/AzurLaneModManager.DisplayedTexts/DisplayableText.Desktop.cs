@@ -119,7 +119,7 @@ public static partial class DisplayableText
             $"Below {gigabytes} GB free";
 
         public const string FetchableResources = "Online resources";
-        public const string FetchableResourcesExplanation = "The mod server fetches these resources from GitHub when it starts and every six hours. The apps use them to recognise ships, characters and skins in mods.";
+        public const string FetchableResourcesExplanation = "The mod server fetches these resources from GitHub when it starts, every six hours and before an import. The apps use them to recognise ships, characters and skins in mods.";
         public const string FetchableResourcesLoading = "Reading…";
         public const string FetchableResourcesNotConnected = "Not connected to mod server";
         public const string FetchableResourcesReadFailed = "Could not read from mod server";
