@@ -12,6 +12,7 @@ using AzurLaneModManager.Bundles.Screens;
 using AzurLaneModManager.Characters;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Clients;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Discovery;
+using AzurLaneModManager.DesktopApp.ApiIntegration.FetchableResources;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Images;
 using AzurLaneModManager.DesktopApp.GameFileImport;
 using AzurLaneModManager.DesktopApp.ApiIntegration.Launching;
@@ -193,6 +194,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<CharacterService>();
         builder.Services.AddSingleton<ShipAndCharacterService>();
         builder.Services.AddFetchableResourceVersions();
+        builder.Services.AddSingleton<OutdatedResourceRefresher>();
         builder.Services.AddSingleton<ICardImageCreator, WindowsCardImageCreator>();
         builder.Services.AddSingleton<ModEditService>();
         builder.Services.AddSingleton<AddedFileFinder>();

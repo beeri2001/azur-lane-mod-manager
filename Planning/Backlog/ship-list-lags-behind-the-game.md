@@ -21,14 +21,16 @@ know them. A mod of such a skin then:
 - When the Api can no longer read a newer `ships.json` (2026-11-06), the apps say so and recommend updating, and the
   import review says that mods of newer skins are not recognized
   ([fetched-resources-and-older-versions.md](fetched-resources-and-older-versions.md)).
+- An import has the mod server fetch the newest lists first (2026-12-24), instead of using lists up to six hours old
+  ([import-checks-character-list.md](import-checks-character-list.md)).
 
 ## Open points
 
 - A quicker way to publish a new `ships.json` after a game update, so the lag is days, not weeks.<br>
   The data a new list is built from follows the game within the hour: after the EN maintenance of 2026-11-12 it had the
   new ships 25 minutes after the game was back.
-  The lag is in publishing: building the list, committing it and moving the `fetchable-resources` tag, and then up to
-  six hours until a mod server fetches it (or at once with "Fetch now" in library maintenance).<br>
+  The lag is in publishing: building the list, committing it and moving the `fetchable-resources` tag. A mod server
+  fetches it within six hours, and before the next import.<br>
   New ships and skins come with the EN maintenance, almost always on a Thursday between about 12:00 and 15:30 UTC, every
   one to three weeks.
   For now the list is built and published by hand after an update.

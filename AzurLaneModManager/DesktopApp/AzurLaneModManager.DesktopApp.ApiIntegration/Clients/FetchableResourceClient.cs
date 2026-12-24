@@ -41,6 +41,16 @@ public sealed class FetchableResourceClient
     public Task<FetchableResourceVersions> RefreshAsync(DiscoveredApi api, CancellationToken cancellationToken) =>
         SendAsync(api, new RefreshFetchableResourcesRequest(), cancellationToken);
 
+    /// <summary>
+    /// Have <paramref name="api"/> fetch the resources it did not fetch a moment ago, and return what it holds afterwards and how each last fetch ended.
+    /// </summary>
+    /// <exception cref="ModServerRefusedException">The mod server refused the request (one without this route).</exception>
+    /// <exception cref="HttpRequestException">The mod server could not be reached, or failed otherwise.</exception>
+    /// <exception cref="TaskCanceledException">The mod server did not answer in time, or the request was cancelled.</exception>
+    /// <exception cref="JsonException">The answer was not the resources' versions.</exception>
+    public Task<FetchableResourceVersions> RefreshOutdatedAsync(DiscoveredApi api, CancellationToken cancellationToken) =>
+        SendAsync(api, new RefreshOutdatedFetchableResourcesRequest(), cancellationToken);
+
     private async Task<FetchableResourceVersions> SendAsync(DiscoveredApi api, ApiRequest request, CancellationToken cancellationToken)
     {
         using HttpResponseMessage response = await _sender.SendAsync(api, request, cancellationToken);

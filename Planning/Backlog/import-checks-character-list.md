@@ -1,7 +1,7 @@
 # The import does not check the character list
 
 - **Status:** Done (2026-12-06): the import stops while the app knows no ships or no characters, with a text that names
-  both lists
+  both lists; since 2026-12-24 it also has the mod server fetch the newest lists first
 - **Origin:** user, 2026-12-06, importing a large set of files from Android into a mod server on a new data directory:
   every painting of TB became a mod of its own
 - **Related:** [import-needs-the-ship-list.md](import-needs-the-ship-list.md),
@@ -34,8 +34,16 @@ themselves tells that one is missing.
 - The tests that plan with a character the list does not know now plan with a made-up character
   (`TestCharacters.OtherCharacterIndex`) instead of an empty list; a test checks the refusal without characters.
 
-## Later, if users run into it
+## Done (2026-12-24): the import has the lists fetched first
 
-- Whether the mod server's lists are the latest ones: after a failed fetch it keeps its last list and cannot tell whether
-  GitHub has a newer one (`FetchableResourceVersions.LastFetches`). The review could note it, or the import could ask the
-  mod server to fetch again first (`/fetchable-resources/refresh`). Not needed for now (user, 2026-12-06).
+The mod server fetched the lists only when it started and every six hours, so right after a game update an import could
+still use the old ones. That is when new skins are imported most (user, 2026-12-24; "not needed for now" on 2026-12-06).
+
+- The import and "Import again" first ask the mod server to fetch the lists it did not take in during the last five
+  minutes (`POST /fetchable-resources/refresh-outdated`), as long as GitHub may answer with a cached copy. The mod server
+  decides by its own clock, so the clocks of the PC and the mod server need not agree.
+- While the mod server is busy with it, the progress window says so, without how far it is (user, 2026-12-24). It only
+  shows once the mod server takes longer than half a second.
+- After 15 seconds, or when it fails, the import goes on with the lists the mod server holds. A Raspberry Pi 3 took 4 to
+  10 seconds to take in a new ship list. The mod server finishes a slower fetch for the next import. "Online resources" in library maintenance shows how the last fetch ended.
+- `OutdatedResourceRefresher` in the desktop app, `FetchableResourceFetchService.FetchOutdatedAsync` in the Api.

@@ -141,6 +141,10 @@ write through it rather than holding their own independent copies of the truth. 
 - **Refresh the fetchable resources** (`RefreshFetchableResourcesEndpoint`, since 2026-11-16):
   `POST /fetchable-resources/refresh` (`RefreshFetchableResourcesRequest`) fetches every resource now, after a round
   that runs already, and answers the same `FetchableResourceVersions` once the fetches have ended.
+- **Refresh the outdated fetchable resources** (`RefreshOutdatedFetchableResourcesEndpoint`, since 2026-12-24):
+  `POST /fetchable-resources/refresh-outdated` (`RefreshOutdatedFetchableResourcesRequest`) does the same for only the
+  resources that were not fetched in the last five minutes, for an app that is about to use them; it answers at once when
+  there are none and no round runs already. An app that stops waiting does not end the fetch: the Api finishes it.
 - **Stale directories** (`GetStaleDirectoriesEndpoint`, `DeleteStaleDirectoriesEndpoint`): `GET /stale-directories` lists
   the directories directly inside the mod library that no mod in the catalog points to and that nothing has written to for
   10 minutes (`ModLibraryStorage.StaleAfter`): what an interrupted import or remove leaves behind. Each entry is a name, a
@@ -547,7 +551,10 @@ commit; a file changed on a branch reaches nobody until the tag is moved.
 - `FetchableResourceFetchService` (since 2026-11-16) fetches every resource, one round at a time, through
   `GitHubFetchableResourceClient` (`FetchableResourceClient` until 2026-11-16, renamed to tell it from the desktop app's
   client). `FetchableResourceRefresher` (a background service) has it fetch when the Api starts and every six hours
-  after, and `POST /fetchable-resources/refresh` when the user asks; both are registered by `AddFetchableResources`. One
+  after, and `POST /fetchable-resources/refresh` when the user asks; both are registered by `AddFetchableResources`.
+  Since 2026-12-24 `FetchOutdatedAsync` (`POST /fetchable-resources/refresh-outdated`, for an import) fetches only the
+  resources whose newest copy was not taken in within `RecentFetchAge`, the five minutes GitHub may answer from its cache;
+  one that failed is always tried again. One
   resource failing does not keep the others from being fetched, and nothing that fails stops the Api; each fetch is
   logged with its `FetchableResourceOutcome` (`Updated`, `AlreadyCurrent`, `Unreachable`, `NotValid`, `TooNew`), and
   a resource that failed otherwise (such as an unusable database) is logged as an error with its exception and

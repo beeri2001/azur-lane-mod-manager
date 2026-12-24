@@ -258,6 +258,7 @@ The mod server on Linux updates from the desktop app, like the one on Windows: s
 The mod server downloads additional resources from this project's GitHub repository, so they stay current without a new release.<br>
 That is the ship and skin list, which the desktop app uses to work out which ship and skin each mod is for.<br>
 The mod server downloads them when it starts and every six hours after, so it needs internet access.<br>
+It also checks for newer ones when you start an import, so newly added skins are recognised.<br>
 When a download fails, it keeps the copy it has.
 
 Until it has a first copy of the ship and skin list, the desktop app cannot import mods: the import page says the ship and skin lists are not there yet.
