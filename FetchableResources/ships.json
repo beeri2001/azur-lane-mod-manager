@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20T11:32:39",
+  "version": "2026-12-24T15:38:32",
   "ships": [
     {
       "id": 10000,
@@ -2867,6 +2867,18 @@
           "features": [
             "Background",
             "Dynamic"
+          ],
+          "hasSpineOffset": true
+        },
+        {
+          "id": 102332,
+          "paintingKey": "fage_3",
+          "kind": "Skin",
+          "englishName": "Fargo's Special Service",
+          "japaneseName": "ファーゴの特別さーびす",
+          "features": [
+            "Background",
+            "DynamicPlus"
           ],
           "hasSpineOffset": true
         }
@@ -11141,6 +11153,33 @@
           "japaneseName": "ダンカン",
           "features": [],
           "hasSpineOffset": false
+        },
+        {
+          "id": 299061,
+          "paintingKey": "dengken_2",
+          "kind": "Skin",
+          "englishName": "Bunny Spy on the Trail of Secrets",
+          "japaneseName": "秘密追うバニースパイ",
+          "features": [
+            "Background",
+            "Dynamic",
+            "Asmr"
+          ],
+          "hasSpineOffset": true
+        },
+        {
+          "id": 299062,
+          "paintingKey": "dengken_2_asmr",
+          "kind": "Skin",
+          "englishName": "Bunny Spy on the Trail of Secrets",
+          "japaneseName": "秘密追うバニースパイ",
+          "features": [
+            "Background",
+            "Dynamic",
+            "Asmr"
+          ],
+          "hasSpineOffset": true,
+          "mainPaintingKey": "dengken_2"
         }
       ]
     },
@@ -18060,6 +18099,18 @@
           "japaneseName": "高梁",
           "features": [],
           "hasSpineOffset": false
+        },
+        {
+          "id": 399081,
+          "paintingKey": "gaoliang_2",
+          "kind": "Skin",
+          "englishName": "A Toast Under the Dancing Shadows",
+          "japaneseName": "対飲せし新巣、燈炬照らす無明",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
+          "hasSpineOffset": true
         }
       ]
     },
@@ -21797,6 +21848,18 @@
           "japaneseName": "マックス・インメルマン",
           "features": [],
           "hasSpineOffset": true
+        },
+        {
+          "id": 499111,
+          "paintingKey": "makesi_2",
+          "kind": "Skin",
+          "englishName": "Treasure-Guarding Dragon",
+          "japaneseName": "トレジャーガードドラゴン",
+          "features": [
+            "Background",
+            "Live2DPlus"
+          ],
+          "hasSpineOffset": false
         }
       ]
     },
@@ -26546,6 +26609,33 @@
             "Background"
           ],
           "hasSpineOffset": false
+        },
+        {
+          "id": 805033,
+          "paintingKey": "aersasi_4",
+          "kind": "Skin",
+          "englishName": "Hands Bound, Fantasy Unbound",
+          "japaneseName": "絆されし迷夢に手ほどきを",
+          "features": [
+            "Live2D",
+            "Background",
+            "DualForm"
+          ],
+          "hasSpineOffset": false
+        },
+        {
+          "id": 805034,
+          "paintingKey": "aersasi_5",
+          "kind": "Skin",
+          "englishName": "Hands Bound, Fantasy Unbound",
+          "japaneseName": "絆されし迷夢に手ほどきを",
+          "features": [
+            "Background",
+            "Dynamic",
+            "DualForm"
+          ],
+          "hasSpineOffset": true,
+          "mainPaintingKey": "aersasi_4"
         }
       ]
     },
@@ -26945,6 +27035,18 @@
           "englishName": "Orage",
           "japaneseName": "オラージュ",
           "features": [],
+          "hasSpineOffset": true
+        },
+        {
+          "id": 899051,
+          "paintingKey": "baofengyu_2",
+          "kind": "Skin",
+          "englishName": "Somebunny's Secret Spot",
+          "japaneseName": "バニー伝令の秘密空間",
+          "features": [
+            "Background",
+            "Dynamic"
+          ],
           "hasSpineOffset": true
         }
       ]
@@ -28042,6 +28144,18 @@
           "japaneseName": "バルパライソ",
           "features": [],
           "hasSpineOffset": true
+        },
+        {
+          "id": 1299011,
+          "paintingKey": "waerpalaisuo_3",
+          "kind": "Skin",
+          "englishName": "Customer Hogger",
+          "japaneseName": "ヒイキは独り占め",
+          "features": [
+            "Background",
+            "Live2DPlus"
+          ],
+          "hasSpineOffset": false
         }
       ]
     },
