@@ -36,7 +36,9 @@ What a release still has to deal with:
 - The Android app's APK is in the release directory and also next to the zip, to offer on its own (user, 2026-11-16).
 - The APK is signed with a release key of the user's own, kept outside the repository, so every release installs over
   the previous one (user, 2026-11-16).
-- The release goes into `AzurLaneModManager/Release/` (user, 2026-11-16; ignored by git).
+- The builds go into `AzurLaneModManager/Build/`, one directory for each system, and the files to upload into
+  `AzurLaneModManager/Release/`, which holds nothing else (user, 2026-12-23; both ignored by git). Until then both were
+  in `Release/`.
 
 ## Built (2026-11-16)
 
@@ -44,20 +46,20 @@ What a release still has to deal with:
   `--version` (since 2026-12-21, always required; minor and patch from 0 to 999) becomes the Android app's version
   name, and its version code major × 1000000 + minor × 1000 + patch, which grows with every release (before, every
   release was 1.0 with code 1); the file list records it as `version`. It publishes the
-  desktop app into `Release/AzurLaneModManager/DesktopApp`, the tray program into `.../Api` (through
-  `ShippedApiPublishDir`), sets the published mod server's `DataDirectory` to `..\ApiData`, publishes the Android app
-  as a signed APK into `.../MobileApp` and next to the zip, and with `--zip` zips the release directory without
-  `ApiData` into `AzurLaneModManager-desktop-and-api-win-x64.zip`, with the list of the release's files
-  (`release-files.json`, see [self-update.md](self-update.md)) next to it. It replaces an earlier release but leaves
-  `ApiData` alone. The keystore's password is asked for (or read
+  desktop app into `Build/win-x64/DesktopApp`, the tray program into `.../Api` (through
+  `ShippedApiPublishDir`), sets the published mod server's `DataDirectory` to `..\ApiData`, and publishes the Android app
+  as a signed APK into `.../MobileApp`. With `--zip` it also creates the files to upload in `Release/`: that build
+  without `ApiData` as `AzurLaneModManager-desktop-and-api-win-x64.zip`, the APK on its own, and the list of the
+  release's files (`release-files.json`, see [self-update.md](self-update.md)). It replaces an earlier build but leaves
+  `ApiData` alone, and without `--zip` it leaves `Release/` alone. The keystore's password is asked for (or read
   from `AZLM_KEYSTORE_PASSWORD`), and reaches the build through the environment; the JDK's keytool checks it and the alias before anything is built. The Android app's release build is
   removed first: an earlier one counts as up to date when only the keystore changed, and its APK, signed with the
   earlier key, was published again.
 - The Linux downloads (2026-12-22): with `--zip`, the tool also publishes the Api alone, self-contained, for linux-arm64
-  and linux-x64, and packs each with its start script (`Scripts/azurlanemodmanager-api.sh`) into
-  `AzurLaneModManager-api-linux-arm64.tar.gz` and `AzurLaneModManager-api-linux-x64.tar.gz` next to the zip, with
-  `DataDirectory` set to `../ApiData`. The release directory itself stays the Windows one. At the end it lists the files
-  to upload. The plan is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+  and linux-x64, into `Build/linux-arm64` and `Build/linux-x64` with its start script
+  (`Scripts/azurlanemodmanager-api.sh`) and `DataDirectory` set to `../ApiData`, and packs each into
+  `AzurLaneModManager-api-linux-arm64.tar.gz` and `AzurLaneModManager-api-linux-x64.tar.gz` in `Release/`. At the end it
+  lists the files to upload. The plan is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
 - The desktop app looks for the tray program in its own `Api` directory (a build) and then in `..\Api` (a release)
   (`ShippedApiLauncher`); the tray program looks for the desktop app one directory up (a build) and then in
   `..\DesktopApp` (a release) (`DesktopAppLocator`).
