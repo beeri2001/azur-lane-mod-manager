@@ -279,6 +279,8 @@ The desktop app starts the mod server through `AzurLaneModManager - Api.exe` ins
 directly (user, 2026-11-17), so a desktop app that starts while the mod server's swap is still running waits for it,
 instead of starting the old tray program in the middle of it.
 The entry that starts the mod server with Windows starts that launcher too, so a swap a power cut interrupted is finished at the next sign-in.
+A program that was started directly and finds a journal starts its launcher first and ends (`LauncherHandover`, 2026-12-31;
+see [windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)).
 
 ## The Android app updates itself
 

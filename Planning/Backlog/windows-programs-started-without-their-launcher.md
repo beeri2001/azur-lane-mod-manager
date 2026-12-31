@@ -1,6 +1,7 @@
 # The Windows programs hand over to their launcher when an update was cut off
 
-- **Status:** Open (2026-12-22): wanted before v1.0
+- **Status:** In progress: the handover is built and tried with a release build in the Windows Sandbox (2026-12-31); the
+  taskbar pin is left; wanted before v1.0
 - **Origin:** user, 2026-12-22, after the mod server on Linux got the same: what happens when the user starts the program
   itself instead of its launcher?
 - **Related:** [self-update.md](self-update.md) (the launchers and the swap),
@@ -30,7 +31,25 @@ instead of its launcher. Not checked yet.
 - **Never without end.** When the launcher cannot finish the swap or delete the journal, it starts the program anyway,
   which must not hand over again. The launcher has to tell the program that it started it.
 - **A taskbar pin that points to the launcher.** Windows lets a window say what a pin made from it starts
-  (`System.AppUserModel.RelaunchCommand`, with the name and icon that go with it).
+  (`System.AppUserModel.RelaunchCommand`, with the name and icon that go with it). Windows only uses it on a window with
+  an application id of its own (`System.AppUserModel.ID`), and the id has to be set after the others. To check: what
+  that id does to a pin the user already has.
+
+## Built (2026-12-31)
+
+- `LauncherHandover` (`AzurLaneModManager.Releases`) is the handover for both programs. The tray program asks it right
+  after its check that no other one runs, the desktop app in its own `Main` (`Platforms/Windows/Program.cs`), before
+  WinUI starts and before anything reads the settings.
+- A launcher sets the environment variable `AZURLANEMODMANAGER_STARTED_BY_LAUNCHER` for the program it starts, and that
+  program never hands over, as with the start script on Linux. When Windows refuses to start the launcher, the program
+  runs as before.
+- When even undoing the swap fails, the launcher still shows its message and does not start the program, as before.
+- Tried with the real launcher and a small stand-in program: a swap cut off before the settings were carried over, a
+  finished one, one being undone, and a journal that cannot be deleted. Each time the program handed over once and then
+  ran with the user's settings and its arguments. Without a journal it just ran.
+- Tried in the Windows Sandbox with a release build, the desktop app and the tray program each started directly: a swap cut
+  off before the settings were carried over, one being undone, and a finished one whose old files could not be deleted. Each
+  time one program ran in the end, with the user's settings. Without a journal it just ran.
 
 ## Not chosen
 
