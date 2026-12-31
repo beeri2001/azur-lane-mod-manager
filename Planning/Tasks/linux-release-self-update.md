@@ -4,7 +4,8 @@
   updates itself"
 - **Branches:** `feature/linux-release-files`, `feature/linux-self-update`, `feature/linux-release-bundles`, one after
   the other from `develop`
-- **Status:** In progress: steps 1 to 3 are built (2026-12-22); the tests in steps 4 to 6 are still to do
+- **Status:** In progress: built (2026-12-22), tested and released with 0.1.5 (2026-12-23); step 6, the first update from
+  one published release to the next, is left (see "Test results")
 
 ## Goal
 
@@ -150,6 +151,25 @@ Tests first in each branch; every commit passes `Scripts/validate-commit.ps1`.
 5. **The packed files, before they are uploaded:** unpack each tar.gz as the guide says, start it, import a mod and sync
    it. Only then are they published.
 6. **With published test releases:** update both from one release to the next.
+
+## Test results
+
+The tests of steps 4 and 5 passed (2026-12-22 and 2026-12-23). ARM64 ran on the Pi, x64 on Debian 13 in WSL.
+
+- **The repository's tests:** all that run on Linux pass on the x64 one, the start script's with them. On the Pi they
+  passed before the script was built; there the script was tried by hand.
+- **The packed files of 0.1.5**, before they were published: started by hand, detached, and as the guide's systemd
+  service, and again after a crash; on x64 also after a restart of the whole system. On the Pi, the desktop app
+  connected, restarted the mod server and imported mods, and the Android app on MuMu synced them. On x64, mods were
+  uploaded by a script, since the Windows Sandbox the desktop app ran in cannot reach WSL.
+- **An update from an older test build to those files**, under systemd: the library and the settings stay, on both. On the
+  Pi it was asked for with the desktop app's button, and the desktop app updated itself through that mod server. A
+  restart while the update is unpacked still starts the new version.
+- **A swap that was cut off, or that fails,** is only covered by the start script's tests.
+- **Without the ICU library** the mod server stops at once, and its message names `libicu`.
+- **After publishing:** the guide's download commands work on both, and both see 0.1.5 as the latest release.
+
+Left: step 6, once a release after 0.1.5 is published.
 
 ## Out of scope
 

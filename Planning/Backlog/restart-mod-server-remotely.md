@@ -1,7 +1,7 @@
 # Restart the mod server from another machine
 
-- **Status:** In progress: the Api has the routes (2026-11-17), and the desktop settings restart the mod server
-  (2026-11-30); trying it on Linux is left
+- **Status:** Done (2026-12-22): the Api has the routes (2026-11-17), the desktop settings restart the mod server
+  (2026-11-30), and it was tried on Linux
 - **Origin:** user, 2026-11-15 (with the tray's "Open settings file" and "Restart"): a mod server on another machine has
   no tray here, but could be restarted through a request
 - **Related:** [auth-and-pairing.md](auth-and-pairing.md), [pi-linux-test.md](pi-linux-test.md),
@@ -38,6 +38,7 @@ except for what the program does afterwards (user, 2026-11-17):
 - No stop in the app (user, 2026-11-30): its next search would start the shipped mod server again, so a stop on this
   PC would be a restart.
 
-## Open points
+## Done (2026-12-22)
 
-- Trying the restart on Linux, with the Pi test ([pi-linux-test.md](pi-linux-test.md)).
+- Tried on Linux, with the mod server on the Pi as a systemd service: the desktop app's "Restart" brings it back, and
+  after a stop it stays stopped ([pi-linux-test.md](pi-linux-test.md)).

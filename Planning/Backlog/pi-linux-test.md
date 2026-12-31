@@ -1,7 +1,7 @@
 # Test the Api on the Raspberry Pi (Linux)
 
-- **Status:** In progress: tested on the Pi (2026-12-22); a Linux release that updates itself is built, and its tests
-  before the first release with it are still to do
+- **Status:** In progress: tested on the Pi and on an x64 Linux, and released with 0.1.5 (2026-12-23); the first update from
+  one published release to the next is left
 - **Origin:** user, 2026-09-25 ("I do have a Pi, but can't set it up right now, remind me later")
 - **Related:** [discovery-port-limit.md](discovery-port-limit.md), [api.md](../api.md)
 
@@ -36,4 +36,13 @@ launcher replace the mod server's files; on Linux nothing did. It needs:
   `Scripts/publish-release.cs`), and a guide for them
   ([Run the mod server on Linux](../../Docs/getting-started.md#run-the-mod-server-on-linux)).
 
-The plan, with the decisions and the tests still to do: [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+Release 0.1.5 (2026-12-23) is the first one with the Linux downloads. Both files were tested before they were published,
+ARM64 on the Pi and x64 on Debian 13 in WSL. The plan, with the decisions and the results:
+[../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+
+## Open points
+
+- The first update from one published release to the next, on both systems: only possible once a release after 0.1.5 is
+  published. Updates from test builds to the files of 0.1.5 passed.
+- The firewall rules in [api.md](../api.md) are not tried on a Linux with an active firewall.
+- The desktop app was not tried with the x64 mod server; it was tried with the one on the Pi.

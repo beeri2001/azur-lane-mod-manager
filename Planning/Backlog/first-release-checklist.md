@@ -47,9 +47,9 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [ ] **Build the release** with `Scripts/publish-release.cs --version 1.0.0 --zip` from the release's commit, and test it once more
   from the zip on a clean machine (the Windows Sandbox): unzip, start the desktop launcher, import, sync to the Android
   app.
-- [ ] **Try the update on a test release** (decided 2026-12-20: in this repository, once it is public and before it is
-  announced): publish 0.1.0 and then 0.1.1 as normal releases, with "Test release" in their titles, and update the
-  desktop app, the tray program and the Android app (on MuMu and on a real phone) from the first to the second.
+- [x] **Try the update on a test release** (decided 2026-12-20: in this repository, once it is public and before it is
+  announced): the test releases 0.1.0 to 0.1.5 were published as normal releases (2026-12-20 to 2026-12-23), and the
+  desktop app, the tray program and the Android app (on MuMu and on a real phone) updated from one to the next.
 - [ ] **Publish the GitHub release** with the zip, the APK, the two Linux downloads and `release-files.json`: the mod
   server finds the files to update from through that list. The Linux downloads are tested before they are uploaded, ARM64
   on the Pi and x64 on an x64 Linux ([linux-release-self-update.md](../Tasks/linux-release-self-update.md)).
@@ -75,6 +75,6 @@ to publish. This list collects what a first GitHub release still needs, from the
 - [x] **The sync checks the answer first** ([sync-checks-the-answer-first.md](sync-checks-the-answer-first.md)):
   done 2026-11-30, an invalid mod is skipped and the others sync.
 - [ ] **A Linux version of the mod server** in the release, and the Pi test ([pi-linux-test.md](pi-linux-test.md)):
-  built 2026-12-22, its last tests are still to do.
+  released with 0.1.5 (2026-12-23); the first update from that release to a newer one is left.
 - [ ] **The Windows programs hand over to their launcher when an update was cut off**
   ([windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)).
