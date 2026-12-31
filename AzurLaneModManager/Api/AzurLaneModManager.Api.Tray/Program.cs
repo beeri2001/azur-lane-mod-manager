@@ -15,6 +15,11 @@ internal static class Program
         if (gate is null)
             return;
 
+        // Before anything reads the settings: a swap that was cut off can have left this program without the user's.
+        string? startedByLauncher = Environment.GetEnvironmentVariable(LauncherHandover.StartedByLauncherVariable);
+        if (new LauncherHandover().TryHandOver(AppContext.BaseDirectory, LaunchedProgram.ModServer, startedByLauncher, args))
+            return;
+
         ApplicationConfiguration.Initialize();
 
         // Only "--key=value" settings, as the Api's own program takes them.

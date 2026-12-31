@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using AzurLaneModManager.Releases;
 
 namespace AzurLaneModManager.Launcher;
 
@@ -16,17 +17,9 @@ public sealed class LaunchedProgramStarter
     /// <returns>Whether Windows started it.</returns>
     public bool TryStart(string programPath, IReadOnlyList<string> arguments)
     {
-        ProcessStartInfo startInfo = new ProcessStartInfo(programPath)
-        {
-            UseShellExecute = false,
-            WorkingDirectory = Path.GetDirectoryName(programPath)!
-        };
-        foreach (string argument in arguments)
-            startInfo.ArgumentList.Add(argument);
-
         try
         {
-            using Process? process = Process.Start(startInfo);
+            using Process? process = Process.Start(CreateStartInfo(programPath, arguments));
 
             return process is not null;
         }
@@ -34,5 +27,23 @@ public sealed class LaunchedProgramStarter
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// How <paramref name="programPath"/> is started: in its own directory, with <paramref name="arguments"/>, and told that a launcher started it
+    ///  (<see cref="LauncherHandover.StartedByLauncherVariable"/>).
+    /// </summary>
+    public ProcessStartInfo CreateStartInfo(string programPath, IReadOnlyList<string> arguments)
+    {
+        ProcessStartInfo startInfo = new ProcessStartInfo(programPath)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = Path.GetDirectoryName(programPath)!
+        };
+        startInfo.Environment[LauncherHandover.StartedByLauncherVariable] = "1";
+        foreach (string argument in arguments)
+            startInfo.ArgumentList.Add(argument);
+
+        return startInfo;
     }
 }
