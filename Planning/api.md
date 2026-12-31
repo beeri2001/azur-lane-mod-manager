@@ -357,7 +357,8 @@ Tested in `GameFileImport/GameFileImportTests`.
   that answers like the Api. A manually typed address is the last resort and is remembered. Verified: on the MuMu emulator
   (mDNS does not work there) the Api is found through the gateway `10.0.2.2` right when the app starts (2026-09-26; before
   that it needed the 3-second delay and the scan), and on the real phone (Samsung, Android 16) through mDNS at the PC's LAN
-  address (2026-09-25). Not verified yet: the fallback scan on a real phone, and Linux (see the Pi reminder in the notes).
+  address (2026-09-25), and so it is on a Raspberry Pi (Linux, 2026-12-22). Not verified yet: the fallback scan on a real
+  phone.
 - The desktop app (`DesktopApiDiscovery`, built 2026-10-16) tries the address typed last time, then this PC at the
   default port, then browses for the service for 3 seconds (`MulticastApiBrowser`, the same mDNS library); with no
   answer it starts the tray program shipped next to it and waits for it. It has no subnet scan: an Api it cannot find

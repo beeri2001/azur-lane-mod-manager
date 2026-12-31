@@ -1,7 +1,7 @@
 # The structure of a release
 
 - **Status:** Open: the release tool, the release key, a standalone release with its launchers and a test of the whole
-  release are done (2026-11-16); the GitHub release is not
+  release are done (2026-11-16), and the test releases 0.1.0 to 0.1.5 are on GitHub (2026-12-23); 1.0 is not
 - **Origin:** user, 2026-11-15, after testing a release-style publish of the desktop app with the tray's new
   "Open settings file" and "Restart"
 - **Related:** [../desktop-app.md](../desktop-app.md) (how the tray program is shipped), [../api.md](../api.md),
@@ -97,7 +97,7 @@ repository, which was still private, so the test used copies of them.
 
 ## Open points
 
-- A Linux version of the mod server in the release (user, 2026-11-16, for later): the release only has the Windows tray
-  program; the Api itself runs on Linux.
+- ~~A Linux version of the mod server in the release~~ (user, 2026-11-16; released with 0.1.5, 2026-12-23): see "The
+  Linux downloads" above.
 - ~~Started from another directory, the Api on its own misses its settings files~~ (fixed 2026-12-22): like the tray
   program, it reads them from its own directory, so a Linux service can start it from anywhere.

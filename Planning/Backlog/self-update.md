@@ -378,8 +378,8 @@ has two questions: who replaces its files, and who decides that it updates. Work
 - The tray program on its own: as above, its "Update" item and the new release's launcher; it does not need the
   desktop app on the same PC.
 - Linux: a start script in the release swaps the files and starts the mod server again, with or without systemd (user,
-  2026-12-22). The script, the mod server's part and the downloads are built; no release has them yet. The plan is
-  [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
+  2026-12-22). Release 0.1.5 (2026-12-23) is the first one with the script, the mod server's part and the downloads. The
+  plan, with the test results, is [../Tasks/linux-release-self-update.md](../Tasks/linux-release-self-update.md).
   An earlier proposal, not chosen because it needs systemd: the releases side by side in `versions/<tag>/`, with a
   `current` link to the one in use.
 - Other ways for Linux, not chosen: a Docker image (an update is a new image, also automatic with a tool that watches
