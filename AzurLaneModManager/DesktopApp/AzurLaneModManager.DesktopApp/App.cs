@@ -69,6 +69,7 @@ public class App : Application
         window.Activated += OnWindowActivated;
         _services.GetRequiredService<CloseConfirmation>().Attach(window);
         _services.GetRequiredService<WindowPlacementService>().Attach(window);
+        _services.GetRequiredService<TaskbarPinService>().Attach(window);
 
         return window;
     }

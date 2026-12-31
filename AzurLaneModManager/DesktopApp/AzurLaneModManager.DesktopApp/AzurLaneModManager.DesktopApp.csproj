@@ -39,7 +39,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>AzurLaneModManager.DesktopApp</RootNamespace>
     <UseMaui>true</UseMaui>
-    <!-- For the generated code of the calls into Windows (ScreenReader). -->
+    <!-- For the generated code of the calls into Windows (ScreenReader, TaskbarPinService). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SingleProject>true</SingleProject>
     <!-- Unpackaged: the app runs straight from its build output, without an MSIX package or installing it first. -->

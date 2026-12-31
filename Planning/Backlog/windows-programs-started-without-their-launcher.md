@@ -1,7 +1,6 @@
 # The Windows programs hand over to their launcher when an update was cut off
 
-- **Status:** In progress: the handover is built and tried with a release build in the Windows Sandbox (2026-12-31); the
-  taskbar pin is left; wanted before v1.0
+- **Status:** Done (2026-12-31): the handover and the taskbar pin, both tried with a release build in the Windows Sandbox
 - **Origin:** user, 2026-12-22, after the mod server on Linux got the same: what happens when the user starts the program
   itself instead of its launcher?
 - **Related:** [self-update.md](self-update.md) (the launchers and the swap),
@@ -20,8 +19,8 @@ One thing does not: only a launcher finishes or undoes a swap that a power cut i
 that state can run without the user's settings, and refuses every update with "Earlier update did not finish. Restart app
 and try again.", which does not help a user who keeps starting the same program.
 
-Starting the program directly is probably not rare: a taskbar pin made from the running app may point to the program
-instead of its launcher. Not checked yet.
+Starting the program directly is not rare: a taskbar pin made from the running app pointed to the program instead of its
+launcher (checked with 0.1.5).
 
 ## What to build
 
@@ -32,8 +31,7 @@ instead of its launcher. Not checked yet.
   which must not hand over again. The launcher has to tell the program that it started it.
 - **A taskbar pin that points to the launcher.** Windows lets a window say what a pin made from it starts
   (`System.AppUserModel.RelaunchCommand`, with the name and icon that go with it). Windows only uses it on a window with
-  an application id of its own (`System.AppUserModel.ID`), and the id has to be set after the others. To check: what
-  that id does to a pin the user already has.
+  an application id of its own (`System.AppUserModel.ID`), and the id has to be set after the others.
 
 ## Built (2026-12-31)
 
@@ -50,6 +48,13 @@ instead of its launcher. Not checked yet.
 - Tried in the Windows Sandbox with a release build, the desktop app and the tray program each started directly: a swap cut
   off before the settings were carried over, one being undone, and a finished one whose old files could not be deleted. Each
   time one program ran in the end, with the user's settings. Without a journal it just ran.
+- `TaskbarPinService` (desktop app) gives the window the launcher as what a pin made from it starts, with the app's name
+  and the id `AzurLaneModManager.DesktopApp`. An app built from the source has no launcher, and its window stays as it is.
+  The tray program has no window to pin.
+- Tried in the Windows Sandbox: a pin made from the running app points to the launcher, the app opens under that same
+  button, and starting it from the pin after a cut-off update brings the user's settings back.
+- A pin made with 0.1.5 or older still starts the app itself (which hands over when needed), but the app then gets a second
+  button beside that pin. Removing the old pin and pinning the running app again solves it.
 
 ## Not chosen
 
@@ -59,8 +64,3 @@ instead of its launcher. Not checked yet.
   looks suspicious to virus scanners.
 
 When the power cut left no program to start, only the launcher can help, as today.
-
-## To test
-
-In the Windows Sandbox, for both programs: a journal left at each step of the swap, then the program started directly; a
-journal that cannot be deleted; a normal start; and a pin made from the running app.
