@@ -270,6 +270,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<WindowPlacementFitter>();
         builder.Services.AddSingleton<ScreenReader>();
         builder.Services.AddSingleton<WindowPlacementService>();
+        builder.Services.AddSingleton<TaskbarPinService>();
         builder.Services.AddSingleton(Launcher.Default);
         builder.Services.AddSingleton(new CreditedWorks(ThirdPartyCredits.DesktopApp));
 

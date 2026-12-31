@@ -76,5 +76,6 @@ to publish. This list collects what a first GitHub release still needs, from the
   done 2026-11-30, an invalid mod is skipped and the others sync.
 - [ ] **A Linux version of the mod server** in the release, and the Pi test ([pi-linux-test.md](pi-linux-test.md)):
   released with 0.1.5 (2026-12-23); the first update from that release to a newer one is left.
-- [ ] **The Windows programs hand over to their launcher when an update was cut off**
-  ([windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)).
+- [x] **The Windows programs hand over to their launcher when an update was cut off**
+  ([windows-programs-started-without-their-launcher.md](windows-programs-started-without-their-launcher.md)):
+  done 2026-12-31, also for a taskbar pin made from the desktop app.
